@@ -2765,3 +2765,104 @@ select:focus-visible {
     align-items: stretch;
   }
 }
+
+/* =========================================================
+   Smooth Landing Page Motion System
+   ========================================================= */
+:root {
+  --ojas-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes landingFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landingFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes landingModalPop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Crisp Hero Entrance */
+.hero-intro {
+  animation: landingFadeUp 520ms var(--ojas-ease) 40ms both;
+}
+
+.hero-illus-left {
+  animation: landingFadeUp 620ms var(--ojas-ease) 120ms both;
+}
+
+.hero-illus-right {
+  animation: landingFadeUp 620ms var(--ojas-ease) 160ms both;
+}
+
+/* Scroll-triggered reveals (added safely via IntersectionObserver) */
+.reveal-item {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 520ms var(--ojas-ease), transform 520ms var(--ojas-ease);
+  will-change: opacity, transform;
+}
+
+.reveal-item.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Smooth modals & interactive cards */
+.modal-backdrop:not([hidden]) {
+  animation: landingFadeIn 190ms ease-out both;
+}
+
+.modal-backdrop:not([hidden]) .modal-dialog {
+  animation: landingModalPop 270ms var(--ojas-ease) both;
+}
+
+.btn,
+.nav-link,
+.filter-chip,
+.faq-item,
+.schedule-item {
+  transition-timing-function: var(--ojas-ease);
+  transition-duration: 200ms;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.band-nav {
+  transition: box-shadow 240ms var(--ojas-ease), background-color 240ms var(--ojas-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

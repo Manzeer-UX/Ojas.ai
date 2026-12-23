@@ -345,14 +345,16 @@ img {
 }
 
 .role-card {
-  height: 246px;
+  height: auto;
+  min-height: 268px;
   background: var(--bg-white);
   border: 1px solid var(--border-soft);
   border-radius: 20px;
-  padding: 22px;
+  padding: 26px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 24px;
   transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
@@ -782,12 +784,20 @@ img {
   position: absolute;
   right: 12px;
   top: 50%;
-  transform: translateY(-60%);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: var(--text-muted);
   pointer-events: none;
+}
+
+.select-caret svg {
+  display: block;
+  width: 14px;
+  height: 14px;
 }
 
 .password-wrap {
@@ -942,6 +952,36 @@ img {
 
 .auth-status.is-error {
   color: #b42318;
+  background: #fef2f2;
+  border: 1px solid #f8c8c8;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: left;
+}
+
+.input-box.is-invalid {
+  border-color: #b42318;
+  background: #fff5f5;
+}
+
+.input-box.is-invalid:focus {
+  outline: 2px solid rgba(180, 35, 24, 0.25);
+  outline-offset: 1px;
+}
+
+.field-error {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #b42318;
+  margin-top: 2px;
+}
+
+.consent-row.is-invalid input[type="checkbox"] {
+  outline: 2px solid #b42318;
+  outline-offset: 2px;
 }
 
 .auth-switch {
@@ -1445,5 +1485,113 @@ img {
 
   .auth-actions {
     flex-direction: column-reverse;
+  }
+}
+
+/* =========================================================
+   Smooth Auth Motion System
+   ========================================================= */
+:root {
+  --ojas-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes authFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes authFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes authModalPop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.role-heading-group {
+  animation: authFadeUp 380ms var(--ojas-ease) both;
+}
+
+.role-card:nth-child(1) { animation: authFadeUp 420ms var(--ojas-ease) 70ms both; }
+.role-card:nth-child(2) { animation: authFadeUp 420ms var(--ojas-ease) 130ms both; }
+.role-card:nth-child(3) { animation: authFadeUp 420ms var(--ojas-ease) 190ms both; }
+
+.auth-form-box {
+  animation: authFadeUp 380ms var(--ojas-ease) 30ms both;
+}
+
+.auth-showcase {
+  animation: authFadeIn 460ms var(--ojas-ease) 90ms both;
+}
+
+.showcase-float-history {
+  transition: transform 280ms var(--ojas-ease), box-shadow 280ms var(--ojas-ease);
+}
+
+.showcase-float-appts {
+  transition: transform 280ms var(--ojas-ease), box-shadow 280ms var(--ojas-ease);
+}
+
+.auth-showcase:hover .showcase-float-history {
+  transform: translateY(-4px);
+}
+
+.auth-showcase:hover .showcase-float-appts {
+  transform: translateY(-3px);
+}
+
+.auth-modal-backdrop:not([hidden]) {
+  animation: authFadeIn 180ms ease-out both;
+}
+
+.auth-modal-backdrop:not([hidden]) .auth-modal {
+  animation: authModalPop 260ms var(--ojas-ease) both;
+}
+
+.btn-auth-primary,
+.btn-auth-secondary,
+.btn-social,
+.btn-role,
+.btn-back-home,
+.signup-tab,
+.input-box {
+  transition-timing-function: var(--ojas-ease);
+  transition-duration: 200ms;
+}
+
+.btn-auth-primary:active,
+.btn-auth-secondary:active,
+.btn-social:active,
+.btn-role:active,
+.btn-back-home:active {
+  transform: scale(0.985);
+}
+
+.field-error:not([hidden]),
+.auth-status.is-error {
+  animation: authFadeUp 200ms var(--ojas-ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

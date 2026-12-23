@@ -1,13 +1,97 @@
 (() => {
   'use strict';
 
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const ALLOWED_EXT_RE = /\.(pdf|png|jpe?g|docx?)$/i;
+  const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+
   const SESSION_KEY = 'ojas_patient_session';
   const loadSession = () => {
     try {
-      return JSON.parse(sessionStorage.getItem(SESSION_KEY) || '{}');
+      const parsed = JSON.parse(sessionStorage.getItem(SESSION_KEY) || '{}');
+      return parsed && typeof parsed === 'object' ? parsed : {};
     } catch {
       return {};
     }
+  };
+
+  // Accessible toast notification helper
+  let toastTimer = null;
+  const showToast = (msg, isError = false) => {
+    let el = document.getElementById('portalToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'portalToast';
+      el.className = 'portal-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.toggle('is-error', isError);
+    el.setAttribute('role', isError ? 'alert' : 'status');
+    el.setAttribute('aria-live', isError ? 'assertive' : 'polite');
+    el.hidden = false;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      el.hidden = true;
+    }, 3600);
+  };
+
+  const validateUploadFile = (file) => {
+    if (!file) return 'Select a file to continue.';
+    if (!ALLOWED_EXT_RE.test(file.name)) {
+      return `"${file.name}" isn't supported. Upload a PDF, JPG, PNG, DOC, or DOCX file.`;
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      return `"${file.name}" exceeds the 10 MB size limit. Choose a smaller file.`;
+    }
+    return '';
+  };
+
+  const safeObjectUrl = (file) => {
+    try {
+      return URL.createObjectURL(file);
+    } catch {
+      return null;
+    }
+  };
+
+  const setInputError = (input, message) => {
+    if (!input) return;
+    const id = `${input.id || 'field'}-err`;
+    let errEl = document.getElementById(id);
+    if (!errEl && message) {
+      errEl = document.createElement('span');
+      errEl.id = id;
+      errEl.className = 'field-error';
+      errEl.setAttribute('role', 'alert');
+      input.insertAdjacentElement('afterend', errEl);
+    }
+    if (message) {
+      input.classList.add('is-invalid');
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', id);
+      errEl.textContent = message;
+      errEl.hidden = false;
+    } else {
+      input.classList.remove('is-invalid');
+      input.removeAttribute('aria-invalid');
+      if (input.getAttribute('aria-describedby') === id) input.removeAttribute('aria-describedby');
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.hidden = true;
+      }
+    }
+  };
+
+  const clearContainerErrors = (container) => {
+    container?.querySelectorAll('.is-invalid').forEach((el) => {
+      el.classList.remove('is-invalid');
+      el.removeAttribute('aria-invalid');
+    });
+    container?.querySelectorAll('.field-error').forEach((el) => {
+      el.textContent = '';
+      el.hidden = true;
+    });
   };
 
   // Personalize from session (defaulting to screenshot data)
@@ -111,6 +195,18 @@
   const views = document.querySelectorAll('.view-panel');
   const railLinks = document.querySelectorAll('.rail-link[data-nav]');
 
+  const VIEW_LABELS = {
+    home: '',
+    records: 'Records',
+    appointments: 'Appointments',
+    medications: 'Medications',
+    profile: 'Profile',
+    search: 'Medical Search',
+    urgent: 'Urgent Care',
+    settings: 'Settings',
+  };
+  const topbarViewLabel = document.getElementById('topbarViewLabel');
+
   const switchView = (target) => {
     document.body.dataset.activeView = target;
     views.forEach((v) => {
@@ -121,6 +217,11 @@
     railLinks.forEach((link) => {
       link.classList.toggle('is-active', link.dataset.nav === target);
     });
+    if (topbarViewLabel) {
+      const label = VIEW_LABELS[target] || '';
+      topbarViewLabel.textContent = label;
+      topbarViewLabel.hidden = !label;
+    }
     document.getElementById('searchBtn')?.classList.toggle('is-active', target === 'search');
     closeRail();
     closePopovers();
@@ -234,8 +335,15 @@
     document.getElementById('cancelRenameBtn')?.addEventListener('click', closeModal);
     document.getElementById('renameForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const val = input?.value.trim();
-      if (val && chatTitle) chatTitle.textContent = val;
+      const val = input?.value.trim() || '';
+      if (!val) {
+        setInputError(input, 'Enter a chat title to save.');
+        input?.focus();
+        return;
+      }
+      setInputError(input, '');
+      if (chatTitle) chatTitle.textContent = val;
+      showToast('Chat renamed.');
       closeModal();
     });
   });
@@ -254,7 +362,7 @@
 
   const getMedicalSearchIndex = () => {
     const items = [];
-    // Profile
+    // Profile (live + synthetic details)
     (typeof profilesData !== 'undefined' ? profilesData : []).forEach((p) => {
       const extra = [p.isPrimary ? 'Primary profile' : (p.relation || 'Family member'), p.email, p.phone, p.bloodGroup].filter(Boolean).join(' · ');
       items.push({
@@ -264,7 +372,7 @@
         view: 'profile',
       });
     });
-    // Reports (Lab reports + Appointments + Medications)
+    // Reports (Lab reports + Medications + synthetic lab results)
     (typeof recordsData !== 'undefined' ? recordsData : []).forEach((r) => {
       items.push({
         category: r.type === 'Lab report' ? 'Reports' : 'Documents',
@@ -273,6 +381,10 @@
         view: 'records',
       });
     });
+    items.push(
+      { category: 'Reports', title: 'HbA1c & Lipid Profile', meta: 'Lab report · HbA1c 6.4% · Dec 18, 2026 (Sample)', view: 'records', prompt: 'What was my last HbA1c?' },
+      { category: 'Reports', title: 'Complete Blood Count (CBC)', meta: 'Lab report · Normal range · Nov 22, 2026 (Sample)', view: 'records' }
+    );
     (typeof medicationsData !== 'undefined' ? medicationsData : []).forEach((m) => {
       const strength = [m.strength, m.unit].filter(Boolean).join(' ');
       items.push({
@@ -282,6 +394,12 @@
         view: 'medications',
       });
     });
+    // Documents (synthetic visit summaries & imaging)
+    items.push(
+      { category: 'Documents', title: 'Dr. Nair Visit Summary.pdf', meta: 'Visit note · General Medicine · Dec 10, 2026 (Sample)', view: 'records' },
+      { category: 'Documents', title: 'Chest X-Ray Clearance.pdf', meta: 'Imaging · Radiology · Nov 28, 2026 (Sample)', view: 'records' }
+    );
+    // Chats (Appointments + consultation history)
     (typeof appointmentsData !== 'undefined' ? appointmentsData : []).forEach((a) => {
       items.push({
         category: 'Chats',
@@ -290,10 +408,10 @@
         view: 'appointments',
       });
     });
-    // Consultation / Chat history
     items.push(
       { category: 'Chats', title: 'HbA1c report review', meta: 'Consultation chat · Yesterday · For Me', prompt: 'What was my last HbA1c?' },
-      { category: 'Chats', title: 'Aarav skin checkup booking', meta: 'Consultation chat · 3 days ago · For Aarav', prompt: 'Book a skin doctor' }
+      { category: 'Chats', title: 'Aarav skin checkup booking', meta: 'Consultation chat · 3 days ago · For Aarav', prompt: 'Book a skin doctor' },
+      { category: 'Chats', title: 'Vitamin D3 dosage follow-up', meta: 'Consultation chat · 1 week ago · For Me', prompt: 'Summarize my Vitamin D3 schedule' }
     );
     return items;
   };
@@ -305,36 +423,12 @@
       if (el) el.textContent = String(n);
     };
 
-    if (medSearchClearBtn) medSearchClearBtn.hidden = !msLastQuery && !msHasSearched;
+    if (medSearchClearBtn) medSearchClearBtn.hidden = !q;
 
-    if (!msHasSearched || !q) {
-      setCount('msCountProfile', 0);
-      setCount('msCountReports', 0);
-      setCount('msCountDocuments', 0);
-      setCount('msCountChats', 0);
-      if (msMatchCount) msMatchCount.textContent = '0 matches';
-      if (msShowAllBtn) msShowAllBtn.hidden = true;
-      document.querySelectorAll('[data-ms-cat]').forEach((b) => {
-        b.classList.remove('is-active');
-        b.setAttribute('aria-selected', 'false');
-      });
-      if (msResultsBody) {
-        msResultsBody.innerHTML = `
-          <div class="ms-empty">
-            <span class="ms-empty-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            </span>
-            <h3>No search results</h3>
-            <p>Run a search to load matching patient records.</p>
-          </div>
-        `;
-      }
-      return;
-    }
-
-    const matched = getMedicalSearchIndex().filter((item) =>
-      `${item.title} ${item.meta} ${item.category}`.toLowerCase().includes(q)
-    );
+    const allItems = getMedicalSearchIndex();
+    const matched = q
+      ? allItems.filter((item) => `${item.title} ${item.meta} ${item.category}`.toLowerCase().includes(q))
+      : allItems;
 
     const counts = {
       Profile: matched.filter((x) => x.category === 'Profile').length,
@@ -350,7 +444,8 @@
 
     const visible = msActiveCat ? matched.filter((x) => x.category === msActiveCat) : matched;
     if (msMatchCount) {
-      msMatchCount.textContent = `${visible.length} ${visible.length === 1 ? 'match' : 'matches'}${msActiveCat ? ` in ${msActiveCat}` : ''}`;
+      const label = visible.length === 1 ? 'match' : 'matches';
+      msMatchCount.textContent = `${visible.length} ${label}${msActiveCat ? ` in ${msActiveCat}` : ''}${!q ? ' · Sample data' : ''}`;
     }
     if (msShowAllBtn) msShowAllBtn.hidden = !msActiveCat;
 
@@ -405,10 +500,28 @@
 
   medSearchForm?.addEventListener('submit', (e) => {
     e.preventDefault();
-    msLastQuery = medSearchInput?.value || '';
-    msHasSearched = Boolean(msLastQuery.trim());
+    const raw = medSearchInput?.value || '';
+    if (!raw.trim()) {
+      medSearchForm.classList.add('is-invalid');
+      if (msResultsBody) {
+        msResultsBody.innerHTML = `
+          <div class="inline-error-banner" role="alert">
+            Enter a condition, file name, report, medication, or chat keyword to search.
+          </div>
+        `;
+      }
+      medSearchInput?.focus();
+      return;
+    }
+    medSearchForm.classList.remove('is-invalid');
+    msLastQuery = raw;
+    msHasSearched = true;
     msActiveCat = null;
     renderMedicalSearch();
+  });
+
+  medSearchInput?.addEventListener('input', () => {
+    medSearchForm?.classList.remove('is-invalid');
   });
 
   medSearchClearBtn?.addEventListener('click', () => {
@@ -434,7 +547,6 @@
 
   document.querySelectorAll('[data-ms-cat]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      if (!msHasSearched) return;
       const cat = btn.dataset.msCat;
       msActiveCat = msActiveCat === cat ? null : cat;
       renderMedicalSearch();
@@ -489,11 +601,17 @@
   document.getElementById('newChatHeadBtn')?.addEventListener('click', () => resetChat('New chat'));
   newChatTopBtn?.addEventListener('click', () => resetChat('New chat'));
 
-  // File attach & voice
+  // File attach & voice (with type + size validation)
   document.getElementById('attachBtn')?.addEventListener('click', () => fileInput?.click());
   fileInput?.addEventListener('change', () => {
     const f = fileInput.files?.[0];
     if (!f) return;
+    const err = validateUploadFile(f);
+    if (err) {
+      showToast(err, true);
+      fileInput.value = '';
+      return;
+    }
     attachedFile = f.name;
     if (attachmentName) attachmentName.textContent = f.name;
     if (attachmentChip) attachmentChip.hidden = false;
@@ -907,11 +1025,11 @@
       eyebrow: 'MEDICAL RECORDS',
       title: 'Upload record',
       html: `
-        <form id="uploadRecordForm" style="display:flex;flex-direction:column;gap:14px;">
+        <form id="uploadRecordForm" novalidate style="display:flex;flex-direction:column;gap:14px;">
           <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#132740;">
             File(s) — select one or multiple
             <input type="file" id="uploadRecFile" class="modal-input" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" multiple required />
-            <span class="upload-files-preview" id="uploadFilesPreview">You can select multiple files at once.</span>
+            <span class="upload-files-preview" id="uploadFilesPreview">PDF, JPG, PNG, DOC, or DOCX · max 10 MB each.</span>
           </label>
           <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#132740;">
             Type
@@ -922,6 +1040,7 @@
               <option value="Other">Other</option>
             </select>
           </label>
+          <div id="uploadRecError" class="inline-error-banner" role="alert" hidden></div>
           <div class="modal-actions">
             <button type="button" class="btn-outline" id="cancelUploadRec">Cancel</button>
             <button type="submit" class="btn-primary">Upload record</button>
@@ -931,29 +1050,59 @@
     });
     const fileEl = document.getElementById('uploadRecFile');
     const previewEl = document.getElementById('uploadFilesPreview');
+    const errBanner = document.getElementById('uploadRecError');
+    const showUploadErr = (msg) => {
+      if (!errBanner) return;
+      errBanner.textContent = msg;
+      errBanner.hidden = !msg;
+      fileEl?.classList.toggle('is-invalid', Boolean(msg));
+    };
+
     fileEl?.addEventListener('change', () => {
-      const count = fileEl.files?.length || 0;
+      showUploadErr('');
+      const files = Array.from(fileEl.files || []);
+      for (const f of files) {
+        const err = validateUploadFile(f);
+        if (err) {
+          showUploadErr(err);
+          fileEl.value = '';
+          if (previewEl) previewEl.textContent = 'PDF, JPG, PNG, DOC, or DOCX · max 10 MB each.';
+          return;
+        }
+      }
       if (previewEl) {
-        previewEl.textContent = count === 0
-          ? 'You can select multiple files at once.'
-          : count === 1
-            ? `1 file selected: ${fileEl.files[0].name}`
-            : `${count} files selected`;
+        previewEl.textContent = files.length === 0
+          ? 'PDF, JPG, PNG, DOC, or DOCX · max 10 MB each.'
+          : files.length === 1
+            ? `1 file selected: ${files[0].name}`
+            : `${files.length} files selected`;
       }
     });
     document.getElementById('cancelUploadRec')?.addEventListener('click', closeModal);
     document.getElementById('uploadRecordForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
+      showUploadErr('');
       const type = document.getElementById('uploadRecType')?.value || 'Other';
       const selectedFiles = Array.from(fileEl?.files || []);
-      if (!selectedFiles.length) return;
+      if (!selectedFiles.length) {
+        showUploadErr('Select at least one file to upload.');
+        fileEl?.focus();
+        return;
+      }
+      for (const f of selectedFiles) {
+        const err = validateUploadFile(f);
+        if (err) {
+          showUploadErr(err);
+          return;
+        }
+      }
       const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
       const id = `rec-${Date.now()}`;
       const filesArr = selectedFiles.map((f, i) => ({
         id: `${id}-f${i}`,
         name: f.name,
         size: formatFileSize(f.size),
-        url: URL.createObjectURL(f),
+        url: safeObjectUrl(f),
       }));
       recordsData.unshift({
         id,
@@ -973,6 +1122,7 @@
         c.setAttribute('aria-selected', String(active));
       });
       renderRecords();
+      showToast(filesArr.length === 1 ? `Uploaded ${filesArr[0].name}.` : `Uploaded ${filesArr.length} files.`);
       closeModal();
     });
   };
@@ -1372,24 +1522,55 @@
     document.getElementById('medName')?.focus();
     document.getElementById('medForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = document.getElementById('medName')?.value.trim();
-      if (!name) return;
+      const formEl = e.currentTarget;
+      clearContainerErrors(formEl);
+
+      const nameEl = document.getElementById('medName');
+      const strengthEl = document.getElementById('medStrength');
+      const startEl = document.getElementById('medStart');
+      const endEl = document.getElementById('medEnd');
+
+      const name = nameEl?.value.trim() || '';
+      const strength = strengthEl?.value.trim() || '';
+      const startDate = startEl?.value || '';
+      const endDate = endEl?.value || '';
+
+      let firstInvalid = null;
+      if (!name) {
+        setInputError(nameEl, 'Enter the medicine name.');
+        firstInvalid = firstInvalid || nameEl;
+      }
+      if (strength && (Number.isNaN(Number(strength)) || Number(strength) <= 0)) {
+        setInputError(strengthEl, 'Enter a positive numeric strength (e.g. 500).');
+        firstInvalid = firstInvalid || strengthEl;
+      }
+      if (startDate && endDate && endDate < startDate) {
+        setInputError(endEl, 'End date cannot be earlier than start date.');
+        firstInvalid = firstInvalid || endEl;
+      }
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+
       const entry = {
         id: existing?.id || `med-${Date.now()}`,
         name,
-        strength: document.getElementById('medStrength')?.value.trim() || '',
+        strength,
         unit: document.getElementById('medUnit')?.value || '',
         form: document.getElementById('medFormType')?.value || '',
         frequency: document.getElementById('medFreq')?.value || '',
-        startDate: document.getElementById('medStart')?.value || '',
-        endDate: document.getElementById('medEnd')?.value || '',
+        startDate,
+        endDate,
         prescribedBy: document.getElementById('medDoctor')?.value.trim() || '',
         notes: document.getElementById('medNotes')?.value.trim() || '',
       };
       if (isEdit) {
         medicationsData = medicationsData.map((m) => (m.id === existing.id ? entry : m));
+        showToast(`Updated ${entry.name}.`);
       } else {
         medicationsData.unshift(entry);
+        showToast(`Added ${entry.name}.`);
       }
       renderMedications();
       closeModal();
@@ -1678,24 +1859,65 @@
     document.getElementById('profName')?.focus();
     document.getElementById('profileForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = document.getElementById('profName')?.value.trim();
-      if (!name) return;
+      const formEl = e.currentTarget;
+      clearContainerErrors(formEl);
+
+      const nameEl = document.getElementById('profName');
+      const emailEl = document.getElementById('profEmail');
+      const phoneEl = document.getElementById('profPhone');
+      const dobEl = document.getElementById('profDob');
+
+      const name = nameEl?.value.trim() || '';
+      const emailVal = emailEl?.value.trim() || '';
+      const phoneVal = phoneEl?.value.trim() || '';
+      const dobVal = dobEl?.value || '';
+
+      let firstInvalid = null;
+      if (!name || name.length < 2) {
+        setInputError(nameEl, 'Enter a full name (at least 2 characters).');
+        firstInvalid = firstInvalid || nameEl;
+      }
+      if (emailVal && !EMAIL_RE.test(emailVal)) {
+        setInputError(emailEl, 'Enter a valid email address (for example, name@example.com).');
+        firstInvalid = firstInvalid || emailEl;
+      }
+      if (phoneVal) {
+        const digits = phoneVal.replace(/\D/g, '');
+        if (digits.length < 7 || digits.length > 15) {
+          setInputError(phoneEl, 'Enter a valid phone number (7–15 digits).');
+          firstInvalid = firstInvalid || phoneEl;
+        }
+      }
+      if (dobVal) {
+        const todayIso = new Date().toISOString().slice(0, 10);
+        if (dobVal > todayIso) {
+          setInputError(dobEl, 'Date of birth cannot be in the future.');
+          firstInvalid = firstInvalid || dobEl;
+        }
+      }
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+
       const entry = {
         id: existing?.id || `prof-${Date.now()}`,
         isPrimary,
         name,
         relation: isPrimary ? 'Self' : (document.getElementById('profRelation')?.value || 'Family member'),
-        email: document.getElementById('profEmail')?.value.trim() || '',
-        phone: document.getElementById('profPhone')?.value.trim() || '',
-        dob: document.getElementById('profDob')?.value || '',
+        email: emailVal,
+        phone: phoneVal,
+        dob: dobVal,
         gender: document.getElementById('profGender')?.value || '',
         bloodGroup: document.getElementById('profBlood')?.value || '',
         notes: document.getElementById('profNotes')?.value.trim() || '',
       };
       if (isEdit) {
         profilesData = profilesData.map((p) => (p.id === existing.id ? entry : p));
+        showToast(`Saved profile for ${entry.name}.`);
       } else {
         profilesData.push(entry);
+        showToast(`Added family profile: ${entry.name}.`);
       }
       if (entry.isPrimary) syncPrimaryProfileUI(entry);
       renderProfiles();
@@ -1775,4 +1997,5 @@
 
   document.getElementById('addProfileBtn')?.addEventListener('click', () => openProfileFormModal());
   renderProfiles();
+  renderMedicalSearch();
 })();

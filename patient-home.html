@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="patient-home.css?v=15" />
+  <link rel="stylesheet" href="patient-home.css?v=19" />
 </head>
 <body class="dash-body" data-active-view="home">
   <!-- Full-Screen Dashboard Shell: Left Sidebar (full height) + Right Column (Topbar + Content) -->
@@ -90,6 +90,7 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               <span>Chat history</span>
             </button>
+            <span class="topbar-view-label" id="topbarViewLabel" hidden></span>
           </div>
 
           <div class="topbar-right">
@@ -263,14 +264,16 @@
           </div>
         </div>
 
-        <div class="records-list" id="recordsList" aria-live="polite"></div>
+        <div class="listing-shell">
+          <div class="records-list" id="recordsList" aria-live="polite"></div>
 
-        <div class="records-pagination" id="recordsPagination">
-          <p class="records-showing" id="recordsShowing">Showing 1–2 of 2</p>
-          <div class="page-controls" id="recordsPageControls">
-            <button type="button" class="page-btn" id="recPrevBtn" disabled>Previous</button>
-            <span id="recPageNums" class="page-nums"></span>
-            <button type="button" class="page-btn" id="recNextBtn" disabled>Next</button>
+          <div class="records-pagination" id="recordsPagination">
+            <p class="records-showing" id="recordsShowing">Showing 1–2 of 2</p>
+            <div class="page-controls" id="recordsPageControls">
+              <button type="button" class="page-btn" id="recPrevBtn" disabled>Previous</button>
+              <span id="recPageNums" class="page-nums"></span>
+              <button type="button" class="page-btn" id="recNextBtn" disabled>Next</button>
+            </div>
           </div>
         </div>
       </section>
@@ -307,10 +310,9 @@
             <span class="align-right">Actions</span>
           </div>
           <div id="apptListingBody" class="appt-listing-body" aria-live="polite"></div>
-        </div>
-
-        <div class="records-pagination">
-          <p class="records-showing" id="apptShowing">Showing 1–2 of 2</p>
+          <div class="records-pagination">
+            <p class="records-showing" id="apptShowing">Showing 1–2 of 2</p>
+          </div>
         </div>
       </section>
 
@@ -346,10 +348,9 @@
             <span class="align-right">Actions</span>
           </div>
           <div id="medListingBody" class="appt-listing-body" aria-live="polite"></div>
-        </div>
-
-        <div class="records-pagination">
-          <p class="records-showing" id="medShowing">Showing 1–2 of 2</p>
+          <div class="records-pagination">
+            <p class="records-showing" id="medShowing">Showing 1–2 of 2</p>
+          </div>
         </div>
       </section>
 
@@ -448,10 +449,22 @@
 
       <!-- VIEW: URGENT CARE -->
       <section class="view-panel" id="view-urgent" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Urgent Care</h1>
+            <p class="page-sub">Immediate guidance when you or a family member need urgent medical help.</p>
+          </div>
+        </div>
         <div class="urgent-hero">
-          <p class="urgent-eyebrow">URGENT CARE</p>
-          <h1 class="urgent-title">In an emergency, call 112 immediately</h1>
-          <p class="urgent-copy">If you or a family member experience crushing chest pain, sweating, difficulty breathing, sudden weakness, or severe bleeding, do not wait for an AI reply.</p>
+          <div class="urgent-hero-top">
+            <span class="urgent-icon-badge" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <div>
+              <h2 class="urgent-title">In an emergency, call 112 immediately</h2>
+              <p class="urgent-copy">If you or a family member experience crushing chest pain, sweating, difficulty breathing, sudden weakness, or severe bleeding, do not wait for an AI reply.</p>
+            </div>
+          </div>
           <div class="urgent-actions">
             <a href="tel:112" class="btn-urgent">Call 112 now</a>
             <button type="button" class="btn-outline" id="urgentTalkBtn">Talk to a person</button>
@@ -463,12 +476,12 @@
       <section class="view-panel" id="view-settings" hidden>
         <div class="page-head">
           <div>
-            <p class="eyebrow">SETTINGS</p>
             <h1 class="page-title">Preferences &amp; privacy</h1>
+            <p class="page-sub">Manage notification reminders and your session on this device.</p>
           </div>
         </div>
-        <div class="stack-list">
-          <div class="panel-card list-row">
+        <div class="settings-panel">
+          <div class="settings-row">
             <div>
               <h3>Notifications</h3>
               <p>Reminders for uploaded lab reports and upcoming appointments.</p>
@@ -478,7 +491,7 @@
               <span class="toggle-slider"></span>
             </label>
           </div>
-          <div class="panel-card list-row">
+          <div class="settings-row">
             <div>
               <h3>Sign out</h3>
               <p>Return to the Ojas.ai patient sign-in screen.</p>
@@ -525,6 +538,6 @@
     </div>
   </div>
 
-  <script src="patient-home.js?v=15"></script>
+  <script src="patient-home.js?v=18"></script>
 </body>
 </html>

@@ -156,14 +156,30 @@
     }
   });
 
-  // Form submissions (client-side preview feedback)
+  // Form submissions (client-side preview feedback with validation)
   const bookingForm = document.getElementById('bookingForm');
   bookingForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     const data = new FormData(bookingForm);
     const status = document.getElementById('bookingStatus');
+    const visitType = String(data.get('visitType') || '').trim();
+    const member = String(data.get('member') || '').trim();
+    const date = String(data.get('date') || '').trim();
+
+    if (!visitType || !member || !date) {
+      if (status) {
+        status.textContent = 'Please select a visit type, family member, and preferred date.';
+        status.setAttribute('role', 'alert');
+        status.style.color = '#b42318';
+      }
+      bookingForm.querySelector('[required]:invalid, input[type="date"]')?.focus();
+      return;
+    }
+
     if (status) {
-      status.textContent = `Preview saved: ${data.get('visitType')} for ${data.get('member')} on ${data.get('date')}.`;
+      status.setAttribute('role', 'status');
+      status.style.color = '';
+      status.textContent = `Preview saved: ${visitType} for ${member} on ${date}.`;
     }
   });
 
@@ -173,7 +189,11 @@
   chatForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     const text = chatInput?.value.trim();
-    if (!text || !chatLog) return;
+    if (!text) {
+      chatInput?.focus();
+      return;
+    }
+    if (!chatLog) return;
 
     const userBubble = document.createElement('div');
     userBubble.className = 'chat-bubble-user modal-bubble-user';
@@ -189,4 +209,22 @@
     chatLog.scrollTop = chatLog.scrollHeight;
     chatInput.value = '';
   });
+
+  // Smooth scroll-reveal for below-the-fold sections (graceful fallback if unsupported)
+  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const targets = document.querySelectorAll('main > section:not(#patient) .container');
+    targets.forEach((el) => el.classList.add('reveal-item'));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    targets.forEach((el) => io.observe(el));
+  }
 })();

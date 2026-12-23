@@ -2,9 +2,12 @@
   'use strict';
 
   const STORAGE_KEY = 'ojas_patient_signup';
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
   const loadDraft = () => {
     try {
-      return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}');
+      const parsed = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}');
+      return parsed && typeof parsed === 'object' ? parsed : {};
     } catch {
       return {};
     }
@@ -17,6 +20,70 @@
     } catch {
       return patch;
     }
+  };
+
+  // Accessible inline error helpers (WCAG: aria-invalid + aria-describedby + role="alert")
+  const getOrCreateErrorEl = (input) => {
+    const id = `${input.id || input.name || 'field'}-error`;
+    let el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement('p');
+      el.id = id;
+      el.className = 'field-error';
+      el.setAttribute('role', 'alert');
+      const anchor = input.closest('.password-wrap, .phone-row, .select-wrap') || input;
+      const container = input.closest('.consent-row') || anchor.parentElement;
+      if (input.closest('.consent-row')) {
+        input.closest('.consent-row').insertAdjacentElement('afterend', el);
+      } else {
+        container?.appendChild(el);
+      }
+    }
+    return el;
+  };
+
+  const setFieldError = (input, message) => {
+    if (!input) return;
+    const errEl = getOrCreateErrorEl(input);
+    if (message) {
+      input.classList.add('is-invalid');
+      input.closest('.consent-row')?.classList.add('is-invalid');
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', errEl.id);
+      errEl.textContent = message;
+      errEl.hidden = false;
+    } else {
+      input.classList.remove('is-invalid');
+      input.closest('.consent-row')?.classList.remove('is-invalid');
+      input.removeAttribute('aria-invalid');
+      if (input.getAttribute('aria-describedby') === errEl.id) {
+        input.removeAttribute('aria-describedby');
+      }
+      errEl.textContent = '';
+      errEl.hidden = true;
+    }
+  };
+
+  const clearFormErrors = (form) => {
+    form?.querySelectorAll('.is-invalid').forEach((el) => {
+      el.classList.remove('is-invalid');
+      el.removeAttribute('aria-invalid');
+    });
+    form?.querySelectorAll('.field-error').forEach((el) => {
+      el.textContent = '';
+      el.hidden = true;
+    });
+  };
+
+  const bindLiveClear = (input, validator) => {
+    if (!input) return;
+    const evt = input.type === 'checkbox' || input.tagName === 'SELECT' ? 'change' : 'input';
+    input.addEventListener(evt, () => {
+      if (input.classList.contains('is-invalid')) {
+        const msg = validator ? validator() : '';
+        setFieldError(input, msg);
+      }
+    });
   };
 
   // Password show/hide toggles (works for both text "Show" and eye icon buttons)
@@ -35,12 +102,14 @@
     });
   });
 
-  // Social sign-up / sign-in preview notice
+  // Status banner helper
   const statusEl = document.getElementById('authStatus');
   const setStatus = (msg, isError = false) => {
     if (!statusEl) return;
     statusEl.textContent = msg;
     statusEl.classList.toggle('is-error', isError);
+    statusEl.setAttribute('role', isError ? 'alert' : 'status');
+    statusEl.setAttribute('aria-live', isError ? 'assertive' : 'polite');
   };
 
   document.querySelectorAll('[data-social]').forEach((btn) => {
@@ -139,16 +208,58 @@
     if (draft.countryCode && countryCode) countryCode.value = draft.countryCode;
     if (draft.mobile && mobile) mobile.value = draft.mobile;
 
+    const validateName = () => {
+      const val = fullName?.value.trim() || '';
+      if (!val) return 'Enter your full name to continue.';
+      if (val.length < 2) return 'Full name must be at least 2 characters.';
+      return '';
+    };
+    const validateEmail = () => {
+      const val = email?.value.trim() || '';
+      if (!val) return 'Enter your email address.';
+      if (!EMAIL_RE.test(val)) return 'Enter a valid email address (for example, name@example.com).';
+      return '';
+    };
+    const validateMobile = () => {
+      const digits = (mobile?.value || '').replace(/\D/g, '');
+      if (!mobile?.value.trim()) return 'Enter your mobile number.';
+      if (digits.length < 7 || digits.length > 15) return 'Enter a valid mobile number (7–15 digits).';
+      return '';
+    };
+
+    bindLiveClear(fullName, validateName);
+    bindLiveClear(email, validateEmail);
+    bindLiveClear(mobile, validateMobile);
+
     contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!fullName.value.trim() || !email.value.trim() || !mobile.value.trim()) {
-        setStatus('Please fill in all required contact fields.', true);
+      clearFormErrors(contactForm);
+      setStatus('');
+
+      const checks = [
+        [fullName, validateName()],
+        [email, validateEmail()],
+        [mobile, validateMobile()],
+      ];
+
+      let firstInvalid = null;
+      checks.forEach(([input, msg]) => {
+        if (msg) {
+          setFieldError(input, msg);
+          if (!firstInvalid) firstInvalid = input;
+        }
+      });
+
+      if (firstInvalid) {
+        setStatus('Please fix the highlighted fields above to continue.', true);
+        firstInvalid.focus();
         return;
       }
+
       saveDraft({
         fullName: fullName.value.trim(),
         email: email.value.trim(),
-        countryCode: countryCode.value,
+        countryCode: countryCode?.value || '+91',
         mobile: mobile.value.trim(),
       });
       window.location.href = 'patient-signup-location.html';
@@ -182,20 +293,28 @@
         if (name === selected) opt.selected = true;
         state.appendChild(opt);
       });
+      state.disabled = list.length === 0;
     };
 
     if (draft.country && country) country.value = draft.country;
     populateStates(country?.value || 'IN', draft.state || '');
     if (draft.city && city) city.value = draft.city;
 
-    country?.addEventListener('change', () => populateStates(country.value));
+    country?.addEventListener('change', () => {
+      populateStates(country.value);
+      setFieldError(country, '');
+      setFieldError(state, '');
+    });
 
     locationForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      clearFormErrors(locationForm);
+      setStatus('');
+
       saveDraft({
-        country: country.value,
-        state: state.value,
-        city: city.value.trim(),
+        country: country?.value || '',
+        state: state?.value || '',
+        city: city?.value.trim() || '',
       });
       window.location.href = 'patient-signup-security.html';
     });
@@ -207,20 +326,36 @@
     const password = document.getElementById('password');
     const consent = document.getElementById('consent');
 
+    const validatePassword = () => {
+      const val = password?.value || '';
+      if (!val) return 'Create a password to secure your account.';
+      if (val.length < 8 || val.length > 64) return 'Password must be between 8 and 64 characters.';
+      if (!/[A-Za-z]/.test(val) || !/\d/.test(val)) return 'Include at least one letter and one number.';
+      return '';
+    };
+    const validateConsent = () =>
+      consent?.checked ? '' : 'Agree to the Terms of Service and Privacy Policy to continue.';
+
+    bindLiveClear(password, validatePassword);
+    bindLiveClear(consent, validateConsent);
+
     securityForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const val = password?.value || '';
-      const validPassword = val.length >= 8 && val.length <= 64 && /[A-Za-z]/.test(val) && /\d/.test(val);
-      if (!validPassword) {
-        setStatus('Use 8–64 characters with at least one letter and one number.', true);
-        password?.focus();
+      clearFormErrors(securityForm);
+      setStatus('');
+
+      const pwErr = validatePassword();
+      const consentErr = validateConsent();
+
+      if (pwErr) setFieldError(password, pwErr);
+      if (consentErr) setFieldError(consent, consentErr);
+
+      if (pwErr || consentErr) {
+        setStatus('Please resolve the highlighted items before creating your account.', true);
+        (pwErr ? password : consent)?.focus();
         return;
       }
-      if (!consent?.checked) {
-        setStatus('Please agree to the Terms of Service and Privacy Policy to continue.', true);
-        consent?.focus();
-        return;
-      }
+
       const draft = loadDraft();
       const namePart = draft.fullName ? ` for ${draft.fullName}` : '';
       openInfoModal({
@@ -241,20 +376,56 @@
   // Login page (patient-login.html)
   const loginForm = document.getElementById('patientLoginForm');
   if (loginForm) {
+    const emailEl = document.getElementById('loginEmail');
+    const pwEl = document.getElementById('loginPassword');
     const forgotLink = document.getElementById('forgotPasswordLink');
+
+    const validateLoginEmail = () => {
+      const val = emailEl?.value.trim() || '';
+      if (!val) return 'Enter your email address.';
+      if (!EMAIL_RE.test(val)) return 'Enter a valid email address (for example, name@example.com).';
+      return '';
+    };
+    const validateLoginPassword = () => {
+      const val = pwEl?.value || '';
+      if (!val) return 'Enter your password.';
+      return '';
+    };
+
+    bindLiveClear(emailEl, validateLoginEmail);
+    bindLiveClear(pwEl, validateLoginPassword);
+
     forgotLink?.addEventListener('click', (e) => {
       e.preventDefault();
-      setStatus('Password reset preview — enter your email above and connect your auth endpoint.');
+      const err = validateLoginEmail();
+      if (err) {
+        setFieldError(emailEl, err);
+        setStatus('Enter your account email above to request a password reset.', true);
+        emailEl?.focus();
+        return;
+      }
+      setFieldError(emailEl, '');
+      setStatus(`Password reset preview sent to ${emailEl.value.trim()} — connect your auth endpoint to enable emails.`);
     });
 
     loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const email = document.getElementById('loginEmail')?.value.trim();
-      const pw = document.getElementById('loginPassword')?.value || '';
-      if (!email || !pw) {
-        setStatus('Please enter both your email address and password.', true);
+      clearFormErrors(loginForm);
+      setStatus('');
+
+      const emailErr = validateLoginEmail();
+      const pwErr = validateLoginPassword();
+
+      if (emailErr) setFieldError(emailEl, emailErr);
+      if (pwErr) setFieldError(pwEl, pwErr);
+
+      if (emailErr || pwErr) {
+        setStatus('Please check your email and password and try again.', true);
+        (emailErr ? emailEl : pwEl)?.focus();
         return;
       }
+
+      const email = emailEl.value.trim();
       try {
         sessionStorage.setItem(
           'ojas_patient_session',

@@ -372,6 +372,23 @@ select:focus-visible {
   background: var(--bg-canvas);
 }
 
+/* Contextual topbar: show Chat history / New chat only on Companion */
+body:not([data-active-view="home"]) .topbar-history-btn,
+body:not([data-active-view="home"]) .btn-topbar-new {
+  display: none !important;
+}
+
+.topbar-view-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: -0.01em;
+}
+
+.topbar-view-label[hidden] {
+  display: none;
+}
+
 /* Unified seamless background on Dashboard Home screen only */
 body[data-active-view="home"] .dash-right {
   background: var(--bg-surface);
@@ -866,6 +883,7 @@ body[data-active-view="home"] .composer-form {
   background: var(--bg-hero);
   color: var(--primary);
   font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--primary);
 }
 
 .rail-link.is-urgent { color: #b43c3c; }
@@ -923,7 +941,7 @@ body[data-active-view="home"] .composer-form {
   height: 100%;
   min-width: 0;
   min-height: 0;
-  padding: 20px 28px 22px;
+  padding: 28px 36px 36px;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -936,6 +954,15 @@ body[data-active-view="home"] .composer-form {
   flex-direction: column;
 }
 
+.view-panel.is-active {
+  animation: viewFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes viewFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .view-panel[hidden] { display: none; }
 
 .page-head {
@@ -943,7 +970,7 @@ body[data-active-view="home"] .composer-form {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 18px;
+  margin-bottom: 24px;
   flex-wrap: wrap;
 }
 
@@ -1139,6 +1166,10 @@ body[data-active-view="home"] .composer-form {
   font-size: 12.5px;
   font-weight: 600;
   transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.btn-soft-xs[hidden] {
+  display: none;
 }
 
 .btn-soft-xs:hover {
@@ -1574,12 +1605,89 @@ body[data-active-view="home"] .composer-form {
   border: 1px solid var(--urgent-border);
   border-radius: 16px;
   padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.urgent-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--urgent-text); }
-.urgent-title { margin-top: 8px; font-size: 28px; font-weight: 700; color: #7f1d1d; }
-.urgent-copy { margin-top: 10px; font-size: 15px; color: #7f1d1d; max-width: 64ch; line-height: 1.55; }
-.urgent-actions { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+.urgent-hero-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.urgent-icon-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #fee2e2;
+  color: var(--urgent-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.urgent-title {
+  margin-top: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #7f1d1d;
+}
+
+.urgent-copy {
+  margin-top: 6px;
+  font-size: 14.5px;
+  color: #7f1d1d;
+  max-width: 64ch;
+  line-height: 1.55;
+}
+
+.urgent-actions {
+  margin-top: 0;
+  padding-left: 64px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.settings-panel {
+  background: var(--bg-white);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.settings-row {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.settings-row:last-child {
+  border-bottom: none;
+}
+
+.settings-row h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.settings-row p {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+@media (max-width: 640px) {
+  .urgent-hero-top { flex-direction: column; }
+  .urgent-actions { padding-left: 0; }
+}
 
 .btn-urgent,
 .btn-urgent-sm {
@@ -1718,6 +1826,57 @@ body[data-active-view="home"] .composer-form {
 
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
+/* ---------- Accessible Inline Errors & Toast ---------- */
+.modal-input.is-invalid,
+.medsearch-bar-card.is-invalid {
+  border-color: var(--urgent-text);
+  background: #fff5f5;
+}
+
+.field-error {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--urgent-text);
+  margin-top: 2px;
+}
+
+.inline-error-banner {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--urgent-bg);
+  border: 1px solid var(--urgent-border);
+  color: var(--urgent-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.portal-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  max-width: 360px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--text-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  box-shadow: var(--shadow-float);
+  z-index: 120;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.portal-toast.is-error {
+  background: var(--urgent-text);
+}
+
+.portal-toast[hidden] {
+  display: none;
+}
+
 /* ---------- Medical Records (Ojas.ai Card-List Design) ---------- */
 .records-toolbar {
   display: flex;
@@ -1777,27 +1936,38 @@ body[data-active-view="home"] .composer-form {
   color: #fff;
 }
 
+.listing-shell {
+  background: var(--bg-white);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
 .records-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0;
 }
 
 .record-card {
   background: var(--bg-white);
-  border-radius: 14px;
-  padding: 16px 20px;
-  box-shadow: var(--shadow-card);
+  border-radius: 0;
+  padding: 18px 22px;
+  box-shadow: none;
+  border-bottom: 1px solid var(--border-subtle);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 16px;
-  transition: box-shadow 160ms ease, transform 160ms ease;
+  transition: background 140ms ease;
+}
+
+.record-card:last-child {
+  border-bottom: none;
 }
 
 .record-card:hover {
-  box-shadow: 0 8px 22px rgba(18, 43, 79, 0.09);
-  transform: translateY(-1px);
+  background: #f8fbff;
 }
 
 .record-icon {
@@ -1893,23 +2063,23 @@ body[data-active-view="home"] .composer-form {
   height: 34px;
   padding: 0 11px;
   border-radius: 9px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 600;
-  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .rec-btn:hover {
-  background: var(--bg-hero);
-  border-color: var(--border-card);
+  background: var(--bg-soft);
+  border-color: var(--border-subtle);
   color: var(--primary);
 }
 
 .rec-btn-ask {
   background: var(--bg-hero);
-  border-color: var(--border-card);
+  border-color: transparent;
   color: var(--primary);
 }
 
@@ -1926,10 +2096,10 @@ body[data-active-view="home"] .composer-form {
 }
 
 .records-empty {
-  background: var(--bg-white);
-  border-radius: 14px;
-  padding: 44px 24px;
-  box-shadow: var(--shadow-card);
+  background: transparent;
+  border-radius: 0;
+  padding: 52px 24px;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1950,11 +2120,12 @@ body[data-active-view="home"] .composer-form {
 }
 
 .records-pagination {
-  margin-top: 16px;
-  padding: 12px 18px;
-  border-radius: 12px;
-  background: var(--bg-white);
-  box-shadow: var(--shadow-card);
+  margin-top: 0;
+  padding: 13px 22px;
+  border-radius: 0;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2620,4 +2791,178 @@ body[data-active-view="home"] .composer-form {
 
 @media (max-width: 600px) {
   .for-chip { display: none; }
+}
+
+/* =========================================================
+   Smooth Platform Motion System
+   Hardware-accelerated, exponential ease-out, reduced-motion safe
+   ========================================================= */
+:root {
+  --ojas-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ojas-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes ojasFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ojasFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ojasModalPop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ojasDrawerSlide {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes ojasPopoverPop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ojasToastUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* View & welcome entrances */
+.view-panel.is-active {
+  animation: ojasFadeUp 280ms var(--ojas-ease) both;
+}
+
+.welcome-emblem {
+  animation: ojasFadeUp 340ms var(--ojas-ease) 20ms both;
+}
+
+.welcome-title {
+  animation: ojasFadeUp 360ms var(--ojas-ease) 60ms both;
+}
+
+.welcome-copy {
+  animation: ojasFadeUp 380ms var(--ojas-ease) 100ms both;
+}
+
+.quick-card:nth-child(1) { animation: ojasFadeUp 380ms var(--ojas-ease) 120ms both; }
+.quick-card:nth-child(2) { animation: ojasFadeUp 380ms var(--ojas-ease) 170ms both; }
+.quick-card:nth-child(3) { animation: ojasFadeUp 380ms var(--ojas-ease) 220ms both; }
+
+.sample-prompts {
+  animation: ojasFadeUp 400ms var(--ojas-ease) 260ms both;
+}
+
+/* Smooth chat message arrivals */
+.dynamic-messages .msg-row {
+  animation: ojasFadeUp 260ms var(--ojas-ease) both;
+}
+
+/* Smooth overlays */
+.modal-backdrop:not([hidden]) {
+  animation: ojasFadeIn 180ms ease-out both;
+}
+
+.modal-backdrop:not([hidden]) .modal-card {
+  animation: ojasModalPop 260ms var(--ojas-ease) both;
+}
+
+.drawer-backdrop:not([hidden]) {
+  animation: ojasFadeIn 200ms ease-out both;
+}
+
+.drawer-backdrop:not([hidden]) .drawer-panel {
+  animation: ojasDrawerSlide 280ms var(--ojas-ease) both;
+}
+
+.popover-panel:not([hidden]) {
+  transform-origin: top right;
+  animation: ojasPopoverPop 200ms var(--ojas-ease) both;
+}
+
+.portal-toast:not([hidden]) {
+  animation: ojasToastUp 240ms var(--ojas-ease) both;
+}
+
+.btn-topbar-new:not([hidden]) {
+  animation: ojasPopoverPop 220ms var(--ojas-ease) both;
+}
+
+/* Silky button, nav, chip & card transitions */
+.rail-link,
+.btn-primary,
+.btn-outline,
+.btn-soft-xs,
+.btn-send,
+.btn-topbar-new,
+.filter-chip,
+.rec-btn,
+.quick-card,
+.profile-card,
+.medsearch-stat,
+.ms-result-row,
+.record-card,
+.appt-listing-row,
+.med-listing-row,
+.sample-chip,
+.icon-btn,
+.user-pill,
+.rail-signout,
+.page-btn,
+.page-num {
+  transition-timing-function: var(--ojas-ease-soft);
+  transition-duration: 200ms;
+}
+
+.btn-primary:active,
+.btn-outline:active,
+.btn-send:active,
+.btn-topbar-new:active,
+.rec-btn:active,
+.filter-chip:active,
+.sample-chip:active {
+  transform: scale(0.98);
+}
+
+.rail-link:hover {
+  transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
