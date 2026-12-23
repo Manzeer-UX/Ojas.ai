@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ojas.ai — Patient Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="patient-home.css?v=15" />
+</head>
+<body class="dash-body" data-active-view="home">
+  <!-- Full-Screen Dashboard Shell: Left Sidebar (full height) + Right Column (Topbar + Content) -->
+  <div class="dash-layout">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+    <!-- Full-Height Left Sidebar -->
+    <aside class="dash-rail" id="dashRail" aria-label="Patient companion navigation">
+      <div class="rail-card">
+        <div class="rail-brand-row">
+          <a href="index.html" class="brand-group" aria-label="Ojas.ai home">
+            <span class="brand-wordmark">Ojas.ai</span>
+            <span class="brand-pill">Patient app</span>
+          </a>
+          <button type="button" class="close-btn rail-close-btn" id="sidebarCloseBtn" aria-label="Close menu">×</button>
+        </div>
+
+        <p class="rail-section-label">MENU</p>
+        <nav class="rail-nav">
+          <button type="button" class="rail-link is-active" data-nav="home">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Companion</span>
+          </button>
+          <button type="button" class="rail-link" data-nav="records">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Records</span>
+          </button>
+          <button type="button" class="rail-link" data-nav="appointments">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Appointments</span>
+          </button>
+          <button type="button" class="rail-link" data-nav="medications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+            <span>Medications</span>
+          </button>
+          <button type="button" class="rail-link" data-nav="profile">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Profile</span>
+          </button>
+          <button type="button" class="rail-link is-urgent" data-nav="urgent">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Urgent Care</span>
+          </button>
+          <button type="button" class="rail-link" data-nav="settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+          </button>
+          <button type="button" class="rail-link" id="searchBtn" data-nav="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Search</span>
+          </button>
+        </nav>
+
+        <div class="rail-footer">
+          <div class="rail-emergency">
+            <span class="emergency-dot" aria-hidden="true"></span>
+            <span>Emergency? Call <a href="tel:112">112</a></span>
+          </div>
+          <button type="button" class="rail-signout" id="railSignOutBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Sign out</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Column: Top Header Bar + Main Content -->
+    <div class="dash-right">
+      <header class="dash-topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <button type="button" class="btn-topbar-new" id="newChatTopBtn" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>New chat</span>
+            </button>
+            <button type="button" class="btn-soft-xs topbar-history-btn" id="historyBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>Chat history</span>
+            </button>
+          </div>
+
+          <div class="topbar-right">
+            <div class="notif-wrap">
+              <button type="button" class="icon-btn" id="notifBtn" aria-label="Notifications (3 unread)" aria-expanded="false" aria-controls="notifPopover">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span class="notif-badge" id="notifBadge">3</span>
+              </button>
+
+              <div class="popover-panel notif-popover" id="notifPopover" hidden>
+                <div class="popover-head">
+                  <span class="popover-title">Notifications</span>
+                  <button type="button" class="popover-link" id="markReadBtn">Mark all read</button>
+                </div>
+                <ul id="notifList">
+                  <li class="notif-item is-unread">
+                    <span class="notif-dot"></span>
+                    <div>
+                      <p class="notif-text"><strong>Lab report ready:</strong> HbA1c &amp; Lipid Profile uploaded.</p>
+                      <p class="notif-time">Today, 9:40 AM</p>
+                    </div>
+                  </li>
+                  <li class="notif-item is-unread">
+                    <span class="notif-dot"></span>
+                    <div>
+                      <p class="notif-text"><strong>Appointment reminder:</strong> Follow-up with Dr. Nair tomorrow at 11:00 AM.</p>
+                      <p class="notif-time">Yesterday</p>
+                    </div>
+                  </li>
+                  <li class="notif-item is-unread">
+                    <span class="notif-dot"></span>
+                    <div>
+                      <p class="notif-text"><strong>Care team note:</strong> Sunita's prescription refill is ready for review.</p>
+                      <p class="notif-time">2 days ago</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="user-menu-wrap">
+              <button type="button" class="user-pill" id="userChipBtn" aria-expanded="false" aria-controls="userPopover">
+                <span class="user-avatar" id="userAvatar">AS</span>
+                <span class="user-name" id="userDisplayName">Test Asha Sharma</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+
+              <div class="popover-panel user-popover" id="userPopover" hidden>
+                <div class="user-popover-head">
+                  <p class="user-popover-name" id="userPopoverName">Test Asha Sharma</p>
+                  <p class="user-popover-email" id="userPopoverEmail">asha.sharma@example.com</p>
+                </div>
+                <button type="button" class="menu-item" data-nav="profile">Profile</button>
+                <button type="button" class="menu-item" data-nav="settings">Settings</button>
+                <div class="menu-divider"></div>
+                <button type="button" class="menu-item is-danger" id="popoverSignOutBtn">Sign out</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Area -->
+      <main class="dash-content">
+      <!-- VIEW: DASHBOARD HOME -->
+      <section class="view-panel is-active" id="view-home" aria-label="Patient companion overview">
+        <!-- Full-Width Dashboard Chat Workspace -->
+        <div class="workspace-grid">
+          <section class="panel-card chat-panel" aria-label="Ojas AI Assistant">
+            <div class="chat-thread is-empty" id="chatThread" aria-live="polite">
+              <div class="welcome-stage" id="welcomeStage">
+                <div class="welcome-emblem" aria-hidden="true">
+                  <img src="assets/icon-spark.svg" alt="" width="24" height="24" />
+                </div>
+                <h2 class="welcome-title" id="welcomeHeading">Hi Asha, how can I help today?</h2>
+                <p class="welcome-copy">Ask about symptoms, review a lab report, or book a visit for yourself or a family member.</p>
+
+                <div class="quick-cards">
+                  <button type="button" class="quick-card" data-prompt="I want to describe a symptom">
+                    <span class="quick-card-icon" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </span>
+                    <span class="quick-card-body">
+                      <span class="quick-card-title">Describe a symptom</span>
+                      <span class="quick-card-desc">Organize details before a doctor visit</span>
+                    </span>
+                  </button>
+
+                  <button type="button" class="quick-card" data-prompt="What was my last HbA1c?">
+                    <span class="quick-card-icon" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    </span>
+                    <span class="quick-card-body">
+                      <span class="quick-card-title">Ask about a report</span>
+                      <span class="quick-card-desc">Check HbA1c and recent lab summaries</span>
+                    </span>
+                  </button>
+
+                  <button type="button" class="quick-card" data-prompt="Book a skin doctor">
+                    <span class="quick-card-icon" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </span>
+                    <span class="quick-card-body">
+                      <span class="quick-card-title">Book an appointment</span>
+                      <span class="quick-card-desc">Find a specialist or follow-up slot</span>
+                    </span>
+                  </button>
+                </div>
+
+                <div class="sample-prompts" aria-label="Example prompts">
+                  <span class="sample-label">Try:</span>
+                  <button type="button" class="sample-chip" data-prompt="What was my last HbA1c?">“What was my last HbA1c?”</button>
+                  <button type="button" class="sample-chip" data-prompt="Book a skin doctor">“Book a skin doctor”</button>
+                  <button type="button" class="sample-chip sample-chip-urgent" data-prompt="Crushing chest pain and sweating">“Crushing chest pain and sweating”</button>
+                </div>
+              </div>
+
+              <div id="dynamicMessages" class="dynamic-messages"></div>
+            </div>
+
+            <div class="composer-wrap">
+              <div id="attachmentChip" class="attachment-chip" hidden>
+                <span id="attachmentName">report.pdf</span>
+                <button type="button" id="removeAttachmentBtn" aria-label="Remove attachment">×</button>
+              </div>
+              <form id="chatForm" class="composer-form">
+                <input type="file" id="fileInput" hidden accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" />
+                <button type="button" class="composer-icon-btn" id="attachBtn" aria-label="Attach report" title="Attach file">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                </button>
+                <button type="button" class="composer-icon-btn" id="voiceBtn" aria-label="Voice input" title="Voice input" aria-pressed="false">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                </button>
+                <input
+                  type="text"
+                  id="chatInput"
+                  class="composer-input"
+                  placeholder="Ask Ojas about symptoms, lab reports, or appointments..."
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn-send">
+                  <span>Send</span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+              </form>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- VIEW: RECORDS -->
+      <section class="view-panel" id="view-records" hidden>
+        <div class="page-head records-head">
+          <div>
+            <h1 class="page-title">Medical Records</h1>
+            <p class="page-sub">Your uploaded reports and files, in one place.</p>
+          </div>
+          <button type="button" class="btn-primary" id="uploadRecordBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Upload record</span>
+          </button>
+        </div>
+
+        <div class="records-toolbar">
+          <div class="records-filters" role="tablist" aria-label="Filter medical records by type">
+            <button type="button" class="filter-chip is-active" data-record-filter="All" role="tab" aria-selected="true">All <span class="filter-count" id="countAll">2</span></button>
+            <button type="button" class="filter-chip" data-record-filter="Lab report" role="tab" aria-selected="false">Lab reports <span class="filter-count" id="countLab">1</span></button>
+            <button type="button" class="filter-chip" data-record-filter="Prescription" role="tab" aria-selected="false">Prescriptions <span class="filter-count" id="countRx">1</span></button>
+            <button type="button" class="filter-chip" data-record-filter="Imaging" role="tab" aria-selected="false">Imaging <span class="filter-count" id="countImg">0</span></button>
+            <button type="button" class="filter-chip" data-record-filter="Other" role="tab" aria-selected="false">Other <span class="filter-count" id="countOther">0</span></button>
+          </div>
+        </div>
+
+        <div class="records-list" id="recordsList" aria-live="polite"></div>
+
+        <div class="records-pagination" id="recordsPagination">
+          <p class="records-showing" id="recordsShowing">Showing 1–2 of 2</p>
+          <div class="page-controls" id="recordsPageControls">
+            <button type="button" class="page-btn" id="recPrevBtn" disabled>Previous</button>
+            <span id="recPageNums" class="page-nums"></span>
+            <button type="button" class="page-btn" id="recNextBtn" disabled>Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: APPOINTMENTS -->
+      <section class="view-panel" id="view-appointments" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Appointments</h1>
+            <p class="page-sub">Manage upcoming visits and follow-ups for your family.</p>
+          </div>
+          <button type="button" class="btn-primary" data-ask-chat="Book a skin doctor">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Book appointment</span>
+          </button>
+        </div>
+
+        <div class="records-toolbar">
+          <div class="records-filters" role="tablist" aria-label="Filter appointments">
+            <button type="button" class="filter-chip is-active" data-appt-filter="All" role="tab" aria-selected="true">All <span class="filter-count" id="apptCountAll">2</span></button>
+            <button type="button" class="filter-chip" data-appt-filter="Upcoming" role="tab" aria-selected="false">Upcoming <span class="filter-count" id="apptCountUpcoming">2</span></button>
+            <button type="button" class="filter-chip" data-appt-filter="Past" role="tab" aria-selected="false">Past <span class="filter-count" id="apptCountPast">0</span></button>
+            <button type="button" class="filter-chip" data-appt-filter="Cancelled" role="tab" aria-selected="false">Cancelled <span class="filter-count" id="apptCountCancelled">0</span></button>
+          </div>
+        </div>
+
+        <div class="appt-listing-card">
+          <div class="appt-listing-head" aria-hidden="true">
+            <span>Appointment</span>
+            <span>Specialty</span>
+            <span>Patient</span>
+            <span>Date &amp; time</span>
+            <span>Status</span>
+            <span class="align-right">Actions</span>
+          </div>
+          <div id="apptListingBody" class="appt-listing-body" aria-live="polite"></div>
+        </div>
+
+        <div class="records-pagination">
+          <p class="records-showing" id="apptShowing">Showing 1–2 of 2</p>
+        </div>
+      </section>
+
+      <!-- VIEW: MEDICATIONS -->
+      <section class="view-panel" id="view-medications" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Medications</h1>
+            <p class="page-sub">Track prescriptions, strengths, and dosing schedules.</p>
+          </div>
+          <button type="button" class="btn-primary" id="addMedBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add medication</span>
+          </button>
+        </div>
+
+        <div class="records-toolbar">
+          <div class="records-filters" role="tablist" aria-label="Filter medications">
+            <button type="button" class="filter-chip is-active" data-med-filter="All" role="tab" aria-selected="true">All <span class="filter-count" id="medCountAll">2</span></button>
+            <button type="button" class="filter-chip" data-med-filter="Active" role="tab" aria-selected="false">Active <span class="filter-count" id="medCountActive">2</span></button>
+            <button type="button" class="filter-chip" data-med-filter="Completed" role="tab" aria-selected="false">Completed <span class="filter-count" id="medCountCompleted">0</span></button>
+          </div>
+        </div>
+
+        <div class="appt-listing-card">
+          <div class="med-listing-head" aria-hidden="true">
+            <span>Medication</span>
+            <span>Strength</span>
+            <span>Frequency</span>
+            <span>Schedule</span>
+            <span>Prescribed by</span>
+            <span>Status</span>
+            <span class="align-right">Actions</span>
+          </div>
+          <div id="medListingBody" class="appt-listing-body" aria-live="polite"></div>
+        </div>
+
+        <div class="records-pagination">
+          <p class="records-showing" id="medShowing">Showing 1–2 of 2</p>
+        </div>
+      </section>
+
+      <!-- VIEW: PROFILE -->
+      <section class="view-panel" id="view-profile" hidden>
+        <div class="page-head">
+          <div>
+            <h1 class="page-title" id="profileHeading">Test Asha Sharma</h1>
+            <p class="page-sub">Manage your account details and family member profiles.</p>
+          </div>
+          <button type="button" class="btn-primary" id="addProfileBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add profile</span>
+          </button>
+        </div>
+        <div class="profile-grid" id="profileGrid" aria-live="polite"></div>
+      </section>
+
+      <!-- VIEW: MEDICAL SEARCH -->
+      <section class="view-panel" id="view-search" hidden aria-label="Medical Search">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Medical Search</h1>
+            <p class="page-sub">Search across profile details, reports, uploaded documents, and consultation history.</p>
+          </div>
+        </div>
+
+        <form class="medsearch-bar-card" id="medSearchForm" role="search">
+          <div class="medsearch-input-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="search"
+              id="medSearchInput"
+              class="medsearch-input"
+              placeholder="Search conditions, files, reports, or chats"
+              autocomplete="off"
+            />
+            <button type="button" class="medsearch-clear" id="medSearchClearBtn" hidden aria-label="Clear search">Clear</button>
+          </div>
+          <button type="submit" class="btn-primary medsearch-submit">Search</button>
+        </form>
+
+        <div class="medsearch-suggestions" aria-label="Quick search suggestions">
+          <span class="sample-label">Try:</span>
+          <button type="button" class="sample-chip" data-med-query="HbA1c">HbA1c</button>
+          <button type="button" class="sample-chip" data-med-query="Prescription">Prescription</button>
+          <button type="button" class="sample-chip" data-med-query="Metformin">Metformin</button>
+          <button type="button" class="sample-chip" data-med-query="Dr. Nair">Dr. Nair</button>
+          <button type="button" class="sample-chip" data-med-query="Aarav">Aarav</button>
+        </div>
+
+        <div class="medsearch-stats" role="tablist" aria-label="Filter search results by category">
+          <button type="button" class="medsearch-stat" data-ms-cat="Profile" role="tab" aria-selected="false">
+            <span class="ms-stat-label">Profile</span>
+            <span class="ms-stat-value" id="msCountProfile">0</span>
+          </button>
+          <button type="button" class="medsearch-stat" data-ms-cat="Reports" role="tab" aria-selected="false">
+            <span class="ms-stat-label">Reports</span>
+            <span class="ms-stat-value" id="msCountReports">0</span>
+          </button>
+          <button type="button" class="medsearch-stat" data-ms-cat="Documents" role="tab" aria-selected="false">
+            <span class="ms-stat-label">Documents</span>
+            <span class="ms-stat-value" id="msCountDocuments">0</span>
+          </button>
+          <button type="button" class="medsearch-stat" data-ms-cat="Chats" role="tab" aria-selected="false">
+            <span class="ms-stat-label">Chats</span>
+            <span class="ms-stat-value" id="msCountChats">0</span>
+          </button>
+        </div>
+
+        <div class="medsearch-results-card">
+          <div class="medsearch-results-head">
+            <div class="ms-results-head-left">
+              <span class="ms-results-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </span>
+              <div>
+                <h2 class="ms-results-title">Results</h2>
+                <p class="ms-results-sub" id="msMatchCount">0 matches</p>
+              </div>
+            </div>
+            <button type="button" class="btn-soft-xs" id="msShowAllBtn" hidden>Show all categories</button>
+          </div>
+
+          <div class="medsearch-results-body" id="msResultsBody" aria-live="polite">
+            <div class="ms-empty">
+              <span class="ms-empty-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </span>
+              <h3>No search results</h3>
+              <p>Run a search to load matching patient records.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: URGENT CARE -->
+      <section class="view-panel" id="view-urgent" hidden>
+        <div class="urgent-hero">
+          <p class="urgent-eyebrow">URGENT CARE</p>
+          <h1 class="urgent-title">In an emergency, call 112 immediately</h1>
+          <p class="urgent-copy">If you or a family member experience crushing chest pain, sweating, difficulty breathing, sudden weakness, or severe bleeding, do not wait for an AI reply.</p>
+          <div class="urgent-actions">
+            <a href="tel:112" class="btn-urgent">Call 112 now</a>
+            <button type="button" class="btn-outline" id="urgentTalkBtn">Talk to a person</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: SETTINGS -->
+      <section class="view-panel" id="view-settings" hidden>
+        <div class="page-head">
+          <div>
+            <p class="eyebrow">SETTINGS</p>
+            <h1 class="page-title">Preferences &amp; privacy</h1>
+          </div>
+        </div>
+        <div class="stack-list">
+          <div class="panel-card list-row">
+            <div>
+              <h3>Notifications</h3>
+              <p>Reminders for uploaded lab reports and upcoming appointments.</p>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="panel-card list-row">
+            <div>
+              <h3>Sign out</h3>
+              <p>Return to the Ojas.ai patient sign-in screen.</p>
+            </div>
+            <button type="button" class="btn-outline" id="settingsSignOutBtn">Sign out</button>
+          </div>
+        </div>
+      </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Chat History Drawer -->
+  <div class="drawer-backdrop" id="historyDrawer" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+      <div class="drawer-head">
+        <h3 id="historyTitle">Chat history</h3>
+        <button type="button" class="close-btn" data-close-drawer aria-label="Close chat history">×</button>
+      </div>
+      <div class="drawer-body">
+        <button type="button" class="history-item is-active" data-load-chat="current">
+          <span class="history-title">New chat</span>
+          <span class="history-meta">Just now · For Me</span>
+        </button>
+        <button type="button" class="history-item" data-load-chat="hba1c">
+          <span class="history-title">HbA1c report review</span>
+          <span class="history-meta">Yesterday · For Me</span>
+        </button>
+        <button type="button" class="history-item" data-load-chat="aarav">
+          <span class="history-title">Aarav skin checkup booking</span>
+          <span class="history-meta">3 days ago · For Aarav</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="portalModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" class="close-btn modal-close" id="modalCloseBtn" aria-label="Close dialog">×</button>
+      <p class="modal-eyebrow" id="modalEyebrow">OJAS.AI</p>
+      <h3 class="modal-title" id="modalTitle">Dialog</h3>
+      <div class="modal-body" id="modalContent"></div>
+    </div>
+  </div>
+
+  <script src="patient-home.js?v=15"></script>
+</body>
+</html>

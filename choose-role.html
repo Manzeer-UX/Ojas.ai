@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choose your journey — Ojas.ai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="auth.css?v=5" />
+</head>
+<body class="auth-page auth-page-role">
+  <!-- Sign-in navigation (96:3) -->
+  <header class="auth-nav">
+    <nav class="auth-nav-inner" aria-label="Sign-in navigation">
+      <a href="index.html" class="auth-brand">Ojas.ai</a>
+      <a href="index.html" class="btn-back-home">←&nbsp;&nbsp;Back Home</a>
+    </nav>
+  </header>
+
+  <!-- Role selection (96:4) -->
+  <main class="role-main">
+    <!-- Decorative medical background (101:371) -->
+    <div class="role-deco" aria-hidden="true">
+      <div class="deco-helix-wrap">
+        <div class="deco-helix-rot">
+          <img src="assets/role-double-helix.svg" alt="" />
+        </div>
+      </div>
+      <div class="deco-accents">
+        <img src="assets/role-margin-accents.svg" alt="" />
+      </div>
+      <div class="deco-orbital">
+        <img src="assets/role-orbital-arc.svg" alt="" />
+      </div>
+      <div class="deco-rhythm">
+        <img src="assets/role-rhythm-trace.svg" alt="" />
+      </div>
+    </div>
+
+    <!-- Choose your journey (96:25) -->
+    <section class="role-content" aria-labelledby="role-heading">
+      <div class="role-heading-group">
+        <div class="role-stepper" aria-label="Sign-in progress">
+          <div class="stepper-item">
+            <span class="stepper-badge stepper-badge-active" aria-current="step">1</span>
+            <span class="stepper-label stepper-label-active">Role Selection</span>
+          </div>
+          <span class="stepper-line" aria-hidden="true"></span>
+          <div class="stepper-item">
+            <span class="stepper-badge stepper-badge-next">2</span>
+            <span class="stepper-label">Details</span>
+          </div>
+        </div>
+
+        <h1 class="role-title" id="role-heading">Choose your journey</h1>
+        <p class="role-subtitle">Select the profile that best describes your needs at Ojas.AI.</p>
+      </div>
+
+      <div class="role-cards">
+        <!-- Patient (96:40) -->
+        <article class="role-card">
+          <div class="role-card-info">
+            <span class="role-icon-tile">
+              <img src="assets/icon-role-patient.svg" alt="" />
+            </span>
+            <div class="role-card-text">
+              <h2 class="role-card-title">Patient</h2>
+              <p class="role-card-desc">Keep your health records, ask about your reports and book care.</p>
+            </div>
+          </div>
+          <a href="patient-signup.html" class="btn-role">Continue as Patient&nbsp;&nbsp;→</a>
+        </article>
+
+        <!-- Doctor (96:51) -->
+        <article class="role-card">
+          <div class="role-card-info">
+            <span class="role-icon-tile">
+              <img src="assets/icon-role-doctor.svg" alt="" />
+            </span>
+            <div class="role-card-text">
+              <h2 class="role-card-title">Doctor</h2>
+              <p class="role-card-desc">Prepare for visits and write notes faster.</p>
+            </div>
+          </div>
+          <button type="button" class="btn-role" data-role-soon="Doctor">Continue as Doctor&nbsp;&nbsp;→</button>
+        </article>
+
+        <!-- Organization (96:62) -->
+        <article class="role-card">
+          <div class="role-card-info">
+            <span class="role-icon-tile">
+              <img src="assets/icon-role-org.svg" alt="" />
+            </span>
+            <div class="role-card-text">
+              <h2 class="role-card-title">Organization</h2>
+              <p class="role-card-desc">Enterprise tools for hospitals, clinics, and insurance groups.</p>
+            </div>
+          </div>
+          <button type="button" class="btn-role" data-role-soon="Organization">Continue as Organization&nbsp;&nbsp;→</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Sign-in footer (96:5) -->
+  <footer class="role-footer">
+    <div class="role-footer-inner">
+      <p class="role-footer-logo">Ojas.ai</p>
+      <p class="role-footer-copy">© Ojas.ai. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Info modal for Doctor / Organization -->
+  <div class="auth-modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
+    <div class="auth-modal">
+      <button type="button" class="auth-modal-close" data-close-auth-modal aria-label="Close dialog">×</button>
+      <p class="auth-modal-eyebrow" id="authModalEyebrow">OJAS.AI</p>
+      <h2 class="auth-modal-title" id="authModalTitle"></h2>
+      <p class="auth-modal-desc" id="authModalDesc"></p>
+      <div class="auth-modal-actions">
+        <a href="patient-signup.html" class="btn-auth-secondary">Patient signup</a>
+        <a href="index.html" class="btn-auth-primary" id="authModalPrimary">Continue</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ojas.ai — AI-Powered Intelligence for Connected Healthcare</title>
+  <meta name="description" content="Book appointments, organise family health records, and prepare for every doctor visit with Ojas." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navigation · Full-width band (88:24) -->
+  <header class="band band-nav" id="top">
+    <nav class="container nav-inner" aria-label="Main navigation">
+      <a href="#top" class="brand-logo" aria-label="Ojas.ai home">Ojas.ai</a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#patient" class="nav-link">Patient</a></li>
+        <li><a href="#meet-ojas" class="nav-link">Meet Ojas</a></li>
+        <li><a href="#for-doctors" class="nav-link">For doctors</a></li>
+        <li><a href="#for-organisers" class="nav-link">For organisers</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="choose-role.html" class="nav-signin">Sign in</a>
+        <button type="button" class="btn btn-primary btn-nav" data-open-modal="bookingModal">Book an appointment</button>
+      </div>
+
+      <button
+        type="button"
+        class="mobile-menu-toggle"
+        id="mobileMenuToggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobileNav"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+
+    <div class="mobile-nav" id="mobileNav" hidden>
+      <a href="#patient" class="mobile-nav-link">Patient</a>
+      <a href="#meet-ojas" class="mobile-nav-link">Meet Ojas</a>
+      <a href="#for-doctors" class="mobile-nav-link">For doctors</a>
+      <a href="#for-organisers" class="mobile-nav-link">For organisers</a>
+      <div class="mobile-nav-actions">
+        <a href="choose-role.html" class="btn btn-outline">Sign in</a>
+        <button type="button" class="btn btn-primary" data-open-modal="bookingModal">Book an appointment</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Family care hero · Full-width band (88:25) -->
+    <section class="band band-hero" id="patient" aria-labelledby="hero-heading">
+      <div class="container hero-inner">
+        <!-- Left illustration: Patient and care (40:469) -->
+        <div class="hero-illus hero-illus-left" aria-hidden="true">
+          <div class="illus-layer hero-tree">
+            <img src="assets/hero-tree.svg" alt="" />
+          </div>
+          <div class="illus-layer hero-bench">
+            <img src="assets/hero-bench.svg" alt="" />
+          </div>
+          <div class="illus-layer hero-far-leg">
+            <img src="assets/hero-far-leg.svg" alt="" />
+          </div>
+          <div class="illus-layer hero-near-leg">
+            <img src="assets/hero-near-leg.svg" alt="" />
+          </div>
+          <div class="illus-layer hero-head">
+            <img src="assets/hero-head.svg" alt="" />
+          </div>
+          <div class="illus-layer hero-shirt">
+            <img src="assets/hero-shirt.svg" alt="" />
+          </div>
+          <div class="illus-layer hero-patient-phone">
+            <img src="assets/hero-patient-phone.svg" alt="" />
+          </div>
+          <div class="illus-layer hero-bent-arm">
+            <img src="assets/hero-bent-arm.svg" alt="" />
+          </div>
+          <div class="illus-layer hero-spark">
+            <img src="assets/hero-spark.svg" alt="" />
+          </div>
+          <div class="illus-layer hero-plant">
+            <img src="assets/hero-plant.svg" alt="" />
+          </div>
+          <div class="illus-layer hero-left-ground">
+            <img src="assets/hero-left-ground.svg" alt="" />
+          </div>
+        </div>
+
+        <!-- Center intro (40:510) -->
+        <div class="hero-intro">
+          <span class="pill pill-hero">HEALTHCARE</span>
+
+          <h1 class="hero-title" id="hero-heading">
+            <span class="hero-title-dark">AI-Powered Intelligence</span>
+            <span class="hero-title-blue">for Connected Healthcare.</span>
+          </h1>
+
+          <p class="hero-description">
+            Book appointments and keep track of your family’s health, without juggling separate calendars, notes, and records.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-hero" data-open-modal="bookingModal">Book an appointment</button>
+            <a href="#platform" class="btn btn-outline btn-hero">Explore family care ↓</a>
+          </div>
+
+          <p class="hero-highlights">
+            <span>Book visits</span>
+            <span class="highlight-sep" aria-hidden="true">/</span>
+            <span>Track family health</span>
+            <span class="highlight-sep" aria-hidden="true">/</span>
+            <span>Prepare with Ojas</span>
+          </p>
+        </div>
+
+        <!-- Right illustration: Conversation and health (40:435) -->
+        <div class="hero-illus hero-illus-right" aria-hidden="true">
+          <div class="illus-layer hero-floating-message">
+            <img src="assets/hero-floating-message.svg" alt="" />
+          </div>
+          <div class="hero-phone-wrap">
+            <div class="hero-phone-rot">
+              <img src="assets/hero-phone.svg" alt="" />
+            </div>
+          </div>
+          <div class="hero-stethoscope">
+            <div class="illus-layer hero-steth-tubing">
+              <img src="assets/hero-steth-tubing.svg" alt="" />
+            </div>
+            <div class="illus-layer hero-steth-ear-tubes">
+              <img src="assets/hero-steth-ear-tubes.svg" alt="" />
+            </div>
+            <div class="illus-layer hero-steth-left-eartip">
+              <img src="assets/hero-steth-left-eartip.svg" alt="" />
+            </div>
+            <div class="illus-layer hero-steth-right-eartip">
+              <img src="assets/hero-steth-right-eartip.svg" alt="" />
+            </div>
+            <div class="illus-layer hero-steth-junction">
+              <img src="assets/hero-steth-junction.svg" alt="" />
+            </div>
+            <div class="illus-layer hero-steth-chestpiece">
+              <img src="assets/hero-steth-chestpiece.svg" alt="" />
+            </div>
+          </div>
+          <div class="illus-layer hero-right-ground">
+            <img src="assets/hero-right-ground.svg" alt="" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Eka Care website logo strip · Full-width band (88:26) -->
+    <section class="band band-logos" aria-label="Partners as seen on Eka Care">
+      <div class="container logos-inner">
+        <p class="logos-label">AS SEEN ON EKA CARE</p>
+        <div class="logos-row">
+          <div class="logo-slot">
+            <img src="assets/logo-samsung.png" alt="Samsung" class="logo-samsung" />
+          </div>
+          <div class="logo-slot">
+            <img src="assets/logo-gynoveda.png" alt="Gynoveda" class="logo-gynoveda" />
+          </div>
+          <div class="logo-slot">
+            <img src="assets/logo-nha.png" alt="National Health Authority" class="logo-nha" />
+          </div>
+          <div class="logo-slot">
+            <img src="assets/logo-apollo.png" alt="Apollo Hospitals" class="logo-apollo" />
+          </div>
+          <div class="logo-slot">
+            <img src="assets/logo-medanta.png" alt="Medanta" class="logo-medanta" />
+          </div>
+          <div class="logo-slot">
+            <img src="assets/logo-rssdi.png" alt="RSSDI" class="logo-rssdi" />
+          </div>
+          <div class="logo-slot">
+            <img src="assets/logo-idrishti.png" alt="iDrishti" class="logo-idrishti" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Personalized Video Learning · Full-width band (88:27) -->
+    <section class="band band-platform" id="platform" aria-labelledby="platform-heading">
+      <div class="container platform-inner">
+        <!-- Intro (75:2) -->
+        <div class="platform-intro">
+          <span class="pill pill-icon">
+            <img src="assets/icon-spark.svg" alt="" class="icon-12" />
+            <span>User-friendly AI platform</span>
+          </span>
+          <h2 class="platform-headline" id="platform-heading">
+            One Platform, Infinite Healthcare Possibilities
+          </h2>
+          <button type="button" class="btn btn-primary btn-trial" data-open-modal="bookingModal" data-context="trial">
+            7 Days FREE Trial
+          </button>
+        </div>
+
+        <!-- Medical features (75:12) -->
+        <div class="features-stack">
+          <!-- Row 1: Prepare for your doctor visit (75:13) -->
+          <article class="feature-row">
+            <div class="feature-copy">
+              <span class="pill pill-icon">
+                <img src="assets/icon-spark.svg" alt="" class="icon-12" />
+                <span>VISIT PREP</span>
+              </span>
+              <h3 class="feature-heading">
+                Prepare for Your<br />Doctor Visit
+              </h3>
+              <p class="feature-desc">
+                Organize your symptoms, medications, and questions before you meet with your doctor.
+              </p>
+              <ul class="feature-points feature-points-lg">
+                <li class="feature-point">
+                  <img src="assets/icon-book.svg" alt="" class="icon-18" />
+                  <div>
+                    <p class="point-title">Visit Checklist</p>
+                    <p class="point-desc">Write down what you want to discuss at your appointment.</p>
+                  </div>
+                </li>
+                <li class="feature-point">
+                  <img src="assets/icon-timer.svg" alt="" class="icon-18" />
+                  <div>
+                    <p class="point-title">Care Reminders</p>
+                    <p class="point-desc">Keep upcoming appointments and follow-ups in view.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="graphic-card graphic-visit-prep" aria-label="Sample visit preparation card">
+              <div class="graphic-header">
+                <div>
+                  <p class="graphic-eyebrow">VISIT PREPARATION</p>
+                  <p class="graphic-title">Your care plan</p>
+                </div>
+                <span class="chip chip-blue">Sample care plan</span>
+              </div>
+
+              <div class="vp-top-grid">
+                <div class="vp-mini-card">
+                  <span class="chip chip-blue">Appointment</span>
+                  <p class="vp-mini-title">Routine checkup</p>
+                  <p class="vp-mini-meta">18 Jun · 10:30 AM</p>
+                </div>
+                <div class="vp-mini-card">
+                  <span class="chip chip-blue">Medications</span>
+                  <p class="vp-mini-title">Medication list</p>
+                  <p class="vp-mini-meta">Saved · 3 entries</p>
+                </div>
+              </div>
+
+              <div class="vp-progress-card">
+                <div class="vp-progress-head">
+                  <p class="vp-progress-title">Preparation progress</p>
+                  <span class="chip chip-blue">Sample data</span>
+                </div>
+
+                <div class="vp-progress-row">
+                  <span class="vp-symbol-badge">
+                    <img src="assets/icon-checklist.svg" alt="" class="icon-18" />
+                  </span>
+                  <div class="vp-progress-meta">
+                    <p class="vp-row-title">Visit checklist</p>
+                    <p class="vp-row-sub">6 of 8 complete</p>
+                  </div>
+                  <div class="segments" role="img" aria-label="6 of 8 complete">
+                    <span class="seg seg-done"></span>
+                    <span class="seg seg-done"></span>
+                    <span class="seg seg-done"></span>
+                    <span class="seg seg-done"></span>
+                    <span class="seg seg-done"></span>
+                    <span class="seg seg-done"></span>
+                    <span class="seg"></span>
+                    <span class="seg"></span>
+                  </div>
+                </div>
+
+                <div class="vp-progress-row">
+                  <span class="vp-symbol-badge">
+                    <img src="assets/icon-medical-records.svg" alt="" class="icon-18" />
+                  </span>
+                  <div class="vp-progress-meta">
+                    <p class="vp-row-title">Visit documents</p>
+                    <p class="vp-row-sub">4 of 8 organized</p>
+                  </div>
+                  <div class="segments" role="img" aria-label="4 of 8 organized">
+                    <span class="seg seg-done"></span>
+                    <span class="seg seg-done"></span>
+                    <span class="seg seg-done"></span>
+                    <span class="seg seg-done"></span>
+                    <span class="seg"></span>
+                    <span class="seg"></span>
+                    <span class="seg"></span>
+                    <span class="seg"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Row 2: Health records, all in one place (75:36) -->
+          <article class="feature-row feature-row-records">
+            <div class="graphic-card graphic-records" aria-label="Sample health records guide">
+              <div class="graphic-heading-abs">
+                <p class="graphic-eyebrow">RECORDS GUIDE</p>
+                <p class="graphic-title">Review your records</p>
+              </div>
+
+              <div class="records-photo-wrap">
+                <img src="assets/clinician-portrait.png" alt="Clinician smiling outdoors" class="records-photo" />
+              </div>
+
+              <span class="chip chip-dark records-doc-chip">Visit documents</span>
+
+              <button type="button" class="records-playback" id="recordsPlayback" aria-label="Play sample video preview" aria-pressed="false">
+                <span class="playback-icon" id="playbackIcon" aria-hidden="true">▶</span>
+                <span class="playback-track" aria-hidden="true">
+                  <span class="playback-fill" id="playbackFill"></span>
+                </span>
+                <span class="playback-time" id="playbackTime">0:24</span>
+              </button>
+
+              <div class="records-context-card">
+                <span class="chip chip-blue">Sample record</span>
+                <p class="records-context-title">Recent lab results</p>
+                <p class="records-context-desc">
+                  Lab report · Added 18 Jun<br />Bring a copy to your next visit.
+                </p>
+              </div>
+            </div>
+
+            <div class="feature-copy">
+              <h3 class="feature-heading">
+                Health Records,<br />All in One Place
+              </h3>
+              <ul class="feature-points feature-points-sm">
+                <li class="feature-point feature-point-center">
+                  <img src="assets/icon-no.svg" alt="" class="icon-18" />
+                  <p class="point-title">No more hunting for lab reports.</p>
+                </li>
+                <li class="feature-point feature-point-center">
+                  <img src="assets/icon-yes.svg" alt="" class="icon-18" />
+                  <p class="point-title">Find the right records before a visit.</p>
+                </li>
+              </ul>
+              <p class="feature-desc">
+                Keep lab reports and visit notes together for yourself or your family, so they’re easy to find when you need them.
+              </p>
+            </div>
+          </article>
+
+          <!-- Row 3: Follow up with your care team (75:54) -->
+          <article class="feature-row">
+            <div class="feature-copy">
+              <h3 class="feature-heading">
+                Follow Up With<br />Your Care Team
+              </h3>
+              <p class="feature-desc">
+                Keep follow-up questions and your care team’s next steps together after an appointment.
+              </p>
+              <ul class="feature-points feature-points-lg">
+                <li class="feature-point">
+                  <img src="assets/icon-chat.svg" alt="" class="icon-18" />
+                  <div>
+                    <p class="point-title">Care Messages</p>
+                    <p class="point-desc">Keep appointment questions and replies in one place.</p>
+                  </div>
+                </li>
+                <li class="feature-point">
+                  <img src="assets/icon-feedback.svg" alt="" class="icon-18" />
+                  <div>
+                    <p class="point-title">Next Steps</p>
+                    <p class="point-desc">Refer back to the instructions shared by your care team.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="graphic-card graphic-followup" aria-label="Sample follow-up conversation">
+              <div class="graphic-header">
+                <div>
+                  <p class="graphic-eyebrow">CARE MESSAGES</p>
+                  <p class="graphic-title">Follow-up chat</p>
+                </div>
+                <span class="chip chip-blue">Sample conversation</span>
+              </div>
+
+              <div class="fu-bubble fu-bubble-patient">
+                <div class="fu-identity">
+                  <img src="assets/patient-avatar.png" alt="Patient avatar" class="fu-avatar" />
+                  <span class="fu-sender">You</span>
+                </div>
+                <p class="fu-text">Can I bring my recent lab results to the visit?</p>
+              </div>
+
+              <div class="fu-bubble fu-bubble-team">
+                <div class="fu-identity">
+                  <span class="fu-team-avatar" aria-hidden="true">+</span>
+                  <span class="fu-sender">Care team</span>
+                </div>
+                <p class="fu-text">Yes, please bring a copy so your clinician can review it with you.</p>
+              </div>
+
+              <div class="fu-voice-bar">
+                <div class="waveform waveform-sm" aria-label="Voice note waveform">
+                  <span style="height:6px" class="active"></span>
+                  <span style="height:10px" class="active"></span>
+                  <span style="height:15px" class="active"></span>
+                  <span style="height:8px" class="active"></span>
+                  <span style="height:17px" class="active"></span>
+                  <span style="height:11px" class="active"></span>
+                  <span style="height:5px" class="active"></span>
+                  <span style="height:12px" class="active"></span>
+                  <span style="height:7px"></span>
+                  <span style="height:15px"></span>
+                  <span style="height:9px"></span>
+                  <span style="height:6px"></span>
+                  <span style="height:12px"></span>
+                  <span style="height:7px"></span>
+                </div>
+                <span class="chip chip-blue">Follow-up noted</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prepare for a visit with Ojas · Full-width band (88:28) -->
+    <section class="band band-meet-ojas" id="meet-ojas" aria-labelledby="meet-ojas-heading">
+      <div class="container meet-ojas-inner">
+        <div class="split-copy split-copy-504">
+          <p class="eyebrow">MEET OJAS</p>
+          <h2 class="section-heading" id="meet-ojas-heading">
+            Get ready for<br />your doctor visit.
+          </h2>
+          <p class="section-desc">
+            Share symptoms, concerns, or questions directly with Ojas. Get plain-language guidance on what to bring up and how to prepare for your appointment.
+          </p>
+          <button type="button" class="btn btn-primary btn-md" data-open-modal="chatModal">
+            Chat with Ojas&nbsp;&nbsp;→
+          </button>
+          <p class="safety-inline">
+            Ojas doesn’t diagnose, prescribe, or replace your doctor.
+          </p>
+        </div>
+
+        <div class="chat-panel-outer">
+          <div class="chat-card" aria-label="Example conversation with Ojas">
+            <div class="chat-header">
+              <div class="ojas-symbol" aria-hidden="true">o.</div>
+              <div class="chat-header-text">
+                <p class="chat-name">Ojas</p>
+                <p class="chat-role">AI patient guide</p>
+              </div>
+              <span class="pill-tag">Example chat</span>
+            </div>
+            <div class="divider"></div>
+            <div class="chat-row-end">
+              <div class="chat-bubble-user">What should I bring to my child’s checkup?</div>
+            </div>
+            <div class="chat-bubble-ojas">
+              A list of medications, any recent reports, and notes on what’s changed can help. What would you most like to ask the doctor?
+            </div>
+            <button type="button" class="chat-suggestion" data-open-modal="chatModal" data-prompt="Make a visit checklist for my appointment">
+              Make a visit checklist&nbsp;&nbsp;↗
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Doctor onboarding · Full-width band (88:29) -->
+    <section class="band band-doctors" id="for-doctors" aria-labelledby="doctors-heading">
+      <div class="container doctors-inset">
+        <div class="doctors-panel">
+          <div class="split-copy split-copy-496">
+            <p class="eyebrow">FOR DOCTORS</p>
+            <h2 class="section-heading" id="doctors-heading">
+              Bring your practice<br />to Ojas.
+            </h2>
+            <p class="section-desc">
+              Set up your own doctor profile and share when patients can book an appointment with you.
+            </p>
+            <button type="button" class="btn btn-primary btn-md" data-open-modal="bookingModal" data-context="doctor">
+              Get started as a doctor&nbsp;&nbsp;→
+            </button>
+          </div>
+
+          <div class="doctor-setup-card" aria-label="Doctor onboarding checklist preview">
+            <div class="doctor-setup-heading">
+              <p class="graphic-eyebrow">PRACTICE SETUP</p>
+              <p class="graphic-title">Your onboarding checklist</p>
+            </div>
+            <div class="doctor-portrait-stage">
+              <img src="assets/doctor-onboarding-portrait.png" alt="Doctor portrait" class="doctor-portrait-img" />
+              <ol class="checklist-card">
+                <li class="checklist-item">
+                  <span class="step-badge">01</span>
+                  <div>
+                    <p class="checklist-title">Create a doctor profile</p>
+                    <p class="checklist-desc">Add your name and specialty.</p>
+                  </div>
+                </li>
+                <li class="checklist-item">
+                  <span class="step-badge">02</span>
+                  <div>
+                    <p class="checklist-title">Add practice details</p>
+                    <p class="checklist-desc">Tell patients where you see them.</p>
+                  </div>
+                </li>
+                <li class="checklist-item">
+                  <span class="step-badge">03</span>
+                  <div>
+                    <p class="checklist-title">Set appointment availability</p>
+                    <p class="checklist-desc">Choose when patients can book.</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Smart Features, Limitless Clinical Innovation · Full-width band (88:30) -->
+    <section class="band band-capabilities" aria-labelledby="capabilities-heading">
+      <div class="container capabilities-inner">
+        <div class="capabilities-intro">
+          <span class="cap-label">CAPABILITIES</span>
+          <h2 class="capabilities-headline" id="capabilities-heading">
+            <span class="cap-title-dark">Smart Features,</span>
+            <span class="cap-title-blue">Limitless Clinical Innovation</span>
+          </h2>
+          <p class="capabilities-desc">
+            From booking a visit to keeping track of what comes next, Ojas helps families stay organised at each step.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <div class="bento-row-top">
+            <!-- Card 1: Co-ordinated care (82:124) -->
+            <article class="bento-card bento-card-sm">
+              <div class="bento-copy">
+                <span class="bento-badge">CARE CONTINUITY</span>
+                <h3 class="bento-heading-sm">Co-ordinated care</h3>
+                <p class="bento-desc">
+                  Send digital prescriptions and follow-up reminders to keep patients and care teams aligned.
+                </p>
+              </div>
+              <div class="bento-preview bento-preview-soft">
+                <div class="preview-box preview-box-218">
+                  <p class="preview-title">Continuity of care</p>
+                  <div class="divider"></div>
+                  <div class="preview-row">
+                    <span>Prescription</span>
+                    <span class="bento-badge">Sent</span>
+                  </div>
+                  <div class="preview-row">
+                    <span>Follow-up reminder</span>
+                    <span class="bento-badge">Scheduled</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 2: Save 12+ hours (82:142) -->
+            <article class="bento-card bento-card-wide">
+              <div class="bento-copy bento-copy-wide">
+                <span class="bento-badge">CLINICAL DOCUMENTATION</span>
+                <h3 class="bento-heading-lg">Save 12+ hours every week on clinical documentation</h3>
+                <p class="bento-desc">
+                  Eka Care reports this time saving for EkaScribe, which generates notes from consultations in 15+ Indian languages and works with hospital EMRs.
+                </p>
+              </div>
+              <div class="bento-preview bento-preview-blue">
+                <div class="preview-box preview-box-258">
+                  <div class="preview-row">
+                    <p class="preview-title">Consultation capture</p>
+                    <span class="bento-badge">02:41</span>
+                  </div>
+                  <div class="waveform waveform-lg" aria-label="Consultation audio waveform">
+                    <span style="height:6px" class="active"></span>
+                    <span style="height:11px" class="active"></span>
+                    <span style="height:19px" class="active"></span>
+                    <span style="height:9px" class="active"></span>
+                    <span style="height:27px" class="active"></span>
+                    <span style="height:15px" class="active"></span>
+                    <span style="height:8px" class="active"></span>
+                    <span style="height:18px" class="active"></span>
+                    <span style="height:24px" class="active"></span>
+                    <span style="height:12px" class="active"></span>
+                    <span style="height:6px"></span>
+                    <span style="height:12px"></span>
+                    <span style="height:20px"></span>
+                    <span style="height:11px"></span>
+                    <span style="height:6px"></span>
+                    <span style="height:13px"></span>
+                    <span style="height:7px"></span>
+                    <span style="height:4px"></span>
+                  </div>
+                  <div class="divider"></div>
+                  <div class="preview-row">
+                    <span class="preview-sub-strong">Clinical note</span>
+                    <span class="bento-badge">Draft</span>
+                  </div>
+                  <p class="preview-footnote">Multilingual consultation</p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 3: Your clinic's command center (82:179) -->
+            <article class="bento-card bento-card-sm">
+              <div class="bento-copy">
+                <span class="bento-badge">CLINIC OPERATIONS</span>
+                <h3 class="bento-heading-sm">Your clinic's command center</h3>
+                <p class="bento-desc">
+                  Manage patient queues and start video or in-person visits from Eka’s integrated EMR.
+                </p>
+              </div>
+              <div class="bento-preview bento-preview-soft">
+                <div class="preview-box preview-box-218">
+                  <p class="preview-title">Clinic queue</p>
+                  <div class="divider"></div>
+                  <div class="preview-row">
+                    <span>Video visit</span>
+                    <span class="bento-badge">Waiting</span>
+                  </div>
+                  <div class="preview-row">
+                    <span>In-person visit</span>
+                    <span class="bento-badge">Ready</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Row 2: Voice-enabled conversational patient engagement (82:271) -->
+          <article class="bento-card bento-card-full">
+            <div class="bento-copy bento-copy-full">
+              <span class="bento-badge">PATIENT ENGAGEMENT</span>
+              <h3 class="bento-heading-lg">Voice-enabled conversational patient engagement</h3>
+              <p class="bento-desc">
+                Build voice, chat, or workflow AI agents that connect with EMRs and clinical tools. Automate common patient queries and appointment booking.
+              </p>
+            </div>
+            <div class="bento-preview bento-preview-blue bento-preview-full">
+              <div class="preview-box preview-box-400">
+                <div class="preview-row">
+                  <p class="preview-title-14">Care conversations</p>
+                  <span class="bento-badge">Voice · Chat · Workflows</span>
+                </div>
+                <div class="divider"></div>
+                <div class="convo-bubble convo-bubble-patient">
+                  <span class="convo-sender">Patient</span>
+                  <p class="convo-msg">Can I book a follow-up?</p>
+                </div>
+                <div class="convo-bubble convo-bubble-assistant">
+                  <span class="convo-sender">Assistant</span>
+                  <p class="convo-msg">I can help you find a visit time.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Care organiser · Full-width band (88:31) -->
+    <section class="band band-organiser" id="for-organisers" aria-labelledby="organiser-heading">
+      <div class="container organiser-inner">
+        <div class="organiser-card" aria-label="Interactive family care organiser preview">
+          <div class="organiser-head">
+            <div>
+              <p class="organiser-eyebrow">FAMILY CARE PLAN</p>
+              <p class="organiser-title">What’s coming up</p>
+            </div>
+            <span class="pill-tag">Live</span>
+          </div>
+
+          <div class="member-filters" role="tablist" aria-label="Filter appointments by family member">
+            <button type="button" class="filter-chip is-active" data-member="all" role="tab" aria-selected="true">All family</button>
+            <button type="button" class="filter-chip" data-member="asha" role="tab" aria-selected="false">Asha</button>
+            <button type="button" class="filter-chip" data-member="aarav" role="tab" aria-selected="false">Aarav</button>
+            <button type="button" class="filter-chip" data-member="meera" role="tab" aria-selected="false">Meera</button>
+          </div>
+
+          <ul class="schedule-list" id="scheduleList">
+            <li class="schedule-item" data-member="aarav">
+              <div class="date-badge">
+                <span class="date-day">14</span>
+                <span class="date-month">SEP</span>
+              </div>
+              <div class="schedule-details">
+                <p class="schedule-title">Routine checkup</p>
+                <p class="schedule-meta">Aarav · Appointment</p>
+              </div>
+              <span class="pill-tag">Booked</span>
+            </li>
+            <li class="schedule-item" data-member="meera">
+              <div class="date-badge">
+                <span class="date-day">19</span>
+                <span class="date-month">SEP</span>
+              </div>
+              <div class="schedule-details">
+                <p class="schedule-title">Bring recent test results</p>
+                <p class="schedule-meta">Meera · Visit prep</p>
+              </div>
+              <span class="pill-tag">To do</span>
+            </li>
+            <li class="schedule-item" data-member="asha">
+              <div class="date-badge">
+                <span class="date-day">22</span>
+                <span class="date-month">SEP</span>
+              </div>
+              <div class="schedule-details">
+                <p class="schedule-title">Follow-up visit</p>
+                <p class="schedule-meta">Asha · Appointment</p>
+              </div>
+              <span class="pill-tag">Booked</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="split-copy split-copy-494">
+          <p class="eyebrow">FOR CARE ORGANISERS</p>
+          <h2 class="section-heading" id="organiser-heading">
+            Keep everyone’s<br />care on track.
+          </h2>
+          <p class="section-desc">
+            If you’re the one who keeps the family calendar, the care organiser gives you one place to see what’s coming up and what still needs attention.
+          </p>
+          <ul class="benefits-list">
+            <li class="benefit-item">
+              <span class="check-box" aria-hidden="true">✓</span>
+              <span>See upcoming visits across the family</span>
+            </li>
+            <li class="benefit-item">
+              <span class="check-box" aria-hidden="true">✓</span>
+              <span>Keep each person’s care details separate</span>
+            </li>
+            <li class="benefit-item">
+              <span class="check-box" aria-hidden="true">✓</span>
+              <span>Track what to bring and what to follow up on</span>
+            </li>
+          </ul>
+          <button type="button" class="btn btn-primary btn-md" data-open-modal="bookingModal" data-context="organiser">
+            Explore the care organiser&nbsp;&nbsp;→
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Frequently asked questions · Full-width band (88:32) -->
+    <section class="band band-faq" id="faqs" aria-labelledby="faq-heading">
+      <div class="container faq-inner">
+        <div class="faq-left">
+          <p class="eyebrow">GOOD TO KNOW</p>
+          <h2 class="section-heading" id="faq-heading">
+            A few common<br />questions.
+          </h2>
+          <p class="faq-subtitle">What families and doctors can do with Ojas.</p>
+          <div class="faq-halo-wrap" aria-hidden="true">
+            <div class="faq-halo"></div>
+          </div>
+        </div>
+
+        <div class="faq-doctor-wrap" aria-hidden="true">
+          <img src="assets/faq-doctor.png" alt="" class="faq-doctor-img" />
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3 class="faq-q">Can I book a visit for a family member?</h3>
+            <p class="faq-a">
+              Yes. Choose the person you’re booking for so the appointment is associated with the right member of your family.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3 class="faq-q">What can I share with Ojas before a visit?</h3>
+            <p class="faq-a">
+              You can describe what’s changed and share your questions. Ojas can help you work out what to bring up with your doctor.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3 class="faq-q">Does Ojas give diagnoses or prescribe medicine?</h3>
+            <p class="faq-a">
+              No. Ojas offers general guidance and helps you prepare for care. It doesn’t diagnose, prescribe, or replace a medical professional.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3 class="faq-q">Can doctors set up their own profile?</h3>
+            <p class="faq-a">
+              Yes. Doctors can start onboarding, add practice details, and set when patients can book appointments.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Get started with family care · Full-width band (88:33) + DNA helix overlay (40:750) -->
+    <section class="band band-cta" aria-labelledby="cta-heading">
+      <div class="dna-overlay" aria-hidden="true">
+        <div class="dna-flip">
+          <div class="dna-traces">
+            <img src="assets/dna-light-traces.svg" alt="" />
+          </div>
+          <div class="dna-helix-core">
+            <div class="dna-particles">
+              <img src="assets/dna-particles.svg" alt="" />
+            </div>
+            <div class="dna-bridges">
+              <img src="assets/dna-bridges.svg" alt="" />
+            </div>
+            <div class="dna-strands">
+              <img src="assets/dna-strands.svg" alt="" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container cta-inner">
+        <div class="cta-content">
+          <p class="eyebrow">GET STARTED</p>
+          <h2 class="cta-heading" id="cta-heading">Start with one appointment.</h2>
+          <p class="cta-desc">Book for yourself or someone in your family.</p>
+          <div class="cta-actions">
+            <button type="button" class="btn btn-primary btn-cta" data-open-modal="bookingModal">
+              Book an appointment&nbsp;&nbsp;→
+            </button>
+            <button type="button" class="btn btn-outline btn-cta" data-open-modal="chatModal">
+              Ask Ojas
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer · Full-width band (88:34) -->
+  <footer class="band band-footer">
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <p class="footer-logo">Ojas.ai</p>
+          <p class="footer-tagline">Family care, better organised.</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="#patient">Family care</a></li>
+          <li><a href="#meet-ojas">Meet Ojas</a></li>
+          <li><a href="#for-doctors">For doctors</a></li>
+          <li><a href="#for-organisers">For organisers</a></li>
+          <li><a href="#faqs">FAQs</a></li>
+        </ul>
+      </div>
+      <div class="footer-divider"></div>
+      <div class="footer-bottom">
+        <p class="footer-safety">Ojas offers general guidance, not medical advice or emergency care.</p>
+        <p class="footer-copy">© Ojas.ai</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Booking / onboarding modal -->
+  <div class="modal-backdrop" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingTitle" hidden>
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close dialog">×</button>
+      <p class="eyebrow" id="bookingEyebrow">APPOINTMENT</p>
+      <h2 class="modal-title" id="bookingTitle">Book an appointment</h2>
+      <p class="modal-desc" id="bookingDesc">Choose who the visit is for and share your preferred time.</p>
+      <form class="modal-form" id="bookingForm">
+        <label class="field">
+          <span>Booking for</span>
+          <select name="member">
+            <option value="Myself">Myself</option>
+            <option value="Asha">Asha</option>
+            <option value="Aarav">Aarav</option>
+            <option value="Meera">Meera</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Visit type</span>
+          <select name="visitType">
+            <option value="In-person visit">In-person visit</option>
+            <option value="Video consultation">Video consultation</option>
+            <option value="Follow-up visit">Follow-up visit</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Preferred date</span>
+          <input type="date" name="date" required />
+        </label>
+        <button type="submit" class="btn btn-primary btn-md btn-block">Request appointment →</button>
+        <p class="form-status" id="bookingStatus" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Chat with Ojas modal -->
+  <div class="modal-backdrop" id="chatModal" role="dialog" aria-modal="true" aria-labelledby="chatTitle" hidden>
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" data-close-modal aria-label="Close dialog">×</button>
+      <div class="chat-header modal-chat-header">
+        <div class="ojas-symbol" aria-hidden="true">o.</div>
+        <div class="chat-header-text">
+          <p class="chat-name" id="chatTitle">Ojas</p>
+          <p class="chat-role">AI patient guide</p>
+        </div>
+        <span class="pill-tag">Preview</span>
+      </div>
+      <div class="divider"></div>
+      <div class="modal-chat-log" id="chatLog">
+        <div class="chat-bubble-ojas">
+          Share symptoms, questions, or what changed since the last visit. I can help you prepare a checklist for your doctor.
+        </div>
+      </div>
+      <form class="modal-chat-form" id="chatForm">
+        <input type="text" id="chatInput" placeholder="Ask how to prepare for a visit..." required />
+        <button type="submit" class="btn btn-primary btn-nav">Send</button>
+      </form>
+      <p class="safety-inline modal-safety">Ojas doesn’t diagnose, prescribe, or replace your doctor.</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

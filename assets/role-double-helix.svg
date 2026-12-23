@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="465.1" height="70.1" viewBox="0 0 465.1 70.1" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="double-helix">
+<g id="base-pairs" opacity="0.46">
+<path id="Vector" d="M19.05 18.55V51.55M37.05 6.35V63.75M55.05 1.05V69.05M73.05 4.15V65.95M91.05 15.25V54.85" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke="#90B6E6"/>
+<path id="Vector_2" d="M133.05 17.05V53.05M151.05 5.25V64.85M169.05 1.05V69.05M187.05 5.25V64.85M205.05 17.05V53.05" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke="#90B6E6"/>
+<path id="Vector_3" d="M245.05 17.05V53.05M263.05 5.25V64.85M281.05 1.05V69.05M299.05 5.25V64.85M317.05 17.05V53.05" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke="#90B6E6"/>
+<path id="Vector_4" d="M357.05 17.05V53.05M375.05 5.25V64.85M393.05 1.05V69.05M411.05 5.25V64.85M429.05 17.05V53.05" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke="#90B6E6"/>
+</g>
+<path id="strand-one" opacity="0.72" d="M1.05 35.05C20.05 17.05 35.05 1.05 57.05 1.05C79.05 1.05 94.05 17.05 113.05 35.05C132.05 53.05 147.05 69.05 169.05 69.05C191.05 69.05 206.05 53.05 225.05 35.05C244.05 17.05 259.05 1.05 281.05 1.05C303.05 1.05 318.05 17.05 337.05 35.05C356.05 53.05 371.05 69.05 393.05 69.05C415.05 69.05 430.05 53.05 449.05 35.05C454.05 30.05 459.05 25.05 464.05 21.05" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke="#90B6E6"/>
+<path id="strand-two" opacity="0.57" d="M1.05 35.05C20.05 53.05 35.05 69.05 57.05 69.05C79.05 69.05 94.05 53.05 113.05 35.05C132.05 17.05 147.05 1.05 169.05 1.05C191.05 1.05 206.05 17.05 225.05 35.05C244.05 53.05 259.05 69.05 281.05 69.05C303.05 69.05 318.05 53.05 337.05 35.05C356.05 17.05 371.05 1.05 393.05 1.05C415.05 1.05 430.05 17.05 449.05 35.05C454.05 40.05 459.05 45.05 464.05 49.05" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke="#90B6E6"/>
+</g>
+</svg>

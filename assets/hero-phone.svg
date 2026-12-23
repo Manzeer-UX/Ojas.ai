@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="89.92" height="158.72" viewBox="0 0 89.92 158.72" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="phone">
+<path id="Vector" d="M14.96 1.36H74.96C84.0267 1.36 88.56 5.89333 88.56 14.96V142.96C88.56 152.027 84.2933 156.827 75.76 157.36H14.96C5.89333 157.36 1.36 152.827 1.36 143.76V16.56C1.36 9.09333 4.29333 4.29333 10.16 2.16L14.96 1.36Z" fill="#D9E9FC" stroke-width="2.72" stroke-linecap="round" stroke-linejoin="round" stroke="#5B85B7"/>
+<path id="Vector_2" d="M17.3597 1.36002H71.7597C79.7597 1.36002 83.7597 5.36002 83.7597 13.36V142.96C83.7597 150.427 80.0263 154.16 72.5597 154.16H17.3597C9.89301 154.16 6.15967 150.16 6.15967 142.16V14.16C6.15967 5.62669 9.89301 1.36002 17.3597 1.36002Z" fill="#D9E9FC" stroke-width="2.72" stroke-linecap="round" stroke-linejoin="round" stroke="#5B85B7"/>
+<path id="Vector_3" d="M18.9599 19.76H70.9599C74.6932 19.76 76.5599 21.8933 76.5599 26.16V128.56C76.5599 132.827 74.4266 134.96 70.1599 134.96H19.7599C15.4932 134.96 13.3599 132.827 13.3599 128.56V26.16C13.3599 21.8933 15.2266 19.76 18.9599 19.76Z" fill="#C1D9F6" stroke-width="2.72" stroke-linecap="round" stroke-linejoin="round" stroke="#5B85B7"/>
+<path id="Vector_4" d="M38.1597 10.9601H50.9597" stroke-width="2.72" stroke-linecap="round" stroke-linejoin="round" stroke="#5B85B7"/>
+<path id="Vector_5" d="M45.3599 148.32C47.4365 148.32 49.1199 146.637 49.1199 144.56C49.1199 142.483 47.4365 140.8 45.3599 140.8C43.2833 140.8 41.5999 142.483 41.5999 144.56C41.5999 146.637 43.2833 148.32 45.3599 148.32Z" fill="#C1D9F6" stroke-width="2.72" stroke-linecap="round" stroke-linejoin="round" stroke="#5B85B7"/>
+<g id="screen-conversation">
+<path id="Vector_6" d="M29.3596 42.96H48.5596C55.493 42.96 58.9596 46.6934 58.9596 54.16C58.9596 61.6267 55.493 65.6267 48.5596 66.16H35.7596L26.1596 73.36L26.9596 64.56C22.693 62.96 20.5596 59.4934 20.5596 54.16C20.5596 47.76 23.493 44.0267 29.3596 42.96Z" fill="#D9E9FC" stroke-width="2.72" stroke-linecap="round" stroke-linejoin="round" stroke="#5B85B7"/>
+<path id="Vector_7" d="M42.1596 79.76H59.7596C66.693 79.76 70.1596 83.2267 70.1596 90.16C70.1596 94.4267 68.5596 97.6267 65.3596 99.76L67.7596 107.76L56.5596 102.16H42.9596C36.0263 102.16 32.5596 98.4267 32.5596 90.96C32.5596 84.56 35.7596 80.8267 42.1596 79.76Z" fill="#C1D9F6" stroke-width="2.72" stroke-linecap="round" stroke-linejoin="round" stroke="#5B85B7"/>
+</g>
+</g>
+</svg>

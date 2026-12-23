@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Patient Account · Contact — Ojas.ai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="auth.css?v=6" />
+</head>
+<body class="auth-page auth-page-split">
+  <!-- Sign-in navigation (102:1306) -->
+  <header class="auth-nav">
+    <nav class="auth-nav-inner" aria-label="Account navigation">
+      <a href="index.html" class="auth-brand">Ojas.ai</a>
+      <a href="index.html" class="btn-back-home">←&nbsp;&nbsp;Back Home</a>
+    </nav>
+  </header>
+
+  <main class="auth-split-main">
+    <div class="auth-split">
+      <!-- Registration column (106:372) -->
+      <section class="auth-form-col" aria-labelledby="signup-heading">
+        <div class="auth-form-box">
+          <div class="auth-intro">
+            <h1 class="auth-title" id="signup-heading">Create Patient Account</h1>
+            <p class="auth-subtitle">Access your health records and AI care assistant securely.</p>
+          </div>
+
+          <div class="social-row">
+            <button type="button" class="btn-social" data-social="Google">
+              <img src="assets/icon-google.svg" alt="" class="social-icon" width="18" height="18" />
+              <span>Continue with Google</span>
+            </button>
+          </div>
+
+          <div class="auth-divider">
+            <span class="auth-divider-line"></span>
+            <span class="auth-divider-text">or sign up with email</span>
+            <span class="auth-divider-line"></span>
+          </div>
+
+          <nav class="signup-tabs" aria-label="Sign up steps">
+            <a href="patient-signup.html" class="signup-tab is-active" aria-current="step">
+              <span class="tab-num">1</span>
+              <span>Contact</span>
+            </a>
+            <a href="patient-signup-location.html" class="signup-tab">
+              <span class="tab-num">2</span>
+              <span>Location</span>
+            </a>
+            <a href="patient-signup-security.html" class="signup-tab">
+              <span class="tab-num">3</span>
+              <span>Security</span>
+            </a>
+          </nav>
+
+          <form class="auth-form" id="signupContactForm" novalidate>
+            <div class="fields-stack fields-stack-signup">
+              <div class="field-group">
+                <label class="field-label" for="fullName">Full name *</label>
+                <input class="input-box" type="text" id="fullName" name="fullName" placeholder="Full name" autocomplete="name" required />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="email">Email address *</label>
+                <input class="input-box" type="email" id="email" name="email" placeholder="email@example.com" autocomplete="email" required />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="mobile">Mobile number *</label>
+                <div class="phone-row">
+                  <div class="select-wrap select-wrap-code">
+                    <select class="input-box select-box" id="countryCode" name="countryCode" aria-label="Country calling code">
+                      <option value="+91" selected>IN +91</option>
+                      <option value="+1">US +1</option>
+                      <option value="+44">UK +44</option>
+                      <option value="+971">AE +971</option>
+                      <option value="+65">SG +65</option>
+                    </select>
+                    <span class="select-caret" aria-hidden="true">⌄</span>
+                  </div>
+                  <input class="input-box" type="tel" id="mobile" name="mobile" placeholder="9876543210" autocomplete="tel-national" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="auth-actions">
+              <button type="submit" class="btn-auth-primary">Continue</button>
+            </div>
+
+            <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
+          </form>
+
+          <p class="auth-switch">
+            <span>Already have an account?</span>
+            <a href="patient-login.html">Sign in</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- Family care showcase (106:373) -->
+      <aside class="auth-showcase" aria-label="Ojas family care preview">
+        <div class="showcase-stage">
+          <div class="showcase-card-main">
+            <div class="showcase-topbar">
+              <p class="showcase-logo">Ojas.ai</p>
+              <span class="showcase-pill">Sample workspace</span>
+            </div>
+            <div class="showcase-heading">
+              <p class="showcase-title">Family care overview</p>
+              <p class="showcase-sub">Keep track of visits, records, and follow-ups.</p>
+            </div>
+            <img src="assets/auth-family-preview.png" alt="Doctor portrait in Ojas workspace preview" class="showcase-photo" />
+          </div>
+
+          <div class="showcase-float-history">
+            <div class="float-history-head">
+              <span class="float-icon-tile">
+                <img src="assets/icon-document.svg" alt="" />
+              </span>
+              <div>
+                <p class="float-eyebrow">HEALTH RECORDS</p>
+                <p class="float-title-dark">Shared history</p>
+              </div>
+            </div>
+            <p class="float-desc">Lab reports and visit notes</p>
+          </div>
+
+          <div class="showcase-float-appts">
+            <p class="float-eyebrow float-eyebrow-tight">CARE ORGANIZER</p>
+            <p class="float-title-blue">Appointments</p>
+            <p class="float-desc">Upcoming visits and follow-ups</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="auth-footer">
+      <a href="#privacy" data-legal-link="Privacy Policy">Privacy Policy</a>
+      <p>© Ojas.ai. All rights reserved.</p>
+    </footer>
+  </main>
+
+  <div class="auth-modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" hidden>
+    <div class="auth-modal">
+      <button type="button" class="auth-modal-close" data-close-auth-modal aria-label="Close dialog">×</button>
+      <p class="auth-modal-eyebrow" id="authModalEyebrow">OJAS.AI</p>
+      <h2 class="auth-modal-title" id="authModalTitle"></h2>
+      <p class="auth-modal-desc" id="authModalDesc"></p>
+      <div class="auth-modal-actions">
+        <a href="index.html" class="btn-auth-primary" id="authModalPrimary">Back Home</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+</body>
+</html>
