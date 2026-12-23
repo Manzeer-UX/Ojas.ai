@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="patient-home.css?v=19" />
+  <link rel="stylesheet" href="patient-home.css?v=20" />
 </head>
 <body class="dash-body" data-active-view="home">
   <!-- Full-Screen Dashboard Shell: Left Sidebar (full height) + Right Column (Topbar + Content) -->
@@ -46,6 +46,11 @@
           <button type="button" class="rail-link" data-nav="profile">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             <span>Profile</span>
+          </button>
+          <button type="button" class="rail-link" data-nav="notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="rail-link-text">Notifications</span>
+            <span class="rail-nav-badge" id="railNotifBadge">4</span>
           </button>
           <button type="button" class="rail-link is-urgent" data-nav="urgent">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -95,9 +100,9 @@
 
           <div class="topbar-right">
             <div class="notif-wrap">
-              <button type="button" class="icon-btn" id="notifBtn" aria-label="Notifications (3 unread)" aria-expanded="false" aria-controls="notifPopover">
+              <button type="button" class="icon-btn" id="notifBtn" aria-label="Notifications (4 unread)" aria-expanded="false" aria-controls="notifPopover">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                <span class="notif-badge" id="notifBadge">3</span>
+                <span class="notif-badge" id="notifBadge">4</span>
               </button>
 
               <div class="popover-panel notif-popover" id="notifPopover" hidden>
@@ -105,29 +110,8 @@
                   <span class="popover-title">Notifications</span>
                   <button type="button" class="popover-link" id="markReadBtn">Mark all read</button>
                 </div>
-                <ul id="notifList">
-                  <li class="notif-item is-unread">
-                    <span class="notif-dot"></span>
-                    <div>
-                      <p class="notif-text"><strong>Lab report ready:</strong> HbA1c &amp; Lipid Profile uploaded.</p>
-                      <p class="notif-time">Today, 9:40 AM</p>
-                    </div>
-                  </li>
-                  <li class="notif-item is-unread">
-                    <span class="notif-dot"></span>
-                    <div>
-                      <p class="notif-text"><strong>Appointment reminder:</strong> Follow-up with Dr. Nair tomorrow at 11:00 AM.</p>
-                      <p class="notif-time">Yesterday</p>
-                    </div>
-                  </li>
-                  <li class="notif-item is-unread">
-                    <span class="notif-dot"></span>
-                    <div>
-                      <p class="notif-text"><strong>Care team note:</strong> Sunita's prescription refill is ready for review.</p>
-                      <p class="notif-time">2 days ago</p>
-                    </div>
-                  </li>
-                </ul>
+                <ul id="notifList"></ul>
+                <button type="button" class="popover-foot-btn" data-nav="notifications">View all notifications →</button>
               </div>
             </div>
 
@@ -447,6 +431,35 @@
         </div>
       </section>
 
+      <!-- VIEW: NOTIFICATIONS -->
+      <section class="view-panel" id="view-notifications" hidden aria-label="Notification Feed">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Notification Feed</h1>
+            <p class="page-sub" id="notifFeedSub">4 unread</p>
+          </div>
+          <button type="button" class="btn-outline" id="notifMarkAllBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Mark all read</span>
+          </button>
+        </div>
+
+        <div class="records-toolbar">
+          <div class="records-filters" role="tablist" aria-label="Filter notifications">
+            <button type="button" class="filter-chip is-active" data-notif-filter="All" role="tab" aria-selected="true">All <span class="filter-count" id="nfCountAll">4</span></button>
+            <button type="button" class="filter-chip" data-notif-filter="Unread" role="tab" aria-selected="false">Unread <span class="filter-count" id="nfCountUnread">4</span></button>
+            <button type="button" class="filter-chip" data-notif-filter="Read" role="tab" aria-selected="false">Read <span class="filter-count" id="nfCountRead">0</span></button>
+          </div>
+        </div>
+
+        <div class="listing-shell">
+          <div id="notifFeedList" class="notif-feed-list" aria-live="polite"></div>
+          <div class="records-pagination">
+            <p class="records-showing" id="notifShowing">Showing 1–4 of 4</p>
+          </div>
+        </div>
+      </section>
+
       <!-- VIEW: URGENT CARE -->
       <section class="view-panel" id="view-urgent" hidden>
         <div class="page-head">
@@ -538,6 +551,6 @@
     </div>
   </div>
 
-  <script src="patient-home.js?v=18"></script>
+  <script src="patient-home.js?v=20"></script>
 </body>
 </html>

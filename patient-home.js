@@ -185,10 +185,7 @@
   });
 
   document.getElementById('markReadBtn')?.addEventListener('click', () => {
-    document.querySelectorAll('#notifList .notif-item').forEach((item) => item.classList.remove('is-unread'));
-    const badge = document.getElementById('notifBadge');
-    if (badge) badge.hidden = true;
-    notifBtn?.setAttribute('aria-label', 'Notifications');
+    if (typeof markAllNotificationsRead === 'function') markAllNotificationsRead();
   });
 
   // View navigation
@@ -201,6 +198,7 @@
     appointments: 'Appointments',
     medications: 'Medications',
     profile: 'Profile',
+    notifications: 'Notifications',
     search: 'Medical Search',
     urgent: 'Urgent Care',
     settings: 'Settings',
@@ -1998,4 +1996,183 @@
   document.getElementById('addProfileBtn')?.addEventListener('click', () => openProfileFormModal());
   renderProfiles();
   renderMedicalSearch();
+
+  // Notification Feed (synced with topbar bell badge, popover & sidebar badge)
+  let notifFilter = 'All';
+  let notificationsData = [
+    {
+      id: 'nf-1',
+      type: 'appointment',
+      title: 'Appointment confirmed',
+      body: 'Your in-person visit with Dr. Arun Doctor is confirmed for Tue, 22 Dec 2026 1:30 PM.',
+      timestamp: '2026-12-22T06:48:20.094227+00:00',
+      unread: true,
+    },
+    {
+      id: 'nf-2',
+      type: 'report',
+      title: 'Report ready',
+      body: 'Your report has been processed and is ready to view.',
+      timestamp: '2026-12-21T09:51:23.784372+00:00',
+      unread: true,
+    },
+    {
+      id: 'nf-3',
+      type: 'report',
+      title: 'Report ready',
+      body: 'Your report has been processed and is ready to view.',
+      timestamp: '2026-12-21T09:27:46.073904+00:00',
+      unread: true,
+    },
+    {
+      id: 'nf-4',
+      type: 'report',
+      title: 'Report ready',
+      body: 'Your report has been processed and is ready to view.',
+      timestamp: '2026-12-21T07:33:59.707767+00:00',
+      unread: true,
+    },
+  ];
+
+  const notifFeedListEl = document.getElementById('notifFeedList');
+  const notifFeedSubEl = document.getElementById('notifFeedSub');
+  const notifShowingEl = document.getElementById('notifShowing');
+  const notifPopoverListEl = document.getElementById('notifList');
+  const notifMarkAllBtn = document.getElementById('notifMarkAllBtn');
+  const notifBadgeEl = document.getElementById('notifBadge');
+  const railNotifBadgeEl = document.getElementById('railNotifBadge');
+
+  const formatNotifTime = (iso) => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+  };
+
+  function markAllNotificationsRead() {
+    const hadUnread = notificationsData.some((n) => n.unread);
+    notificationsData = notificationsData.map((n) => ({ ...n, unread: false }));
+    renderNotifications();
+    if (hadUnread) showToast('All notifications marked as read.');
+  }
+
+  const renderNotifications = () => {
+    const total = notificationsData.length;
+    const unreadCount = notificationsData.filter((n) => n.unread).length;
+    const readCount = total - unreadCount;
+
+    const setTxt = (id, v) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(v);
+    };
+    setTxt('nfCountAll', total);
+    setTxt('nfCountUnread', unreadCount);
+    setTxt('nfCountRead', readCount);
+
+    if (notifFeedSubEl) {
+      notifFeedSubEl.textContent = unreadCount === 0 ? 'All caught up' : `${unreadCount} unread`;
+    }
+    if (notifMarkAllBtn) notifMarkAllBtn.disabled = unreadCount === 0;
+
+    if (notifBadgeEl) {
+      notifBadgeEl.textContent = String(unreadCount);
+      notifBadgeEl.hidden = unreadCount === 0;
+    }
+    if (railNotifBadgeEl) {
+      railNotifBadgeEl.textContent = String(unreadCount);
+      railNotifBadgeEl.hidden = unreadCount === 0;
+    }
+    notifBtn?.setAttribute(
+      'aria-label',
+      unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'
+    );
+
+    // Sync topbar popover list
+    if (notifPopoverListEl) {
+      notifPopoverListEl.innerHTML = notificationsData.slice(0, 4).map((n) => `
+        <li class="notif-item ${n.unread ? 'is-unread' : ''}">
+          <span class="notif-dot"></span>
+          <div>
+            <p class="notif-text"><strong>${escapeHtml(n.title)}:</strong> ${escapeHtml(n.body)}</p>
+            <p class="notif-time">${escapeHtml(formatNotifTime(n.timestamp))}</p>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    if (!notifFeedListEl) return;
+    const list = notifFilter === 'All'
+      ? notificationsData
+      : notifFilter === 'Unread'
+        ? notificationsData.filter((n) => n.unread)
+        : notificationsData.filter((n) => !n.unread);
+
+    if (list.length === 0) {
+      notifFeedListEl.innerHTML = `
+        <div class="records-empty">
+          <h3>No ${notifFilter === 'All' ? '' : `${escapeHtml(notifFilter.toLowerCase())} `}notifications</h3>
+          <p>${notifFilter === 'Unread' ? 'You are all caught up with your updates.' : 'New appointment and report updates will appear here.'}</p>
+        </div>
+      `;
+      if (notifShowingEl) notifShowingEl.textContent = 'Showing 0 of 0';
+      return;
+    }
+
+    notifFeedListEl.innerHTML = list.map((n) => {
+      const iconSvg = n.type === 'appointment'
+        ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+        : '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
+      return `
+        <article class="nf-row ${n.unread ? 'is-unread' : ''}">
+          <span class="nf-icon ${n.type === 'appointment' ? 'is-appt' : ''}" aria-hidden="true">${iconSvg}</span>
+          <div class="nf-main">
+            <div class="nf-title-row">
+              <h3 class="nf-title">${escapeHtml(n.title)}</h3>
+              <span class="${n.unread ? 'nf-badge-unread' : 'nf-badge-read'}">${n.unread ? 'Unread' : 'Read'}</span>
+            </div>
+            <p class="nf-body">${escapeHtml(n.body)}</p>
+            <p class="nf-time" title="${escapeHtml(n.timestamp)}">${escapeHtml(formatNotifTime(n.timestamp))}</p>
+          </div>
+          <button type="button" class="nf-read-btn ${n.unread ? '' : 'is-done'}" data-nf-toggle="${escapeHtml(n.id)}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+            <span>${n.unread ? 'Read' : 'Mark unread'}</span>
+          </button>
+        </article>
+      `;
+    }).join('');
+
+    if (notifShowingEl) {
+      notifShowingEl.textContent = `Showing 1–${list.length} of ${list.length}`;
+    }
+
+    notifFeedListEl.querySelectorAll('[data-nf-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.nfToggle;
+        notificationsData = notificationsData.map((n) =>
+          n.id === id ? { ...n, unread: !n.unread } : n
+        );
+        renderNotifications();
+      });
+    });
+  };
+
+  notifMarkAllBtn?.addEventListener('click', markAllNotificationsRead);
+  document.querySelectorAll('[data-notif-filter]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      notifFilter = chip.dataset.notifFilter;
+      document.querySelectorAll('[data-notif-filter]').forEach((c) => {
+        const active = c === chip;
+        c.classList.toggle('is-active', active);
+        c.setAttribute('aria-selected', String(active));
+      });
+      renderNotifications();
+    });
+  });
+
+  renderNotifications();
 })();

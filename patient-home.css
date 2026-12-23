@@ -890,6 +890,183 @@ body[data-active-view="home"] .composer-form {
 .rail-link.is-urgent:hover,
 .rail-link.is-urgent.is-active { background: var(--urgent-bg); color: var(--urgent-text); }
 
+.rail-link-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.rail-nav-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+
+.rail-nav-badge[hidden] {
+  display: none;
+}
+
+.popover-foot-btn {
+  width: 100%;
+  padding: 11px 16px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  transition: background 150ms ease;
+}
+
+.popover-foot-btn:hover {
+  background: var(--bg-hero);
+}
+
+/* ---------- Notification Feed (Ojas.ai Theme) ---------- */
+.notif-feed-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.nf-row {
+  padding: 18px 22px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-white);
+  transition: background 160ms var(--ojas-ease-soft);
+}
+
+.nf-row:last-child {
+  border-bottom: none;
+}
+
+.nf-row.is-unread {
+  background: #f6faff;
+}
+
+.nf-row:hover {
+  background: #eff5fe;
+}
+
+.nf-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--bg-hero);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nf-icon.is-appt {
+  background: var(--accent-green-bg);
+  color: var(--accent-green);
+}
+
+.nf-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nf-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nf-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.nf-badge-unread {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.nf-badge-read {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: var(--text-muted);
+}
+
+.nf-body {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.nf-time {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.nf-read-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-card);
+  background: var(--bg-white);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.nf-read-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.nf-read-btn.is-done {
+  background: transparent;
+  border-color: var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.nf-read-btn.is-done:hover {
+  background: var(--bg-soft);
+  border-color: var(--border-card);
+  color: var(--primary);
+}
+
+@media (max-width: 720px) {
+  .nf-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 16px;
+  }
+  .nf-read-btn {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
 .rail-footer {
   margin-top: auto;
   border-top: 1px solid var(--border-subtle);
