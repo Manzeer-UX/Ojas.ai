@@ -736,21 +736,580 @@
     if (chatThread) chatThread.scrollTop = chatThread.scrollHeight;
   };
 
+  // ===========================
+  // Interactive Stomach Pain Journey (Steps 1–8 + Step 7 Form)
+  // Matches Figma node 162:3 & 162:298
+  // ===========================
+  const SJ_DOCTORS = [
+    {
+      id: 'rahul',
+      name: 'Dr. Rahul Sharma',
+      specialization: 'Gastroenterologist',
+      experience: '14 yrs exp',
+      clinic: 'City Gastro Care Hospital',
+      slotLabel: '4 slots (Today & Tomorrow)',
+      slots: ['Today – 11:30 AM', 'Today – 2:00 PM', 'Tomorrow – 10:00 AM', 'Tomorrow – 4:00 PM'],
+    },
+    {
+      id: 'priya',
+      name: 'Dr. Priya Nair',
+      specialization: 'Gastroenterologist',
+      experience: '11 yrs exp',
+      clinic: 'Apollo Specialty Clinic',
+      slotLabel: '3 slots (Tomorrow & Wed)',
+      slots: ['Tomorrow – 11:00 AM', 'Tomorrow – 3:30 PM', 'Wed – 10:15 AM'],
+    },
+  ];
+
+  const isStomachPainQuery = (text) => {
+    const l = text.toLowerCase();
+    return (
+      l.includes('stomach pain') ||
+      l.includes('stomach ache') ||
+      l.includes('abdominal pain') ||
+      l.includes('belly pain') ||
+      l.includes('tummy pain') ||
+      l.includes('stomach hurt')
+    );
+  };
+
+  const appendSjUser = (text) => {
+    const row = document.createElement('div');
+    row.className = 'msg-row is-user';
+    row.innerHTML = `<div class="bubble-user">${escapeHtml(text)}</div>`;
+    dynamicMessages?.appendChild(row);
+    if (chatThread) chatThread.scrollTop = chatThread.scrollHeight;
+    return row;
+  };
+
+  const appendSjBot = (html) => {
+    const row = document.createElement('div');
+    row.className = 'msg-row';
+    row.innerHTML = `
+      <span class="bot-dot" aria-hidden="true">
+        <img src="assets/icon-spark.svg" alt="" width="14" height="14" />
+      </span>
+      <div class="bubble-bot sj-bubble">${html}</div>
+    `;
+    dynamicMessages?.appendChild(row);
+    if (chatThread) chatThread.scrollTop = chatThread.scrollHeight;
+    return row;
+  };
+
+  const openPreConsultModal = (state, onSubmit) => {
+    let backdrop = document.getElementById('sjPreConsultBackdrop');
+    if (backdrop) backdrop.remove();
+
+    backdrop = document.createElement('div');
+    backdrop.id = 'sjPreConsultBackdrop';
+    backdrop.className = 'sj-modal-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'sjPreConsultTitle');
+
+    const defaultSymptoms = `${state.location} pain (${state.severity.toLowerCase()}) with ${state.extras.join(', ').toLowerCase()} for ${state.duration.toLowerCase()}`;
+    const savedDraft = (() => {
+      try {
+        return JSON.parse(sessionStorage.getItem('ojas_preconsult_draft') || '{}');
+      } catch {
+        return {};
+      }
+    })();
+
+    const patientName = sessionStorage.getItem('ojas_patient_session')
+      ? (JSON.parse(sessionStorage.getItem('ojas_patient_session') || '{}').name || 'Asha Sharma')
+      : 'Asha Sharma';
+
+    backdrop.innerHTML = `
+      <div class="sj-modal">
+        <div class="sj-modal-head">
+          <div>
+            <span class="sj-step-badge">STEP 7 · PRE-CONSULTATION FORM</span>
+            <h2 class="sj-modal-title" id="sjPreConsultTitle">Help ${escapeHtml(state.doctor.name)} prepare for your visit</h2>
+            <p class="sj-modal-sub">${escapeHtml(state.doctor.specialization)} · ${escapeHtml(state.slot)} · Reason: Stomach pain</p>
+          </div>
+          <button type="button" class="sj-modal-close" data-sj-close aria-label="Close form">×</button>
+        </div>
+
+        <form id="sjPreConsultForm">
+          <div class="sj-form-grid">
+            <div class="sj-field is-full">
+              <label for="sjPersonal">1. Personal Information</label>
+              <input id="sjPersonal" name="personal" type="text" required value="${escapeHtml(savedDraft.personal || `${patientName} · 32 yrs · Female · +91 98765 43210`)}" />
+            </div>
+            <div class="sj-field">
+              <label for="sjHistory">2. Medical History</label>
+              <input id="sjHistory" name="history" type="text" value="${escapeHtml(savedDraft.history || 'Mild acidity episodes over the past year')}" />
+            </div>
+            <div class="sj-field">
+              <label for="sjConditions">3. Existing Health Conditions</label>
+              <input id="sjConditions" name="conditions" type="text" value="${escapeHtml(savedDraft.conditions || 'None reported')}" />
+            </div>
+            <div class="sj-field">
+              <label for="sjMeds">4. Current Medications</label>
+              <input id="sjMeds" name="meds" type="text" value="${escapeHtml(savedDraft.meds || 'Occasional antacid tablet after heavy meals')}" />
+            </div>
+            <div class="sj-field">
+              <label for="sjAllergies">5. Known Allergies</label>
+              <input id="sjAllergies" name="allergies" type="text" value="${escapeHtml(savedDraft.allergies || 'No known drug or food allergies')}" />
+            </div>
+            <div class="sj-field">
+              <label for="sjSurgeries">6. Previous Surgeries or Treatments</label>
+              <input id="sjSurgeries" name="surgeries" type="text" value="${escapeHtml(savedDraft.surgeries || 'None')}" />
+            </div>
+            <div class="sj-field is-full">
+              <label for="sjAdditional">7. Additional Symptoms or Concerns</label>
+              <textarea id="sjAdditional" name="additional" rows="2">${escapeHtml(savedDraft.additional || defaultSymptoms)}</textarea>
+            </div>
+          </div>
+
+          <div class="sj-modal-foot">
+            <span class="sj-hint">Shared only with ${escapeHtml(state.doctor.name)}'s care team before your visit.</span>
+            <div class="sj-modal-btns">
+              <button type="button" class="sj-btn-secondary" data-sj-draft>Save draft</button>
+              <button type="submit" class="sj-btn-primary">Submit pre-consultation form →</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+    const closeModal = () => backdrop.remove();
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+    backdrop.querySelector('[data-sj-close]')?.addEventListener('click', closeModal);
+
+    backdrop.querySelector('[data-sj-draft]')?.addEventListener('click', () => {
+      const form = backdrop.querySelector('#sjPreConsultForm');
+      const data = Object.fromEntries(new FormData(form).entries());
+      try {
+        sessionStorage.setItem('ojas_preconsult_draft', JSON.stringify(data));
+      } catch {
+        // ignore storage errors
+      }
+      showToast('Pre-consultation draft saved.');
+    });
+
+    backdrop.querySelector('#sjPreConsultForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const formEl = e.currentTarget;
+      const submittedData = Object.fromEntries(new FormData(formEl).entries());
+      try {
+        sessionStorage.removeItem('ojas_preconsult_draft');
+      } catch {
+        // ignore storage errors
+      }
+      closeModal();
+      onSubmit(submittedData);
+    });
+  };
+
+  const openSubmittedFormViewer = (appt, onMarkReviewed) => {
+    let backdrop = document.getElementById('sjPreConsultBackdrop');
+    if (backdrop) backdrop.remove();
+
+    const isReviewed = appt.formStatus === 'Reviewed';
+    const data = appt.formData || {
+      personal: `${appt.patient} · +91 98765 43210`,
+      history: 'Routine medical history on file',
+      conditions: 'None reported',
+      meds: 'No regular medications reported',
+      allergies: 'No known drug or food allergies',
+      surgeries: 'None',
+      additional: `${appt.title} follow-up review`,
+    };
+
+    backdrop = document.createElement('div');
+    backdrop.id = 'sjPreConsultBackdrop';
+    backdrop.className = 'sj-modal-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-labelledby', 'sjViewFormTitle');
+
+    backdrop.innerHTML = `
+      <div class="sj-modal">
+        <div class="sj-modal-head">
+          <div>
+            <span class="sj-step-badge" style="${isReviewed ? 'background:#e6f0fd;color:#2158b4;' : 'background:#ecfdf5;color:#047857;'}">${isReviewed ? '✓ FORM REVIEWED BY DOCTOR' : '● FORM SUBMITTED · READY FOR REVIEW'}</span>
+            <h2 class="sj-modal-title" id="sjViewFormTitle">Pre-Consultation Form — ${escapeHtml(appt.title)}</h2>
+            <p class="sj-modal-sub">${escapeHtml(appt.doctor)} · ${escapeHtml(appt.specialty)} · ${escapeHtml(appt.dateTime)} · Patient: ${escapeHtml(appt.patient)}${appt.reviewedAt ? ` · Reviewed ${escapeHtml(appt.reviewedAt)}` : ''}</p>
+          </div>
+          <button type="button" class="sj-modal-close" data-sj-close aria-label="Close form">×</button>
+        </div>
+
+        <div class="sj-form-grid">
+          <div class="sj-field is-full">
+            <label>1. Personal Details</label>
+            <p class="sj-readonly-val">${escapeHtml(data.personal || '—')}</p>
+          </div>
+          <div class="sj-field">
+            <label>2. Medical History</label>
+            <p class="sj-readonly-val">${escapeHtml(data.history || '—')}</p>
+          </div>
+          <div class="sj-field">
+            <label>3. Existing Conditions</label>
+            <p class="sj-readonly-val">${escapeHtml(data.conditions || '—')}</p>
+          </div>
+          <div class="sj-field">
+            <label>4. Current Medications</label>
+            <p class="sj-readonly-val">${escapeHtml(data.meds || '—')}</p>
+          </div>
+          <div class="sj-field">
+            <label>5. Known Allergies</label>
+            <p class="sj-readonly-val">${escapeHtml(data.allergies || '—')}</p>
+          </div>
+          <div class="sj-field">
+            <label>6. Previous Surgeries or Treatments</label>
+            <p class="sj-readonly-val">${escapeHtml(data.surgeries || '—')}</p>
+          </div>
+          <div class="sj-field is-full">
+            <label>7. Additional Symptoms or Concerns</label>
+            <p class="sj-readonly-val">${escapeHtml(data.additional || '—')}</p>
+          </div>
+        </div>
+
+        <div class="sj-modal-foot">
+          <span class="sj-hint">${isReviewed ? `Reviewed by ${escapeHtml(appt.doctor)} before consultation.` : `Mark as reviewed once ${escapeHtml(appt.doctor)} has checked this information.`}</span>
+          <div class="sj-modal-btns">
+            <button type="button" class="sj-btn-secondary" data-sj-print>Print</button>
+            ${isReviewed
+              ? `<button type="button" class="sj-btn-primary" data-sj-close>Close</button>`
+              : `<button type="button" class="sj-btn-secondary" data-sj-close>Close</button>
+                 <button type="button" class="sj-btn-primary" data-sj-mark-reviewed>✓ Mark as Reviewed</button>`}
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+    const closeModal = () => backdrop.remove();
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+    backdrop.querySelectorAll('[data-sj-close]').forEach((b) => b.addEventListener('click', closeModal));
+    backdrop.querySelector('[data-sj-print]')?.addEventListener('click', () => window.print());
+    backdrop.querySelector('[data-sj-mark-reviewed]')?.addEventListener('click', () => {
+      if (typeof onMarkReviewed === 'function') onMarkReviewed();
+      closeModal();
+    });
+  };
+
+  const startStomachPainJourney = (userText) => {
+    const state = {
+      location: 'Upper abdomen',
+      duration: '1–2 days',
+      severity: 'Moderate (4–6)',
+      extras: ['Nausea', 'Bloating'],
+      doctor: null,
+      slot: null,
+      formSubmitted: false,
+    };
+
+    // Hide welcome stage & update header state
+    if (welcomeStage) welcomeStage.hidden = true;
+    if (newChatTopBtn) newChatTopBtn.hidden = false;
+    if (chatTitle) chatTitle.textContent = 'Stomach pain consultation';
+    chatThread?.classList.remove('is-empty');
+
+    // Step 1: Patient Initiates + Ojas Greeting
+    appendSjUser(userText);
+    appendSjBot(`
+      <span class="sj-step-badge">STEP 1 · GREETING</span>
+      <p>I'm sorry to hear that. I'll ask you a few questions to understand your symptoms better and help you find the right healthcare professional.</p>
+    `);
+
+    // Step 2: Interactive 4-question Symptom Assessment
+    const qRow = appendSjBot(`
+      <span class="sj-step-badge">STEP 2 · SYMPTOM ASSESSMENT</span>
+      <div class="sj-q-block" data-q="location">
+        <p class="sj-q-title">1. Where exactly are you experiencing the pain?</p>
+        <div class="sj-chip-row">
+          ${['Upper abdomen', 'Lower abdomen', 'Left side', 'Right side', 'Entire stomach']
+            .map((o) => `<button type="button" class="sj-chip ${state.location === o ? 'is-selected' : ''}" data-opt="${o}">${o}</button>`)
+            .join('')}
+        </div>
+      </div>
+      <div class="sj-q-block" data-q="duration">
+        <p class="sj-q-title">2. How long have you been experiencing this pain?</p>
+        <div class="sj-chip-row">
+          ${['Started today', '1–2 days', '3–7 days', 'More than a week']
+            .map((o) => `<button type="button" class="sj-chip ${state.duration === o ? 'is-selected' : ''}" data-opt="${o}">${o}</button>`)
+            .join('')}
+        </div>
+      </div>
+      <div class="sj-q-block" data-q="severity">
+        <p class="sj-q-title">3. How would you rate your pain?</p>
+        <div class="sj-chip-row">
+          ${['Mild (1–3)', 'Moderate (4–6)', 'Severe (7–10)']
+            .map((o) => `<button type="button" class="sj-chip ${state.severity === o ? 'is-selected' : ''}" data-opt="${o}">${o}</button>`)
+            .join('')}
+        </div>
+      </div>
+      <div class="sj-q-block" data-q="extras">
+        <p class="sj-q-title">4. Are you experiencing any other symptoms?</p>
+        <div class="sj-chip-row">
+          ${['Nausea', 'Vomiting', 'Bloating', 'Fever', 'Diarrhoea', 'None of these']
+            .map((o) => `<button type="button" class="sj-chip ${state.extras.includes(o) ? 'is-selected' : ''}" data-opt="${o}">${o}</button>`)
+            .join('')}
+        </div>
+      </div>
+      <div class="sj-actions-row">
+        <span class="sj-hint">Select your answers above, then continue to review your symptom summary.</span>
+        <button type="button" class="sj-btn-primary" data-sj-submit-q>Continue to summary →</button>
+      </div>
+    `);
+
+    // Single-select handlers (Q1–Q3)
+    ['location', 'duration', 'severity'].forEach((key) => {
+      const block = qRow.querySelector(`[data-q="${key}"]`);
+      block?.querySelectorAll('.sj-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          block.querySelectorAll('.sj-chip').forEach((b) => b.classList.remove('is-selected'));
+          btn.classList.add('is-selected');
+          state[key] = btn.dataset.opt;
+        });
+      });
+    });
+
+    // Multi-select handler (Q4) with exclusive "None of these"
+    const extrasBlock = qRow.querySelector('[data-q="extras"]');
+    extrasBlock?.querySelectorAll('.sj-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.opt;
+        if (val === 'None of these') {
+          extrasBlock.querySelectorAll('.sj-chip').forEach((b) => b.classList.remove('is-selected'));
+          btn.classList.add('is-selected');
+          state.extras = ['None of these'];
+        } else {
+          const noneBtn = extrasBlock.querySelector('[data-opt="None of these"]');
+          noneBtn?.classList.remove('is-selected');
+          state.extras = state.extras.filter((x) => x !== 'None of these');
+          if (btn.classList.toggle('is-selected')) {
+            state.extras.push(val);
+          } else {
+            state.extras = state.extras.filter((x) => x !== val);
+          }
+          if (!state.extras.length) {
+            noneBtn?.classList.add('is-selected');
+            state.extras = ['None of these'];
+          }
+        }
+      });
+    });
+
+    const continueBtn = qRow.querySelector('[data-sj-submit-q]');
+    continueBtn?.addEventListener('click', () => {
+      continueBtn.disabled = true;
+      continueBtn.textContent = '✓ Summary generated';
+      qRow.querySelectorAll('.sj-chip').forEach((b) => { b.disabled = true; });
+
+      const isUrgent =
+        state.severity === 'Severe (7–10)' ||
+        (state.extras.includes('Fever') && state.extras.includes('Vomiting'));
+
+      // Step 3: Symptom Summary & Safety Check
+      appendSjBot(`
+        <span class="sj-step-badge">STEP 3 · SYMPTOM SUMMARY &amp; SAFETY CHECK</span>
+        <p>Thank you for sharing this information. Let me summarize your symptoms before helping you find the right specialist.</p>
+        <div class="sj-summary-box">
+          <div class="sj-kv-row"><span>Type of concern</span><strong>Stomach pain</strong></div>
+          <div class="sj-kv-row"><span>Pain location</span><strong>${escapeHtml(state.location)}</strong></div>
+          <div class="sj-kv-row"><span>Duration of pain</span><strong>${escapeHtml(state.duration)}</strong></div>
+          <div class="sj-kv-row"><span>Pain intensity</span><strong>${escapeHtml(state.severity)}</strong></div>
+          <div class="sj-kv-row"><span>Additional symptoms</span><strong>${escapeHtml(state.extras.join(', '))}</strong></div>
+        </div>
+        <div class="sj-safety-strip" ${isUrgent ? 'style="background:#fef2f2;border-color:#fecaca;color:#991b1b;"' : ''}>
+          <span>${isUrgent
+            ? '⚠ Warning signs noted (severe pain or fever with vomiting). Please consider urgent medical care immediately.'
+            : '✓ Emergency warning check clear — if pain becomes severe, or you have high fever or persistent vomiting, seek urgent care.'}</span>
+          <a href="tel:112">Call 112</a>
+        </div>
+      `);
+
+      // Step 4: Finding the Right Doctor
+      const docMsg = appendSjBot(`
+        <span class="sj-step-badge">STEP 4 · RECOMMENDED SPECIALIST &amp; DOCTORS</span>
+        <p>Based on the symptoms you've shared, consulting a <strong>Gastroenterologist</strong> may be appropriate for further evaluation. Please select the doctor you would like to consult.</p>
+        <div class="sj-doc-grid">
+          ${SJ_DOCTORS.map((d) => `
+            <div class="sj-doc-card" data-doc-card="${d.id}">
+              <div class="sj-doc-head">
+                <p class="sj-doc-name">${escapeHtml(d.name)}</p>
+              </div>
+              <p class="sj-doc-spec">${escapeHtml(d.specialization)} · ${escapeHtml(d.experience)}</p>
+              <p class="sj-doc-meta">${escapeHtml(d.clinic)}</p>
+              <p class="sj-doc-slots">Available: ${escapeHtml(d.slotLabel)}</p>
+              <div>
+                <button type="button" class="sj-btn-secondary" data-select-doc="${d.id}">Select doctor</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `);
+
+      let slotRendered = false;
+      docMsg.querySelectorAll('[data-select-doc]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (slotRendered) return;
+          slotRendered = true;
+          const doc = SJ_DOCTORS.find((d) => d.id === btn.dataset.selectDoc);
+          if (!doc) return;
+          state.doctor = doc;
+
+          docMsg.querySelectorAll('.sj-doc-card').forEach((card) => {
+            const isSel = card.dataset.docCard === doc.id;
+            card.classList.toggle('is-selected', isSel);
+            const b = card.querySelector('button');
+            if (b) {
+              b.disabled = true;
+              b.textContent = isSel ? '✓ Selected' : 'Not selected';
+              if (isSel) {
+                b.className = 'sj-btn-primary';
+              }
+            }
+          });
+
+          // Step 5: Selecting Appointment Availability
+          const slotMsg = appendSjBot(`
+            <span class="sj-step-badge">STEP 5 · APPOINTMENT AVAILABILITY</span>
+            <p>Here are the available appointment slots for <strong>${escapeHtml(doc.name)}</strong>. Please select a convenient time.</p>
+            <div class="sj-chip-row" style="margin-top:10px;">
+              ${doc.slots.map((s) => `<button type="button" class="sj-chip" data-select-slot="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')}
+            </div>
+          `);
+
+          let booked = false;
+          slotMsg.querySelectorAll('[data-select-slot]').forEach((sBtn) => {
+            sBtn.addEventListener('click', () => {
+              if (booked) return;
+              booked = true;
+              state.slot = sBtn.dataset.selectSlot;
+              slotMsg.querySelectorAll('.sj-chip').forEach((b) => {
+                b.disabled = true;
+                if (b === sBtn) b.classList.add('is-selected');
+              });
+
+              const [datePart, timePart] = state.slot.split(' – ');
+              appendSjUser(`${datePart} at ${timePart} works for me.`);
+
+              // Add booked appointment to Appointments table (Form status starts as Pending)
+              const bookedApptId = `appt-sj-${Date.now()}`;
+              if (typeof appointmentsData !== 'undefined') {
+                appointmentsData.unshift({
+                  id: bookedApptId,
+                  title: 'Stomach Pain Consultation',
+                  doctor: doc.name,
+                  specialty: doc.specialization,
+                  patient: activeMember === 'Me' ? 'Me (Asha)' : activeMember,
+                  dateTime: `${datePart || state.slot}, ${timePart || ''}`.replace(/,\s*$/, ''),
+                  status: 'Confirmed',
+                  statusClass: 'is-confirmed',
+                  formStatus: 'Pending',
+                  formStatusClass: 'is-pending',
+                  category: 'Upcoming',
+                });
+                if (typeof renderAppointments === 'function') renderAppointments();
+              }
+
+              // Step 6: Appointment Confirmation
+              appendSjBot(`
+                <span class="sj-step-badge">STEP 6 · APPOINTMENT CONFIRMED</span>
+                <p class="sj-confirm-head">✓ Your appointment has been successfully booked!</p>
+                <div class="sj-confirm-box">
+                  <div class="sj-kv-row"><span>Doctor</span><strong>${escapeHtml(doc.name)}</strong></div>
+                  <div class="sj-kv-row"><span>Specialization</span><strong>${escapeHtml(doc.specialization)}</strong></div>
+                  <div class="sj-kv-row"><span>Date</span><strong>${escapeHtml(datePart || state.slot)}</strong></div>
+                  <div class="sj-kv-row"><span>Time</span><strong>${escapeHtml(timePart || '—')}</strong></div>
+                  <div class="sj-kv-row"><span>Reason for visit</span><strong>Stomach pain</strong></div>
+                </div>
+              `);
+
+              // Step 7: Pre-Consultation Form Prompt
+              const formMsg = appendSjBot(`
+                <span class="sj-step-badge">STEP 7 · PRE-CONSULTATION FORM</span>
+                <p>Before your doctor visit, please complete a short pre-consultation form. This will help your doctor understand your medical background and prepare for your consultation.</p>
+                <div class="sj-form-prompt">
+                  <div>
+                    <p class="sj-form-prompt-title">Pre-Consultation Form (7 short sections)</p>
+                    <p class="sj-form-prompt-sub">Personal Info · Medical History · Conditions · Medications · Allergies · Surgeries · Additional Concerns</p>
+                  </div>
+                  <button type="button" class="sj-btn-primary" data-sj-open-form>Open form →</button>
+                </div>
+              `);
+
+              const openFormBtn = formMsg.querySelector('[data-sj-open-form]');
+              openFormBtn?.addEventListener('click', () => {
+                if (state.formSubmitted) return;
+                openPreConsultModal(state, (submittedData) => {
+                  state.formSubmitted = true;
+                  openFormBtn.disabled = true;
+                  openFormBtn.textContent = '✓ Form submitted';
+                  appendSjUser('Pre-consultation form submitted.');
+
+                  // Flip Form status pill to Submitted in Appointments table and attach data
+                  if (typeof appointmentsData !== 'undefined') {
+                    const bookedRow = appointmentsData.find((x) => x.id === bookedApptId);
+                    if (bookedRow) {
+                      bookedRow.formStatus = 'Submitted';
+                      bookedRow.formStatusClass = 'is-submitted';
+                      bookedRow.formData = submittedData;
+                    }
+                    if (typeof renderAppointments === 'function') renderAppointments();
+                  }
+
+                  // Step 8: Final Appointment Reminder
+                  const finalMsg = appendSjBot(`
+                    <span class="sj-step-badge">STEP 8 · FINAL APPOINTMENT REMINDER</span>
+                    <p style="font-size:14.5px;font-weight:700;color:#132740;margin-bottom:6px;">Thank you! Your pre-consultation form has been submitted successfully.</p>
+                    <p>Your doctor will be able to review the information before your appointment.</p>
+                    <p style="margin-top:6px;">We look forward to supporting you throughout your healthcare journey.</p>
+                    <div class="bubble-actions" style="margin-top:12px;">
+                      <button type="button" class="sj-btn-secondary" data-sj-view-appts>View appointment details</button>
+                      <button type="button" class="sj-btn-secondary" data-sj-add-cal>Add to calendar</button>
+                    </div>
+                  `);
+
+                  finalMsg.querySelector('[data-sj-view-appts]')?.addEventListener('click', () => switchView('appointments'));
+                  finalMsg.querySelector('[data-sj-add-cal]')?.addEventListener('click', () => {
+                    showToast(`Added ${doc.name} (${state.slot}) to your calendar.`);
+                  });
+                });
+              });
+            });
+          });
+        });
+      });
+    });
+  };
+
+  // Intercept stomach pain messages to run the guided 8-step journey
+  const _origSendMessage = sendMessage;
+  const dispatchChatMessage = (rawText) => {
+    const trimmed = rawText.trim();
+    if (trimmed && !attachedFile && isStomachPainQuery(trimmed)) {
+      startStomachPainJourney(trimmed);
+      return;
+    }
+    _origSendMessage(rawText);
+  };
+
   chatForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     const val = chatInput?.value || '';
     if (chatInput) chatInput.value = '';
-    sendMessage(val);
+    dispatchChatMessage(val);
   });
 
   document.querySelectorAll('[data-prompt]').forEach((btn) => {
-    btn.addEventListener('click', () => sendMessage(btn.dataset.prompt));
+    btn.addEventListener('click', () => dispatchChatMessage(btn.dataset.prompt));
   });
 
   document.querySelectorAll('[data-ask-chat]').forEach((btn) => {
     btn.addEventListener('click', () => {
       switchView('home');
-      sendMessage(btn.dataset.askChat);
+      dispatchChatMessage(btn.dataset.askChat);
     });
   });
 
@@ -1299,6 +1858,17 @@
       dateTime: 'Tomorrow, 11:00 AM',
       status: 'Confirmed',
       statusClass: 'is-confirmed',
+      formStatus: 'Submitted',
+      formStatusClass: 'is-submitted',
+      formData: {
+        personal: 'Asha Sharma · 32 yrs · Female · +91 98765 43210',
+        history: 'Seasonal allergic rhinitis; routine annual labs completed',
+        conditions: 'Borderline HbA1c (5.8% in Nov 2026)',
+        meds: 'Vitamin D3 60,000 IU weekly',
+        allergies: 'No known drug or food allergies',
+        surgeries: 'None',
+        additional: 'Follow-up on latest blood work and energy levels',
+      },
       category: 'Upcoming',
     },
     {
@@ -1310,7 +1880,33 @@
       dateTime: 'Next Monday, 4:30 PM',
       status: 'Reminder set',
       statusClass: 'is-reminder',
+      formStatus: 'Pending',
+      formStatusClass: 'is-pending',
+      formData: null,
       category: 'Upcoming',
+    },
+    {
+      id: 'appt-3',
+      title: 'Dermatology Review',
+      doctor: 'Dr. Rao',
+      specialty: 'Dermatology',
+      patient: 'Me (Asha)',
+      dateTime: 'Last Friday, 3:00 PM',
+      status: 'Completed',
+      statusClass: 'is-confirmed',
+      formStatus: 'Reviewed',
+      formStatusClass: 'is-reviewed',
+      reviewedAt: '20 Dec, 2:15 PM',
+      formData: {
+        personal: 'Asha Sharma · 32 yrs · Female · +91 98765 43210',
+        history: 'Occasional dry skin flare-ups in winter',
+        conditions: 'None reported',
+        meds: 'Topical moisturizer twice daily',
+        allergies: 'No known drug allergies',
+        surgeries: 'None',
+        additional: 'Mild redness around forearms improved after ointment',
+      },
+      category: 'Past',
     },
   ];
 
@@ -1343,8 +1939,23 @@
       return;
     }
 
-    apptBody.innerHTML = list.map((a) => `
-      <div class="appt-listing-row">
+    apptBody.innerHTML = list.map((a) => {
+      const isSubmitted = a.formStatus === 'Submitted';
+      const isReviewed = a.formStatus === 'Reviewed';
+      const isPending = !isSubmitted && !isReviewed;
+      const canClick = isPending || isReviewed;
+      const badgeLabel = isReviewed
+        ? 'Form Reviewed'
+        : isSubmitted
+          ? 'Form Submitted'
+          : 'Form Pending';
+      const rowHighlight = isSubmitted
+        ? 'is-form-submitted'
+        : isReviewed
+          ? 'is-form-reviewed'
+          : '';
+      return `
+      <div class="appt-listing-row ${rowHighlight}">
         <div class="appt-primary">
           <span class="appt-icon-tile" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -1361,12 +1972,25 @@
           <span class="appt-status-dot" aria-hidden="true"></span>
           ${escapeHtml(a.status)}
         </span>
+        <div class="appt-form-cell">
+          <span class="appt-status ${escapeHtml(a.formStatusClass || 'is-pending')}">
+            <span class="appt-status-dot" aria-hidden="true"></span>
+            ${badgeLabel}
+          </span>
+          <span class="appt-form-hint">${isReviewed ? (a.reviewedAt ? `Reviewed ${escapeHtml(a.reviewedAt)}` : 'Doctor reviewed') : isSubmitted ? 'Submitted by patient' : 'Awaiting patient'}</span>
+        </div>
         <div class="appt-row-actions">
+          <button
+            type="button"
+            class="rec-btn rec-btn-view-form"
+            data-appt-view-form="${escapeHtml(a.id)}"
+            ${canClick ? '' : 'disabled title="Form already submitted"'}
+          >View Form</button>
           <button type="button" class="rec-btn rec-btn-ask" data-appt-ask="${escapeHtml(a.id)}">Ask</button>
-          <button type="button" class="rec-btn" data-appt-reschedule="${escapeHtml(a.id)}">Reschedule</button>
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
 
     if (apptShowing) {
       apptShowing.textContent = `Showing 1–${list.length} of ${list.length}`;
@@ -1381,12 +2005,31 @@
       });
     });
 
-    apptBody.querySelectorAll('[data-appt-reschedule]').forEach((btn) => {
+    apptBody.querySelectorAll('[data-appt-view-form]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const appt = appointmentsData.find((x) => x.id === btn.dataset.apptReschedule);
-        if (!appt) return;
-        switchView('home');
-        sendMessage(`I'd like to reschedule my ${appt.title} with ${appt.doctor} for ${appt.patient}.`);
+        const appt = appointmentsData.find((x) => x.id === btn.dataset.apptViewForm);
+        if (!appt || appt.formStatus === 'Submitted') return;
+        if (appt.formStatus === 'Reviewed') {
+          openSubmittedFormViewer(appt);
+        } else {
+          openPreConsultModal(
+            {
+              doctor: { name: appt.doctor, specialization: appt.specialty },
+              slot: appt.dateTime,
+              location: 'General',
+              severity: 'Mild',
+              duration: '—',
+              extras: ['None reported'],
+            },
+            (submittedData) => {
+              appt.formStatus = 'Submitted';
+              appt.formStatusClass = 'is-submitted';
+              appt.formData = submittedData;
+              renderAppointments();
+              showToast('Pre-consultation form submitted.');
+            }
+          );
+        }
       });
     });
   };

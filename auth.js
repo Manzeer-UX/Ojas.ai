@@ -426,6 +426,23 @@
       }
 
       const email = emailEl.value.trim();
+      const lowerEmail = email.toLowerCase();
+      if (lowerEmail.includes('doctor') || lowerEmail.includes('arun')) {
+        try {
+          sessionStorage.setItem(
+            'ojas_doctor_session',
+            JSON.stringify({
+              email,
+              name: 'Arun Doctor',
+              initials: 'AD',
+            })
+          );
+        } catch {
+          // ignore storage errors
+        }
+        window.location.href = 'doctor-home.html';
+        return;
+      }
       try {
         sessionStorage.setItem(
           'ojas_patient_session',

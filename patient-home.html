@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="patient-home.css?v=20" />
+  <link rel="stylesheet" href="patient-home.css?v=26" />
 </head>
 <body class="dash-body" data-active-view="home">
   <!-- Full-Screen Dashboard Shell: Left Sidebar (full height) + Right Column (Topbar + Content) -->
@@ -186,6 +186,7 @@
 
                 <div class="sample-prompts" aria-label="Example prompts">
                   <span class="sample-label">Try:</span>
+                  <button type="button" class="sample-chip" data-prompt="I'm experiencing stomach pain.">“I'm experiencing stomach pain”</button>
                   <button type="button" class="sample-chip" data-prompt="What was my last HbA1c?">“What was my last HbA1c?”</button>
                   <button type="button" class="sample-chip" data-prompt="Book a skin doctor">“Book a skin doctor”</button>
                   <button type="button" class="sample-chip sample-chip-urgent" data-prompt="Crushing chest pain and sweating">“Crushing chest pain and sweating”</button>
@@ -291,6 +292,7 @@
             <span>Patient</span>
             <span>Date &amp; time</span>
             <span>Status</span>
+            <span>Pre-consult form</span>
             <span class="align-right">Actions</span>
           </div>
           <div id="apptListingBody" class="appt-listing-body" aria-live="polite"></div>
@@ -551,6 +553,6 @@
     </div>
   </div>
 
-  <script src="patient-home.js?v=20"></script>
+  <script src="patient-home.js?v=27"></script>
 </body>
 </html>
