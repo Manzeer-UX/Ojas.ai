@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ojas.ai — Organization Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="patient-home.css?v=26" />
+  <link rel="stylesheet" href="org-home.css?v=2" />
+</head>
+<body class="dash-body org-body">
+  <div class="dash-layout">
+    <div class="sidebar-backdrop" id="orgSidebarBackdrop" hidden></div>
+
+    <!-- Left Sidebar -->
+    <aside class="dash-rail" id="orgDashRail" aria-label="Organization navigation">
+      <div class="rail-card">
+        <div class="rail-brand-row">
+          <a href="index.html" class="brand-group" aria-label="Ojas.ai home">
+            <span class="brand-wordmark">Ojas.ai</span>
+            <span class="brand-pill org-brand-pill">Organization</span>
+          </a>
+          <button type="button" class="close-btn rail-close-btn" id="orgSidebarCloseBtn" aria-label="Close navigation menu">×</button>
+        </div>
+
+        <p class="rail-section-label">PORTAL</p>
+        <nav class="rail-nav">
+          <button type="button" class="rail-link is-active" data-org-nav="home">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Home</span>
+          </button>
+          <button type="button" class="rail-link" data-org-nav="doctors">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+            <span>Doctors</span>
+          </button>
+          <button type="button" class="rail-link" data-org-nav="settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Organization</span>
+          </button>
+        </nav>
+
+        <div class="rail-footer">
+          <div class="org-rail-account">
+            <span class="org-rail-avatar" aria-hidden="true">MA</span>
+            <div class="org-rail-meta">
+              <strong>Mankrit Aulkh</strong>
+              <span>mankritaulkh@yopmail.com</span>
+            </div>
+          </div>
+          <button type="button" class="rail-signout" id="orgSignOutBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Sign out</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Column -->
+    <div class="dash-right">
+      <header class="dash-topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button type="button" class="mobile-menu-btn" id="orgMobileMenuBtn" aria-label="Open navigation menu">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <span class="topbar-view-label" id="orgTopbarLabel">Ojas.AI Organization · Sector 16 Chandigarh</span>
+          </div>
+          <div class="topbar-right">
+            <div class="user-pill">
+              <span class="user-avatar">MA</span>
+              <span class="user-name">Mankrit Aulkh</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="dash-content org-main">
+        <!-- SCREEN 1: ORGANIZATION HOME -->
+        <section class="org-view" id="orgViewHome" aria-label="Organization home">
+          <div class="org-page-head">
+            <div>
+              <h1 class="org-title">Organization home</h1>
+              <p class="org-sub">Doctors who chose your organization, and the registrations waiting for your review.</p>
+            </div>
+            <button type="button" class="org-btn-secondary" id="orgRefreshBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+
+          <div class="org-kpi-grid" role="region" aria-label="Organization metrics">
+            <button type="button" class="org-kpi-card is-blue" data-org-metric="all">
+              <div class="org-kpi-top">
+                <span class="org-kpi-ico" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                <strong class="org-kpi-val" id="orgStatAll">1</strong>
+              </div>
+              <span class="org-kpi-label">Total doctors</span>
+              <span class="org-kpi-foot"><span>Doctors who chose your organization</span><span class="org-kpi-arrow">→</span></span>
+            </button>
+
+            <button type="button" class="org-kpi-card is-amber" data-org-metric="pending">
+              <div class="org-kpi-top">
+                <span class="org-kpi-ico" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                </span>
+                <strong class="org-kpi-val" id="orgStatPending">0</strong>
+              </div>
+              <span class="org-kpi-label">Pending verifications</span>
+              <span class="org-kpi-foot"><span>Waiting for your review</span><span class="org-kpi-arrow">→</span></span>
+            </button>
+
+            <button type="button" class="org-kpi-card is-green" data-org-metric="approved">
+              <div class="org-kpi-top">
+                <span class="org-kpi-ico" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+                </span>
+                <strong class="org-kpi-val" id="orgStatApproved">1</strong>
+              </div>
+              <span class="org-kpi-label">Approved doctors</span>
+              <span class="org-kpi-foot"><span>Verified and active</span><span class="org-kpi-arrow">→</span></span>
+            </button>
+
+            <button type="button" class="org-kpi-card is-pink" data-org-metric="rejected">
+              <div class="org-kpi-top">
+                <span class="org-kpi-ico" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>
+                </span>
+                <strong class="org-kpi-val" id="orgStatRejected">0</strong>
+              </div>
+              <span class="org-kpi-label">Rejected</span>
+              <span class="org-kpi-foot"><span>Can edit and resubmit</span><span class="org-kpi-arrow">→</span></span>
+            </button>
+
+            <button type="button" class="org-kpi-card is-red" data-org-metric="suspended">
+              <div class="org-kpi-top">
+                <span class="org-kpi-ico" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="4" y1="4" x2="20" y2="20"/></svg>
+                </span>
+                <strong class="org-kpi-val" id="orgStatSuspended">0</strong>
+              </div>
+              <span class="org-kpi-label">Suspended</span>
+              <span class="org-kpi-foot"><span>Restricted by a platform administrator</span><span class="org-kpi-arrow">→</span></span>
+            </button>
+          </div>
+
+          <div class="org-queue-banner">
+            <div>
+              <h3>Doctor verification queue</h3>
+              <p>Pending applications are sorted oldest-first so doctors waiting the longest are reviewed first.</p>
+            </div>
+            <button type="button" class="org-btn-primary" id="orgOpenQueueBtn">Open verification queue →</button>
+          </div>
+        </section>
+
+        <!-- SCREEN 2: DOCTORS -->
+        <section class="org-view" id="orgViewDoctors" hidden aria-label="Your doctors">
+          <div class="org-page-head">
+            <div>
+              <h1 class="org-title">Your doctors</h1>
+              <p class="org-sub">Add doctors to your organization or review pending registrations (oldest first).</p>
+            </div>
+            <button type="button" class="org-btn-primary" id="orgCreateDocBtn">+ Create doctor</button>
+          </div>
+
+          <div class="org-card">
+            <div class="org-filter-bar">
+              <div class="org-status-tabs" role="tablist" aria-label="Verification status filter" id="orgStatusTabs">
+                <button type="button" class="org-status-tab is-active" data-doc-status="all" role="tab" aria-selected="true">All <span class="org-tab-count" id="orgCntAll">1</span></button>
+                <button type="button" class="org-status-tab" data-doc-status="pending" role="tab" aria-selected="false">Pending <span class="org-tab-count" id="orgCntPending">0</span></button>
+                <button type="button" class="org-status-tab" data-doc-status="invited" role="tab" aria-selected="false">Not submitted <span class="org-tab-count" id="orgCntInvited">0</span></button>
+                <button type="button" class="org-status-tab" data-doc-status="approved" role="tab" aria-selected="false">Approved <span class="org-tab-count" id="orgCntApproved">1</span></button>
+                <button type="button" class="org-status-tab" data-doc-status="rejected" role="tab" aria-selected="false">Rejected <span class="org-tab-count" id="orgCntRejected">0</span></button>
+                <button type="button" class="org-status-tab" data-doc-status="suspended" role="tab" aria-selected="false">Suspended <span class="org-tab-count" id="orgCntSuspended">0</span></button>
+              </div>
+              <form class="org-search-form" id="orgSearchForm">
+                <input type="text" id="orgDocSearchInput" placeholder="Search name or registration number" aria-label="Search doctors" />
+                <button type="submit" class="org-btn-secondary">Search</button>
+              </form>
+            </div>
+
+            <div class="org-table-scroll" id="orgDoctorsTableWrap"></div>
+
+            <div class="org-pagination">
+              <span id="orgPageSummary">Showing page 1 of 1 (1 total)</span>
+              <div class="org-page-btns">
+                <button type="button" class="org-page-btn" disabled>Previous</button>
+                <button type="button" class="org-page-btn is-active" aria-current="page">1</button>
+                <button type="button" class="org-page-btn" disabled>Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 2b: DOCTOR DETAIL / REVIEW -->
+        <section class="org-view" id="orgViewDoctorDetail" hidden aria-label="Doctor review details">
+          <button type="button" class="org-back-link" id="orgBackToDoctorsBtn">← Back to your doctors</button>
+          <div id="orgDoctorDetailContent"></div>
+        </section>
+
+        <!-- SCREEN 3: ORGANIZATION SETTINGS -->
+        <section class="org-view" id="orgViewSettings" hidden aria-label="Organization settings">
+          <div class="org-page-head">
+            <div>
+              <h1 class="org-title">Organization</h1>
+              <p class="org-sub">Your organization's details. Approval and suspension are decided by an Ojas.AI platform administrator.</p>
+            </div>
+          </div>
+
+          <div class="org-card org-card-pad">
+            <div class="org-page-head">
+              <h2 class="org-card-title">Status</h2>
+              <span class="org-badge is-active"><span class="org-badge-dot"></span>Active</span>
+            </div>
+            <div class="org-status-strip">
+              <div class="org-kv"><span>Registered</span><strong>18 Dec 2026</strong></div>
+              <div class="org-kv"><span>Approved</span><strong>—</strong></div>
+              <div class="org-kv"><span>Administrator</span><strong>Mankrit Aulkh</strong></div>
+            </div>
+            <p class="org-sub" style="margin:0;">
+              Need to change your password or sign out everywhere?
+              <button type="button" class="org-acct-link" id="orgGoAccountBtn">Account settings</button>
+            </p>
+          </div>
+
+          <div class="org-card org-card-pad">
+            <div>
+              <h2 class="org-card-title">Organization details</h2>
+              <p class="org-card-sub">Keep your hospital or clinic profile accurate for doctor onboarding and verification.</p>
+            </div>
+            <form class="org-form-grid" id="orgDetailsForm">
+              <div class="org-field">
+                <label for="orgName">Organization name <span class="org-req">*</span></label>
+                <input type="text" id="orgName" value="Sector 16 Chandigarh" required />
+              </div>
+              <div class="org-field">
+                <label for="orgType">Organization type <span class="org-req">*</span></label>
+                <select id="orgType" required>
+                  <option value="">Select a type</option>
+                  <option selected>Hospital</option>
+                  <option>Clinic</option>
+                  <option>Diagnostic centre</option>
+                  <option>Nursing home</option>
+                  <option>Laboratory</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="org-field">
+                <label for="orgRegNo">Registration number</label>
+                <input type="text" id="orgRegNo" value="REG-006" />
+              </div>
+              <div class="org-field">
+                <label for="orgCountry">Country <span class="org-req">*</span></label>
+                <select id="orgCountry" required>
+                  <option value="IN" selected>India (IN)</option>
+                  <option value="US">United States (US)</option>
+                  <option value="GB">United Kingdom (GB)</option>
+                  <option value="CA">Canada (CA)</option>
+                  <option value="AU">Australia (AU)</option>
+                </select>
+              </div>
+              <div class="org-field">
+                <label for="orgState">State / Province</label>
+                <select id="orgState">
+                  <option value="">Select state / province</option>
+                  <option>Chandigarh</option>
+                  <option>Delhi</option>
+                  <option>Haryana</option>
+                  <option selected>Punjab</option>
+                  <option>Karnataka</option>
+                  <option>Maharashtra</option>
+                </select>
+              </div>
+              <div class="org-field">
+                <label for="orgCity">City <span class="org-req">*</span></label>
+                <input type="text" id="orgCity" value="Chandigarh" required />
+              </div>
+              <div class="org-field">
+                <label for="orgAddress">Address</label>
+                <input type="text" id="orgAddress" value="Sector 16 D" />
+              </div>
+              <div class="org-field">
+                <label for="orgPostal">Postal code</label>
+                <input type="text" id="orgPostal" value="160016" />
+              </div>
+              <div class="org-form-foot">
+                <button type="submit" class="org-btn-primary">Save organization details</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- SCREEN 3a: ACCOUNT SETTINGS -->
+        <section class="org-view" id="orgViewAccount" hidden aria-label="Account settings">
+          <button type="button" class="org-back-link" id="orgBackToPortalBtn">← Back to portal</button>
+          <div class="org-page-head">
+            <div>
+              <h1 class="org-title">Account settings</h1>
+              <p class="org-sub">mankritaulkh@yopmail.com</p>
+            </div>
+          </div>
+
+          <div class="org-card org-card-pad">
+            <div>
+              <h2 class="org-card-title">Account details</h2>
+              <p class="org-card-sub">Your registered contact and identity details</p>
+            </div>
+            <div class="org-info-grid">
+              <div class="org-kv"><span>Full name</span><strong>Mankrit Aulkh</strong></div>
+              <div class="org-kv">
+                <span>Email address</span>
+                <strong style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">mankritaulkh@yopmail.com <span class="org-badge is-unverified">Unverified</span></strong>
+              </div>
+              <div class="org-kv">
+                <span>Phone number</span>
+                <strong style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">+916677334422 <span class="org-badge is-verified">Verified</span></strong>
+              </div>
+              <div class="org-kv"><span>Country</span><strong style="color:#94a3b8;">Not added</strong></div>
+            </div>
+          </div>
+
+          <div class="org-card org-card-pad">
+            <div>
+              <h2 class="org-card-title">Change password</h2>
+              <p class="org-card-sub">Changing your password signs you out of every other device.</p>
+            </div>
+            <form class="org-pw-form" id="orgPwForm">
+              <div class="org-field">
+                <label for="orgCurPw">Current password</label>
+                <div class="org-pw-wrap">
+                  <input type="password" id="orgCurPw" placeholder="Enter current password" required />
+                  <button type="button" class="org-pw-toggle" data-org-pw="orgCurPw">Show</button>
+                </div>
+              </div>
+              <div class="org-field">
+                <label for="orgNewPw">New password</label>
+                <div class="org-pw-wrap">
+                  <input type="password" id="orgNewPw" placeholder="Enter new password" required />
+                  <button type="button" class="org-pw-toggle" data-org-pw="orgNewPw">Show</button>
+                </div>
+              </div>
+              <div class="org-field">
+                <label for="orgConfirmPw">Confirm new password</label>
+                <div class="org-pw-wrap">
+                  <input type="password" id="orgConfirmPw" placeholder="Re-enter new password" required />
+                  <button type="button" class="org-pw-toggle" data-org-pw="orgConfirmPw">Show</button>
+                </div>
+              </div>
+              <p class="org-sub" style="margin:0;font-size:12px;">Use at least 8 characters with a mix of uppercase, lowercase, numbers, and symbols.</p>
+              <div>
+                <button type="submit" class="org-btn-primary">Change Password</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="org-card org-card-pad org-danger-card">
+            <div class="org-page-head">
+              <div>
+                <h2 class="org-card-title">Sign out of all devices</h2>
+                <p class="org-card-sub">Ends every session on this account, including this one.</p>
+              </div>
+              <button type="button" class="org-btn-danger" id="orgSignOutAllBtn">Sign out of all devices</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE DOCTOR -->
+  <div class="sj-modal-backdrop" id="orgCreateDoctorModal" role="dialog" aria-modal="true" aria-labelledby="orgCreateModalTitle" hidden>
+    <div class="org-modal-card">
+      <div class="org-modal-head">
+        <div>
+          <h2 id="orgCreateModalTitle">Create doctor</h2>
+          <p>Add a verified doctor directly under your organization so they can sign in right away.</p>
+        </div>
+        <button type="button" class="sj-modal-close" data-org-close aria-label="Close create doctor dialog">×</button>
+      </div>
+      <form id="orgCreateDoctorForm" style="display:flex;flex-direction:column;min-height:0;flex:1;">
+        <div class="org-modal-body">
+          <div>
+            <h3 class="org-modal-sec-title">Doctor account</h3>
+            <div class="org-form-grid">
+              <div class="org-field">
+                <label for="cdFullName">Full name <span class="org-req">*</span></label>
+                <input type="text" id="cdFullName" placeholder="Dr Example Name" required />
+              </div>
+              <div class="org-field">
+                <label for="cdEmail">Email address <span class="org-req">*</span></label>
+                <input type="email" id="cdEmail" placeholder="doctor@example.com" required />
+              </div>
+              <div class="org-field is-full">
+                <label for="cdPhone">Mobile number <span class="org-req">*</span></label>
+                <div class="org-phone-row">
+                  <select id="cdPhoneCode" aria-label="Country code">
+                    <option value="+91" selected>IN +91</option>
+                    <option value="+1">US +1</option>
+                    <option value="+44">UK +44</option>
+                    <option value="+61">AU +61</option>
+                  </select>
+                  <input type="tel" id="cdPhone" placeholder="9876543210" required />
+                </div>
+              </div>
+              <div class="org-field">
+                <label for="cdCountry">Country <span class="org-req">*</span></label>
+                <select id="cdCountry" required>
+                  <option value="IN" selected>India (IN)</option>
+                  <option value="US">United States (US)</option>
+                  <option value="GB">United Kingdom (GB)</option>
+                  <option value="CA">Canada (CA)</option>
+                  <option value="AU">Australia (AU)</option>
+                </select>
+              </div>
+              <div class="org-field">
+                <label for="cdState">State / Province</label>
+                <select id="cdState">
+                  <option value="">Select state / province</option>
+                  <option>Chandigarh</option>
+                  <option>Delhi</option>
+                  <option>Haryana</option>
+                  <option>Punjab</option>
+                  <option>Karnataka</option>
+                  <option>Maharashtra</option>
+                </select>
+              </div>
+              <div class="org-field">
+                <label for="cdCity">City</label>
+                <input type="text" id="cdCity" placeholder="City" />
+              </div>
+              <div class="org-field">
+                <label for="cdPassword">Temporary password <span class="org-req">*</span></label>
+                <div class="org-pw-wrap">
+                  <input type="password" id="cdPassword" placeholder="8–64 chars, letter + number" required />
+                  <button type="button" class="org-pw-toggle" data-org-pw="cdPassword">Show</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="org-modal-sec-title">Professional details (optional)</h3>
+            <div class="org-form-grid">
+              <div class="org-field">
+                <label for="cdSpecialty">Specialization</label>
+                <input type="text" id="cdSpecialty" placeholder="e.g. Cardiology" />
+              </div>
+              <div class="org-field">
+                <label for="cdQualification">Qualification</label>
+                <input type="text" id="cdQualification" placeholder="e.g. MBBS, MD" />
+              </div>
+              <div class="org-field">
+                <label for="cdLicense">License number</label>
+                <input type="text" id="cdLicense" placeholder="e.g. LIC-0000" />
+              </div>
+              <div class="org-field">
+                <label for="cdCouncil">Registration council</label>
+                <input type="text" id="cdCouncil" placeholder="Medical council" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="org-modal-foot">
+          <button type="button" class="org-btn-secondary" data-org-close>Cancel</button>
+          <button type="submit" class="org-btn-primary">Create doctor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CERTIFICATE PREVIEW -->
+  <div class="sj-modal-backdrop" id="orgCertModal" role="dialog" aria-modal="true" aria-labelledby="orgCertTitle" hidden>
+    <div class="org-modal-card" style="max-width:480px;">
+      <div class="org-modal-head">
+        <div>
+          <h2 id="orgCertTitle">Registration certificate</h2>
+          <p>Viewing is audit-logged</p>
+        </div>
+        <button type="button" class="sj-modal-close" data-cert-close aria-label="Close">×</button>
+      </div>
+      <div class="org-modal-body">
+        <div class="org-cert-preview">
+          <strong id="orgCertFileName">dummy_lab_report (1) (1).jpg</strong>
+          <span style="font-size:12px;color:#64748b;" id="orgCertFileMeta">image/jpeg · 139.4 KB</span>
+          <span style="font-size:12px;color:#047857;">Audit event recorded for Mankrit Aulkh</span>
+        </div>
+      </div>
+      <div class="org-modal-foot">
+        <button type="button" class="org-btn-secondary" data-cert-close>Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="portal-toast" id="orgToast" role="status" aria-live="polite" hidden></div>
+
+  <script src="org-home.js?v=3"></script>
+</body>
+</html>
