@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="patient-home.css?v=26" />
-  <link rel="stylesheet" href="doctor-home.css?v=6" />
+  <link rel="stylesheet" href="doctor-home.css?v=20" />
 </head>
 <body class="dash-body doc-body">
   <div class="dash-layout">
@@ -29,19 +29,19 @@
         <nav class="rail-nav">
           <button type="button" class="rail-link is-active" data-doc-nav="calendar">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <span>Schedule</span>
+            <span>Today</span>
           </button>
           <button type="button" class="rail-link" data-doc-nav="patients">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span>Patients</span>
           </button>
-          <button type="button" class="rail-link" data-doc-nav="forms">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
-            <span>Intake Forms</span>
+          <button type="button" class="rail-link" data-doc-nav="consultations">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <span>Consultations</span>
           </button>
           <button type="button" class="rail-link" data-doc-nav="settings">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span>Clinic &amp; Hours</span>
+            <span>Settings</span>
           </button>
         </nav>
 
@@ -66,7 +66,7 @@
             <button type="button" class="mobile-menu-btn" id="docMobileMenuBtn" aria-label="Open navigation">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
             </button>
-            <span class="topbar-view-label">Doctor Dashboard · Sector 16 Chandigarh</span>
+            <span class="topbar-view-label" id="docTopbarLabel">Doctor Dashboard · Sector 16 Chandigarh</span>
           </div>
           <div class="topbar-right">
             <div class="user-pill doc-user-pill">
@@ -78,55 +78,68 @@
       </header>
 
       <main class="dash-content cal-main">
-        <!-- 1. TOP 6-METRIC KPI RIBBON (Matches Screenshot Structure) -->
-        <section class="cal-kpi-ribbon" aria-label="Appointment summary metrics">
-          <div class="cal-kpi-item">
-            <span class="cal-kpi-ico" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-            </span>
-            <span class="cal-kpi-label">Total<br />Appointments</span>
-            <strong class="cal-kpi-val">16</strong>
-          </div>
+        <div class="doc-view-stack" id="docViewCalendar">
+        <!-- 1. TOP 6-METRIC KPI FILTER CARDS -->
+        <section class="cal-kpi-ribbon" aria-label="Appointment summary filters">
+          <button type="button" class="cal-kpi-item is-blue" data-kpi-filter="all" aria-pressed="false" title="Show all appointments in list view">
+            <div class="cal-kpi-top">
+              <span class="cal-kpi-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+              </span>
+              <strong class="cal-kpi-val">16</strong>
+            </div>
+            <span class="cal-kpi-label">Total Appointments</span>
+          </button>
 
-          <div class="cal-kpi-item">
-            <span class="cal-kpi-ico" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-            </span>
-            <span class="cal-kpi-label">Upcoming<br />Appointments</span>
-            <strong class="cal-kpi-val">14</strong>
-          </div>
+          <button type="button" class="cal-kpi-item is-indigo" data-kpi-filter="upcoming" aria-pressed="false" title="Show upcoming appointments in list view">
+            <div class="cal-kpi-top">
+              <span class="cal-kpi-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M12 14v3l2 1"/></svg>
+              </span>
+              <strong class="cal-kpi-val">14</strong>
+            </div>
+            <span class="cal-kpi-label">Upcoming Appointments</span>
+          </button>
 
-          <div class="cal-kpi-item">
-            <span class="cal-kpi-ico" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
-            </span>
-            <span class="cal-kpi-label">Forms<br />Submitted</span>
-            <strong class="cal-kpi-val">08</strong>
-          </div>
+          <button type="button" class="cal-kpi-item is-green" data-kpi-filter="submitted" aria-pressed="false" title="Show appointments with submitted forms">
+            <div class="cal-kpi-top">
+              <span class="cal-kpi-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+              </span>
+              <strong class="cal-kpi-val">08</strong>
+            </div>
+            <span class="cal-kpi-label">Forms Submitted</span>
+          </button>
 
-          <div class="cal-kpi-item">
-            <span class="cal-kpi-ico" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
-            </span>
-            <span class="cal-kpi-label">Forms<br />Pending</span>
-            <strong class="cal-kpi-val">06</strong>
-          </div>
+          <button type="button" class="cal-kpi-item is-amber" data-kpi-filter="pending" aria-pressed="false" title="Show appointments with pending forms">
+            <div class="cal-kpi-top">
+              <span class="cal-kpi-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+              </span>
+              <strong class="cal-kpi-val">06</strong>
+            </div>
+            <span class="cal-kpi-label">Forms Pending</span>
+          </button>
 
-          <div class="cal-kpi-item">
-            <span class="cal-kpi-ico" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-            </span>
-            <span class="cal-kpi-label">Medical<br />Appointments</span>
-            <strong class="cal-kpi-val">03</strong>
-          </div>
+          <button type="button" class="cal-kpi-item is-rose" data-kpi-filter="medical" aria-pressed="false" title="Show medical appointments in list view">
+            <div class="cal-kpi-top">
+              <span class="cal-kpi-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              </span>
+              <strong class="cal-kpi-val">03</strong>
+            </div>
+            <span class="cal-kpi-label">Medical Appointments</span>
+          </button>
 
-          <div class="cal-kpi-item">
-            <span class="cal-kpi-ico" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            </span>
-            <span class="cal-kpi-label">Follow-up<br />Visits</span>
-            <strong class="cal-kpi-val">11</strong>
-          </div>
+          <button type="button" class="cal-kpi-item is-teal" data-kpi-filter="followup" aria-pressed="false" title="Show follow-up visits in list view">
+            <div class="cal-kpi-top">
+              <span class="cal-kpi-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              </span>
+              <strong class="cal-kpi-val">11</strong>
+            </div>
+            <span class="cal-kpi-label">Follow-up Visits</span>
+          </button>
         </section>
 
         <!-- 2. MAIN CALENDAR BOARD CARD -->
@@ -201,6 +214,480 @@
             </div>
           </div>
         </section>
+        </div>
+
+        <!-- VIEW: PATIENTS -->
+        <div class="doc-view-stack" id="docViewPatients" hidden>
+          <!-- 1. Top KPI Summary Cards -->
+          <section class="pat-kpi-grid" aria-label="Patient summary metrics">
+            <article class="pat-kpi-card">
+              <div class="pat-kpi-top">
+                <span class="pat-kpi-ico is-blue" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                <strong class="pat-kpi-val" id="patStatTotal">1</strong>
+              </div>
+              <span class="pat-kpi-label">Total patients</span>
+            </article>
+
+            <article class="pat-kpi-card">
+              <div class="pat-kpi-top">
+                <span class="pat-kpi-ico is-green" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                </span>
+                <strong class="pat-kpi-val" id="patStatActive">1</strong>
+              </div>
+              <span class="pat-kpi-label">Active patients</span>
+            </article>
+
+            <article class="pat-kpi-card">
+              <div class="pat-kpi-top">
+                <span class="pat-kpi-ico is-amber" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+                </span>
+                <strong class="pat-kpi-val" id="patStatRecords">0</strong>
+              </div>
+              <span class="pat-kpi-label">Records</span>
+            </article>
+          </section>
+
+          <!-- 2. Patient List Card -->
+          <section class="pat-board-card" aria-label="Patient list">
+            <div class="pat-head">
+              <div>
+                <h2 class="pat-title">Patient List</h2>
+                <p class="pat-sub">Manage assigned and shared patients, view visit history, and update status.</p>
+              </div>
+              <button type="button" class="cal-add-btn pat-add-btn" id="patAddBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                <span>Add Patient</span>
+              </button>
+            </div>
+
+            <div class="pat-filters">
+              <div class="pat-search-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="patSearchInput" placeholder="Search patients" aria-label="Search patients" />
+              </div>
+
+              <select id="patStatusSelect" class="pat-control pat-select" aria-label="Filter by status">
+                <option value="all">All statuses</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+
+              <input type="number" id="patAgeFrom" class="pat-control pat-age-input" min="0" max="120" placeholder="Age From" aria-label="Minimum age" />
+              <input type="number" id="patAgeTo" class="pat-control pat-age-input" min="0" max="120" placeholder="Age To" aria-label="Maximum age" />
+
+              <button type="button" class="pat-apply-btn" id="patApplyFiltersBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span>Apply filters</span>
+              </button>
+            </div>
+
+            <div class="pat-list" id="patListBody" aria-live="polite"></div>
+
+            <div class="pat-pagination">
+              <p class="pat-showing" id="patShowingText">Showing 1–1 of 1</p>
+              <div class="pat-pager-btns">
+                <button type="button" class="pat-page-btn" id="patPagePrev" disabled>Previous</button>
+                <div class="pat-page-nums" id="patPageNums"></div>
+                <button type="button" class="pat-page-btn" id="patPageNext" disabled>Next</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- VIEW: CONSULTATIONS -->
+        <div class="doc-view-stack" id="docViewConsultations" hidden>
+          <div class="con-grid">
+            <!-- Left Column: Audio / Transcript + History -->
+            <div class="con-left-col">
+              <section class="con-card" aria-label="Consultation audio">
+                <div class="con-card-head">
+                  <div>
+                    <h2 class="con-title">Consultation audio</h2>
+                    <p class="con-sub">Upload consultation audio and fetch transcription or SOAP output.</p>
+                  </div>
+                </div>
+
+                <div class="con-field">
+                  <label class="con-label" for="conPatientSelect">Patient</label>
+                  <select id="conPatientSelect" class="con-select"></select>
+                  <div class="con-active-pill" id="conActivePatientPill">
+                    <span class="con-active-dot" aria-hidden="true"></span>
+                    <span>Active patient: <strong id="conActivePatientName">Kartik patient</strong></span>
+                  </div>
+                </div>
+
+                <div class="con-consent-box">
+                  <div class="con-consent-head">
+                    <h3 class="con-section-title">Consent</h3>
+                    <div class="con-consent-toggle" role="group" aria-label="Recording consent">
+                      <button type="button" class="con-consent-btn is-active" data-consent="consented">Consented</button>
+                      <button type="button" class="con-consent-btn" data-consent="declined">Declined</button>
+                    </div>
+                  </div>
+                  <p class="con-consent-status" id="conConsentStatus">The patient agreed to recording for note-taking.</p>
+                  <p class="con-consent-desc">By consenting, you allow this consultation to be recorded and transcribed to assist your doctor with clinical notes. The audio recording is deleted once the transcript is saved.</p>
+                </div>
+
+                <div class="con-field">
+                  <label class="con-label" for="conTranscriptInput">Consultation transcript</label>
+                  <textarea id="conTranscriptInput" class="con-textarea" rows="4" placeholder="Paste or type the consultation transcript here, then generate a SOAP note."></textarea>
+                  <button type="button" class="con-generate-btn" id="conGenerateBtn" disabled>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    <span>Generate SOAP note</span>
+                  </button>
+                </div>
+
+                <div class="con-beta-wrap">
+                  <button type="button" class="con-beta-toggle" id="conBetaToggle" aria-expanded="false">
+                    <span class="con-beta-chev" aria-hidden="true">▸</span>
+                    <span>Upload audio instead (beta)</span>
+                  </button>
+                  <div class="con-beta-panel" id="conBetaPanel" hidden>
+                    Audio transcription is not available right now. Use the transcript box above.
+                  </div>
+                </div>
+              </section>
+
+              <section class="con-card" aria-label="Consultation history">
+                <div class="con-history-head">
+                  <h3 class="con-section-title">Consultation history</h3>
+                  <button type="button" class="con-refresh-btn" id="conRefreshHistoryBtn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                    <span>Refresh</span>
+                  </button>
+                </div>
+                <div class="con-history-list" id="conHistoryList" aria-live="polite"></div>
+              </section>
+            </div>
+
+            <!-- Right Column: Consultation & SOAP Review -->
+            <section class="con-card con-review-card" aria-label="Consultation and SOAP review">
+              <div class="con-review-head">
+                <h2 class="con-title">Consultation &amp; SOAP review</h2>
+                <div class="con-review-badges" id="conReviewBadges"></div>
+              </div>
+              <div class="con-review-body" id="conReviewBody"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- VIEW: SETTINGS -->
+        <div class="doc-view-stack" id="docViewSettings" hidden>
+          <!-- Settings Sub-Navigation Tabs -->
+          <div class="set-tabs-card" role="tablist" aria-label="Doctor settings navigation">
+            <button type="button" class="set-tab-btn is-active" data-set-tab="clinic" role="tab" aria-selected="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>Clinic &amp; Availability</span>
+            </button>
+            <button type="button" class="set-tab-btn" data-set-tab="intake" role="tab" aria-selected="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
+              <span>Pre-visit questions</span>
+            </button>
+            <button type="button" class="set-tab-btn" data-set-tab="account" role="tab" aria-selected="false">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Account</span>
+            </button>
+          </div>
+
+          <!-- SETTINGS TAB 1: CLINIC & AVAILABILITY -->
+          <div class="set-panel" id="setPanelClinic" role="tabpanel">
+            <div class="set-page-head">
+              <div>
+                <h2 class="set-page-title">Clinic &amp; Availability</h2>
+                <p class="set-page-sub">Configure your clinic details, weekly hours, slot duration, and days off so patients can book real slots.</p>
+              </div>
+              <div class="set-live-banner">
+                <span class="pat-badge is-active"><span class="pat-status-dot" aria-hidden="true"></span>Verified</span>
+                <span>You are live and bookable by patients for the next 30 days.</span>
+              </div>
+            </div>
+
+            <!-- Card 1: Clinic Details -->
+            <section class="set-card">
+              <div class="set-card-head">
+                <h3 class="set-card-title">Clinic details</h3>
+                <p class="set-card-sub">Required before patients can book slots with you. If you belong to an organization, select it below to auto-fill its clinic name and address.</p>
+              </div>
+              <form id="setClinicForm" class="set-form-grid">
+                <div class="sj-field is-full">
+                  <label for="setClinicOrg">Assigned organization(s)</label>
+                  <select id="setClinicOrg">
+                    <option value="024e1c76-76a7-44c1-83bf-4a3b3f891f6d" selected>Sector 16 Chandigarh — Chandigarh</option>
+                  </select>
+                </div>
+                <div class="sj-field">
+                  <label for="setClinicName">Clinic name <span class="pat-req">*</span></label>
+                  <input type="text" id="setClinicName" value="Sector 16 Chandigarh" required />
+                </div>
+                <div class="sj-field">
+                  <label for="setClinicSpecialty">Specialty <span class="pat-req">*</span></label>
+                  <select id="setClinicSpecialty" required>
+                    <option value="">Select specialty</option>
+                    <option selected>General Medicine</option>
+                    <option>Family Medicine</option>
+                    <option>Internal Medicine</option>
+                    <option>Cardiology</option>
+                    <option>Dermatology</option>
+                    <option>Endocrinology</option>
+                    <option>ENT (Otolaryngology)</option>
+                    <option>Gastroenterology</option>
+                    <option>General Surgery</option>
+                    <option>Gynecology &amp; Obstetrics</option>
+                    <option>Nephrology</option>
+                    <option>Neurology</option>
+                    <option>Oncology</option>
+                    <option>Ophthalmology</option>
+                    <option>Orthopedics</option>
+                    <option>Pediatrics</option>
+                    <option>Psychiatry</option>
+                    <option>Pulmonology</option>
+                    <option>Radiology</option>
+                    <option>Urology</option>
+                    <option>Dentistry</option>
+                    <option>Physiotherapy</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div class="sj-field">
+                  <label for="setClinicCountry">Country <span class="pat-req">*</span></label>
+                  <select id="setClinicCountry" required>
+                    <option value="IN" selected>India (IN)</option>
+                    <option value="US">United States (US)</option>
+                    <option value="GB">United Kingdom (GB)</option>
+                    <option value="CA">Canada (CA)</option>
+                    <option value="AU">Australia (AU)</option>
+                  </select>
+                </div>
+                <div class="sj-field">
+                  <label for="setClinicPhone">Clinic phone <span class="pat-req">*</span></label>
+                  <input type="tel" id="setClinicPhone" value="+916773334412" placeholder="+91 98765 43210" required />
+                </div>
+                <div class="sj-field">
+                  <label for="setClinicAddr1">Address line 1 <span class="pat-req">*</span></label>
+                  <input type="text" id="setClinicAddr1" value="Sector 16 D" required />
+                </div>
+                <div class="sj-field">
+                  <label for="setClinicAddr2">Address line 2 (optional)</label>
+                  <input type="text" id="setClinicAddr2" value="" />
+                </div>
+                <div class="sj-field">
+                  <label for="setClinicState">State / Province <span class="pat-req">*</span></label>
+                  <select id="setClinicState" required>
+                    <option value="">Select state / province</option>
+                    <option>Chandigarh</option>
+                    <option>Delhi</option>
+                    <option>Haryana</option>
+                    <option>Himachal Pradesh</option>
+                    <option>Karnataka</option>
+                    <option>Maharashtra</option>
+                    <option selected>Punjab</option>
+                    <option>Rajasthan</option>
+                    <option>Tamil Nadu</option>
+                    <option>Uttar Pradesh</option>
+                    <option>West Bengal</option>
+                  </select>
+                </div>
+                <div class="sj-field">
+                  <label for="setClinicCity">City <span class="pat-req">*</span></label>
+                  <input type="text" id="setClinicCity" value="Mohali" required />
+                </div>
+                <div class="sj-field">
+                  <label for="setClinicPin">PIN / Postcode <span class="pat-req">*</span></label>
+                  <input type="text" id="setClinicPin" value="160016" required />
+                </div>
+                <div class="set-card-foot is-full">
+                  <button type="submit" class="set-primary-btn">Save clinic details</button>
+                </div>
+              </form>
+            </section>
+
+            <!-- Card 2: Weekly Availability -->
+            <section class="set-card">
+              <div class="set-card-head-row">
+                <div class="set-card-head">
+                  <h3 class="set-card-title">Weekly availability</h3>
+                  <p class="set-card-sub">Changes affect future free slots only; existing bookings remain unchanged.</p>
+                </div>
+                <span class="set-tz-pill">Time zone: Asia/Kolkata</span>
+              </div>
+
+              <div class="set-slot-row">
+                <span class="con-label">Slot length</span>
+                <div class="set-slot-group" role="group" aria-label="Slot length">
+                  <button type="button" class="set-slot-btn" data-slot="10">10 min</button>
+                  <button type="button" class="set-slot-btn is-active" data-slot="15">15 min</button>
+                  <button type="button" class="set-slot-btn" data-slot="20">20 min</button>
+                  <button type="button" class="set-slot-btn" data-slot="30">30 min</button>
+                  <button type="button" class="set-slot-btn" data-slot="45">45 min</button>
+                  <button type="button" class="set-slot-btn" data-slot="60">60 min</button>
+                </div>
+              </div>
+
+              <div class="set-days-list" id="setDaysList"></div>
+
+              <div class="set-card-foot">
+                <button type="button" class="set-primary-btn" id="setSaveHoursBtn">Save weekly hours</button>
+              </div>
+            </section>
+
+            <!-- Card 3: Days Off -->
+            <section class="set-card">
+              <div class="set-card-head">
+                <h3 class="set-card-title">Days off</h3>
+                <p class="set-card-sub">Block a single date or date range. Existing visits on these dates stay booked until you cancel them individually.</p>
+              </div>
+              <form id="setDayOffForm" class="set-dayoff-form">
+                <div class="sj-field">
+                  <label for="setDayOffStart">Start date <span class="pat-req">*</span></label>
+                  <input type="date" id="setDayOffStart" required />
+                </div>
+                <div class="sj-field">
+                  <label for="setDayOffEnd">End date (optional)</label>
+                  <input type="date" id="setDayOffEnd" />
+                </div>
+                <div class="sj-field">
+                  <label for="setDayOffNote">Note (optional)</label>
+                  <input type="text" id="setDayOffNote" placeholder="Conference / leave" />
+                </div>
+                <button type="submit" class="set-primary-btn">Add day off</button>
+              </form>
+              <div class="set-dayoff-list" id="setDayOffList"></div>
+            </section>
+          </div>
+
+          <!-- SETTINGS TAB 2: PRE-VISIT QUESTIONS -->
+          <div class="set-panel" id="setPanelIntake" role="tabpanel" hidden>
+            <section class="set-card">
+              <div class="set-card-head">
+                <h2 class="set-page-title">Pre-visit questions</h2>
+                <p class="set-page-sub">Patients answer these in chat after they book with you, one at a time and exactly as written. Their answers appear in your pre-visit summary.</p>
+              </div>
+              <div class="set-error-box" role="alert">
+                <div class="set-error-ico" aria-hidden="true">!</div>
+                <div class="set-error-copy">
+                  <strong>Not Found</strong>
+                  <span>GET /ojasai/doctor/intake-form returned HTTP 404 Not Found.</span>
+                </div>
+                <button type="button" class="set-secondary-btn" id="setIntakeRetryBtn">Try again</button>
+              </div>
+            </section>
+          </div>
+
+          <!-- SETTINGS TAB 3: ACCOUNT -->
+          <div class="set-panel" id="setPanelAccount" role="tabpanel" hidden>
+            <div class="set-page-head">
+              <div>
+                <h2 class="set-page-title">Account settings</h2>
+                <p class="set-page-sub">Manage your password, active sessions, and account preferences</p>
+              </div>
+            </div>
+
+            <!-- Profile Header Card -->
+            <section class="set-card set-profile-card">
+              <div class="set-profile-avatar">AD</div>
+              <div class="set-profile-info">
+                <strong class="set-profile-email" id="setAcctEmailHead">arundoctor1@yopmail.com</strong>
+                <div class="set-profile-badges">
+                  <span class="con-pill is-draft">Doctor</span>
+                  <span class="con-pill is-stale">Email Unverified</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Account Details -->
+            <section class="set-card">
+              <div class="set-card-head">
+                <h3 class="set-card-title">Account details</h3>
+                <p class="set-card-sub">Your registered contact and identity details</p>
+              </div>
+              <div class="set-info-rows">
+                <div class="set-info-row">
+                  <span class="set-info-label">Full name</span>
+                  <span class="set-info-val">Arun Doctor</span>
+                  <span></span>
+                </div>
+                <div class="set-info-row">
+                  <span class="set-info-label">Email address</span>
+                  <span class="set-info-val" id="setAcctEmailVal">arundoctor1@yopmail.com <span class="con-pill is-stale">Unverified</span></span>
+                  <button type="button" class="set-secondary-btn" id="setChangeEmailBtn">Change email</button>
+                </div>
+                <div class="set-info-row">
+                  <span class="set-info-label">Phone number</span>
+                  <span class="set-info-val is-muted" id="setAcctPhoneVal">Not added</span>
+                  <button type="button" class="set-secondary-btn" id="setChangePhoneBtn">Change phone</button>
+                </div>
+                <div class="set-info-row">
+                  <span class="set-info-label">Country</span>
+                  <span class="set-info-val">India</span>
+                  <span></span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Organization -->
+            <section class="set-card">
+              <div class="set-card-head">
+                <h3 class="set-card-title">Organization</h3>
+                <p class="set-card-sub">The hospital or clinic you work for. Choose None to practise independently.</p>
+              </div>
+              <div class="set-org-chip">
+                <strong>Sector 16 Chandigarh</strong>
+                <span class="con-pill is-draft">Hospital</span>
+              </div>
+              <p class="set-helper-text">Organization memberships are managed by your administrator and cannot be edited here.</p>
+            </section>
+
+            <!-- Change Password -->
+            <section class="set-card">
+              <div class="set-card-head">
+                <h3 class="set-card-title">Change password</h3>
+                <p class="set-card-sub">Changing your password signs you out of every other device.</p>
+              </div>
+              <form id="setPasswordForm" class="set-pw-form">
+                <div class="sj-field">
+                  <label for="setCurPw">Current password</label>
+                  <div class="set-pw-wrap">
+                    <input type="password" id="setCurPw" placeholder="Enter current password" required />
+                    <button type="button" class="set-pw-toggle" data-pw-target="setCurPw" aria-label="Show current password">Show</button>
+                  </div>
+                </div>
+                <div class="sj-field">
+                  <label for="setNewPw">New password</label>
+                  <div class="set-pw-wrap">
+                    <input type="password" id="setNewPw" placeholder="Enter new password" required />
+                    <button type="button" class="set-pw-toggle" data-pw-target="setNewPw" aria-label="Show new password">Show</button>
+                  </div>
+                </div>
+                <div class="sj-field">
+                  <label for="setConfirmPw">Confirm new password</label>
+                  <div class="set-pw-wrap">
+                    <input type="password" id="setConfirmPw" placeholder="Re-enter new password" required />
+                    <button type="button" class="set-pw-toggle" data-pw-target="setConfirmPw" aria-label="Show confirm new password">Show</button>
+                  </div>
+                </div>
+                <p class="set-helper-text">Use at least 8 characters with a mix of uppercase, lowercase, numbers, and symbols.</p>
+                <div class="set-card-foot">
+                  <button type="submit" class="set-primary-btn">Change Password</button>
+                </div>
+              </form>
+            </section>
+
+            <!-- Active Sessions -->
+            <section class="set-card set-danger-card">
+              <div class="set-card-head-row">
+                <div class="set-card-head">
+                  <h3 class="set-card-title">Active sessions</h3>
+                  <p class="set-card-sub">Ends every active session on this account, including this browser.</p>
+                </div>
+                <button type="button" class="set-danger-btn" id="setSignOutAllBtn">Sign out of all devices</button>
+              </div>
+            </section>
+          </div>
+        </div>
       </main>
     </div>
   </div>
@@ -240,8 +727,138 @@
     </div>
   </div>
 
+  <!-- Add / Edit Patient Modal -->
+  <div class="sj-modal-backdrop" id="patEditModal" role="dialog" aria-modal="true" aria-labelledby="patModalTitle" hidden>
+    <div class="sj-modal pat-modal">
+      <div class="pat-modal-head">
+        <h2 class="pat-modal-title" id="patModalTitle">Add Patient</h2>
+        <button type="button" class="pat-modal-close" data-pat-close aria-label="Close">×</button>
+      </div>
+      <div class="pat-modal-tabs" role="tablist" aria-label="Patient details sections">
+        <button type="button" class="pat-tab-btn is-active" data-pat-tab="basic" role="tab" aria-selected="true" aria-controls="patTabBasic">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Basic Info</span>
+        </button>
+        <button type="button" class="pat-tab-btn" data-pat-tab="clinical" role="tab" aria-selected="false" aria-controls="patTabClinical">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Clinical &amp; Lifestyle</span>
+        </button>
+      </div>
+      <form id="patEditForm" class="pat-modal-form">
+        <div class="pat-tab-panel pat-form-grid" id="patTabBasic" role="tabpanel">
+          <div class="sj-field">
+            <label for="patFormName">Patient name <span class="pat-req">*</span></label>
+            <input type="text" id="patFormName" required placeholder="Patient full name" />
+          </div>
+          <div class="sj-field">
+            <label for="patFormDob">Date of birth</label>
+            <input type="date" id="patFormDob" />
+          </div>
+
+          <div class="sj-field">
+            <label for="patFormAge">Age</label>
+            <input type="number" id="patFormAge" min="0" max="120" placeholder="42" />
+          </div>
+          <div class="sj-field">
+            <label for="patFormGender">Gender</label>
+            <select id="patFormGender">
+              <option value="">Select gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="sj-field">
+            <label for="patFormWeight">Weight (kg)</label>
+            <input type="number" id="patFormWeight" min="0" step="0.1" placeholder="68" />
+          </div>
+          <div class="sj-field">
+            <label for="patFormCountry">Country</label>
+            <select id="patFormCountry">
+              <option value="India (+91)">India (+91)</option>
+              <option value="United States (+1)">United States (+1)</option>
+              <option value="United Kingdom (+44)">United Kingdom (+44)</option>
+              <option value="Canada (+1)">Canada (+1)</option>
+              <option value="Australia (+61)">Australia (+61)</option>
+            </select>
+          </div>
+
+          <div class="sj-field">
+            <label for="patFormPhone">Phone</label>
+            <input type="tel" id="patFormPhone" placeholder="+910000000001" />
+          </div>
+          <div class="sj-field">
+            <label for="patFormEmail">Email</label>
+            <input type="email" id="patFormEmail" placeholder="patient@example.com" />
+          </div>
+
+          <div class="sj-field">
+            <label for="patFormOccupation">Occupation</label>
+            <input type="text" id="patFormOccupation" placeholder="Teacher" />
+          </div>
+          <div class="pat-field-spacer" aria-hidden="true"></div>
+        </div>
+
+        <div class="pat-tab-panel pat-form-grid" id="patTabClinical" role="tabpanel" hidden>
+          <div class="sj-field">
+            <label for="patFormFamilyHistory">Family history</label>
+            <textarea id="patFormFamilyHistory" rows="3" placeholder="Diabetes, hypertension"></textarea>
+          </div>
+          <div class="sj-field">
+            <label for="patFormClinicalNotes">Clinical notes</label>
+            <textarea id="patFormClinicalNotes" rows="3" maxlength="1000" placeholder="Notes for follow-up"></textarea>
+            <span class="pat-char-count" id="patNotesCount">0/1000</span>
+          </div>
+
+          <div class="sj-field">
+            <label for="patFormTobacco">Tobacco / vaping use</label>
+            <input type="text" id="patFormTobacco" placeholder="None" />
+          </div>
+          <div class="sj-field">
+            <label for="patFormAlcohol">Alcohol / substance use</label>
+            <input type="text" id="patFormAlcohol" placeholder="Occasional" />
+          </div>
+
+          <div class="sj-field">
+            <label for="patFormDiet">Diet / exercise</label>
+            <input type="text" id="patFormDiet" placeholder="Walks daily" />
+          </div>
+          <div class="sj-field">
+            <label for="patFormSleep">Sleep habits</label>
+            <input type="text" id="patFormSleep" placeholder="6-7 hours" />
+          </div>
+
+          <div class="sj-field">
+            <label for="patFormLiving">Living situation</label>
+            <input type="text" id="patFormLiving" placeholder="Lives with family" />
+          </div>
+          <div class="pat-field-spacer" aria-hidden="true"></div>
+        </div>
+
+        <div class="pat-modal-foot">
+          <button type="button" class="pat-modal-cancel" data-pat-close>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <span>Cancel</span>
+          </button>
+          <button type="button" class="pat-modal-save" id="patNextBtn">
+            <span>Next</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+          <button type="submit" class="pat-modal-save" id="patSaveBtn" hidden>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span>Save</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Dedicated Print / PDF Letterhead (visible only when printing) -->
+  <article class="ojas-letterhead" id="printLetterhead" aria-hidden="true"></article>
+
   <div class="portal-toast" id="docToast" role="status" aria-live="polite" hidden></div>
 
-  <script src="doctor-home.js?v=6"></script>
+  <script src="doctor-home.js?v=20"></script>
 </body>
 </html>
