@@ -8,8 +8,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="patient-home.css?v=26" />
+  <link rel="stylesheet" href="patient-theme2.css?v=1" />
 </head>
-<body class="dash-body" data-active-view="home">
+<body class="dash-body" data-active-view="home" data-theme="theme1">
+  <a href="#dashMainContent" class="skip-link">Skip to main content</a>
   <!-- Full-Screen Dashboard Shell: Left Sidebar (full height) + Right Column (Topbar + Content) -->
   <div class="dash-layout">
     <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
@@ -18,7 +20,10 @@
     <aside class="dash-rail" id="dashRail" aria-label="Patient companion navigation">
       <div class="rail-card">
         <div class="rail-brand-row">
-          <a href="index.html" class="brand-group" aria-label="Ojas.ai home">
+          <a href="index.html" class="brand-group" aria-label="Ojas.ai home" title="Ojas.ai">
+            <span class="t2-rail-logo-mini t2-only" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z"/></svg>
+            </span>
             <span class="brand-wordmark">Ojas.ai</span>
             <span class="brand-pill">Patient app</span>
           </a>
@@ -27,51 +32,55 @@
 
         <p class="rail-section-label">MENU</p>
         <nav class="rail-nav">
-          <button type="button" class="rail-link is-active" data-nav="home">
+          <button type="button" class="rail-link t2-only" data-nav="t2-dashboard" title="Dashboard" aria-label="Dashboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Dashboard</span>
+          </button>
+          <button type="button" class="rail-link is-active" data-nav="home" title="Companion" aria-label="Companion">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
             <span>Companion</span>
           </button>
-          <button type="button" class="rail-link" data-nav="records">
+          <button type="button" class="rail-link" data-nav="records" title="Records" aria-label="Records">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
             <span>Records</span>
           </button>
-          <button type="button" class="rail-link" data-nav="appointments">
+          <button type="button" class="rail-link" data-nav="appointments" title="Appointments" aria-label="Appointments">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             <span>Appointments</span>
           </button>
-          <button type="button" class="rail-link" data-nav="medications">
+          <button type="button" class="rail-link" data-nav="medications" title="Medications" aria-label="Medications">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
             <span>Medications</span>
           </button>
-          <button type="button" class="rail-link" data-nav="profile">
+          <button type="button" class="rail-link" data-nav="profile" title="Profile" aria-label="Profile">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             <span>Profile</span>
           </button>
-          <button type="button" class="rail-link" data-nav="notifications">
+          <button type="button" class="rail-link" data-nav="notifications" title="Notifications" aria-label="Notifications">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span class="rail-link-text">Notifications</span>
             <span class="rail-nav-badge" id="railNotifBadge">4</span>
           </button>
-          <button type="button" class="rail-link is-urgent" data-nav="urgent">
+          <button type="button" class="rail-link is-urgent t1-only" data-nav="urgent" title="Urgent Care" aria-label="Urgent Care">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             <span>Urgent Care</span>
           </button>
-          <button type="button" class="rail-link" data-nav="settings">
+          <button type="button" class="rail-link" data-nav="settings" title="Settings" aria-label="Settings">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span>Settings</span>
           </button>
-          <button type="button" class="rail-link" id="searchBtn" data-nav="search">
+          <button type="button" class="rail-link" id="searchBtn" data-nav="search" title="Search" aria-label="Search">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <span>Search</span>
           </button>
         </nav>
 
         <div class="rail-footer">
-          <div class="rail-emergency">
+          <div class="rail-emergency" title="Emergency? Call 112">
             <span class="emergency-dot" aria-hidden="true"></span>
-            <span>Emergency? Call <a href="tel:112">112</a></span>
+            <span class="rail-emergency-copy"><span class="emergency-prefix">Emergency? Call </span><a href="tel:112" aria-label="Emergency Call 112">112</a></span>
           </div>
-          <button type="button" class="rail-signout" id="railSignOutBtn">
+          <button type="button" class="rail-signout" id="railSignOutBtn" title="Sign out" aria-label="Sign out">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
             <span>Sign out</span>
           </button>
@@ -87,18 +96,45 @@
             <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
             </button>
-            <button type="button" class="btn-topbar-new" id="newChatTopBtn" hidden>
+            <button type="button" class="btn-topbar-new t1-only" id="newChatTopBtn" hidden>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               <span>New chat</span>
             </button>
-            <button type="button" class="btn-soft-xs topbar-history-btn" id="historyBtn">
+            <button type="button" class="btn-soft-xs topbar-history-btn t1-only" id="historyBtn">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               <span>Chat history</span>
             </button>
-            <span class="topbar-view-label" id="topbarViewLabel" hidden></span>
+            <span class="topbar-view-label t1-only" id="topbarViewLabel" hidden></span>
+
+            <!-- Theme 2 Top Sidebar Toggle + Active Profile Title (hidden in Theme 1) -->
+            <div class="t2-brand-nav t2-only">
+              <button type="button" class="t2-logo-btn" id="t2SidebarToggleBtn" aria-label="Close side menu" aria-expanded="true" aria-controls="dashRail" title="Close side menu">
+                <svg class="t2-toggle-svg t2-toggle-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="11 17 6 12 11 7"/>
+                  <polyline points="18 17 13 12 18 7"/>
+                </svg>
+              </button>
+              <div class="t2-topbar-heading" id="t2TopbarHeading" hidden>
+                <p class="t2-topbar-crumb">Portal <span aria-hidden="true">&gt;</span> Profile <span aria-hidden="true">&gt;</span> <span id="cpBreadcrumbCurrent">Create Profile</span></p>
+                <h1 class="t2-topbar-title" id="cpPageTitle">Create Profile</h1>
+              </div>
+            </div>
           </div>
 
           <div class="topbar-right">
+            <div class="theme-switcher" role="group" aria-label="Dashboard theme">
+              <button type="button" class="theme-opt is-active" data-set-theme="theme1" aria-pressed="true">Theme 1</button>
+              <button type="button" class="theme-opt" data-set-theme="theme2" aria-pressed="false">Theme 2</button>
+            </div>
+
+            <form class="t2-search-pill t2-only" id="t2SearchForm" role="search">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="t2SearchInput" placeholder="Search..." aria-label="Search records, reports, or doctors" autocomplete="off" />
+            </form>
+
+            <button type="button" class="icon-btn t2-msg-btn t2-only" id="t2MsgBtn" data-nav="home" aria-label="Open Ojas AI messages" title="Ojas AI Companion">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
+            </button>
             <div class="notif-wrap">
               <button type="button" class="icon-btn" id="notifBtn" aria-label="Notifications (4 unread)" aria-expanded="false" aria-controls="notifPopover">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -138,7 +174,326 @@
       </header>
 
       <!-- Main Content Area -->
-      <main class="dash-content">
+      <main class="dash-content" id="dashMainContent" tabindex="-1">
+      <!-- VIEW: THEME 2 BENTO DASHBOARD -->
+      <section class="view-panel t2-dashboard-view" id="view-t2-dashboard" hidden aria-label="Patient dashboard overview">
+        <div class="t2-shell-grid">
+          <!-- Main Left + Center Bento Workspace -->
+          <div class="t2-main-col">
+            <div class="t2-page-head">
+              <div>
+                <p class="t2-breadcrumb">Portal <span aria-hidden="true">&gt;</span> <span>Dashboard</span></p>
+                <h1 class="t2-greeting" id="t2Greeting">Good morning Asha</h1>
+              </div>
+              <div class="t2-head-actions">
+                <button type="button" class="t2-btn-outline" id="t2AddWidgetBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  <span>Add widget</span>
+                </button>
+                <button type="button" class="t2-btn-outline" data-nav="appointments">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span>18 - 22 November</span>
+                </button>
+                <button type="button" class="t2-btn-sage" id="t2AddReportBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  <span>Add report</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="t2-bento-grid">
+              <!-- Left Column: Hero Portrait Card + Line Chart Card -->
+              <div class="t2-col-left">
+                <article class="t2-hero-card">
+                  <img src="assets/auth-family-preview.png" alt="Patient care overview" class="t2-hero-img" />
+                  <div class="t2-hero-scrim" aria-hidden="true"></div>
+                  <div class="t2-hero-exp">
+                    <span>4+ years care plan</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
+                  </div>
+                  <div class="t2-hero-bottom">
+                    <div>
+                      <h2 class="t2-hero-name" id="t2HeroName">Asha Sharma</h2>
+                      <p class="t2-hero-role">Primary patient</p>
+                    </div>
+                    <div class="t2-hero-btns">
+                      <a href="tel:112" class="t2-circle-btn is-light" aria-label="Call care support">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                      </a>
+                      <button type="button" class="t2-circle-btn is-dark" data-nav="home" aria-label="Chat with Ojas AI">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="t2-card t2-line-card">
+                  <div class="t2-line-head">
+                    <span class="t2-card-sub">Average active time</span>
+                    <span class="t2-badge-pos">
+                      +0.5%
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg>
+                    </span>
+                  </div>
+                  <p class="t2-line-stat">46 hours</p>
+
+                  <div class="t2-line-chart-wrap">
+                    <svg viewBox="0 0 230 92" class="t2-line-svg" role="img" aria-label="Weekly active hours trend chart">
+                      <g class="t2-axis-labels" fill="#55606b" font-size="9" font-family="Inter, sans-serif">
+                        <text x="0" y="14">12 H</text>
+                        <text x="4" y="37">8 H</text>
+                        <text x="4" y="60">6 H</text>
+                        <text x="4" y="83">4 H</text>
+                      </g>
+                      <g stroke="#edf1f2" stroke-width="1">
+                        <line x1="30" y1="11" x2="225" y2="11"/>
+                        <line x1="30" y1="34" x2="225" y2="34"/>
+                        <line x1="30" y1="57" x2="225" y2="57"/>
+                        <line x1="30" y1="80" x2="225" y2="80"/>
+                      </g>
+                      <path d="M 32 62 C 52 58, 68 42, 86 42 C 102 42, 114 48, 128 38 C 145 26, 165 48, 184 44 C 202 40, 212 31, 224 34" fill="none" stroke="#436d81" stroke-width="2.2" stroke-linecap="round"/>
+                      <circle cx="128" cy="38" r="5" fill="#ffffff" stroke="#436d81" stroke-width="2.5"/>
+                      <rect x="106" y="48" width="44" height="18" rx="9" fill="#182026"/>
+                      <text x="128" y="60" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="600" font-family="Inter, sans-serif">8 Hours</text>
+                    </svg>
+                  </div>
+
+                  <p class="t2-footnote">
+                    <span class="t2-info-dot" aria-hidden="true">i</span>
+                    <span>Total wellness hours include recovery</span>
+                  </p>
+                </article>
+              </div>
+
+              <!-- Center + Right Bento Cards -->
+              <div class="t2-col-center">
+                <!-- Top Wide Activity + Split Metric Card -->
+                <article class="t2-card t2-wide-card">
+                  <div class="t2-wide-left">
+                    <div class="t2-wide-stat-row">
+                      <span class="t2-slate-icon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>
+                      </span>
+                      <span class="t2-big-num">46,5</span>
+                      <span class="t2-badge-pos">+0.5%</span>
+                    </div>
+                    <p class="t2-card-sub">avg hours / weeks</p>
+
+                    <div class="t2-dot-matrix" role="img" aria-label="Daily activity breakdown">
+                      <div class="t2-dot-col"><span class="d is-dark"></span></div>
+                      <div class="t2-dot-col"><span class="d"></span><span class="d"></span></div>
+                      <div class="t2-dot-col"><span class="d"></span><span class="d is-mid"></span><span class="d is-dark"></span></div>
+                      <div class="t2-dot-col"><span class="d is-mid"></span><span class="d is-dark"></span><span class="d is-dark"></span></div>
+                      <div class="t2-dot-col"><span class="d"></span><span class="d is-mid"></span></div>
+                      <div class="t2-dot-col"><span class="d"></span><span class="d is-mid"></span><span class="d is-dark"></span><span class="d is-dark"></span><span class="d is-dark"></span></div>
+                      <div class="t2-dot-col"><span class="d"></span><span class="d"></span></div>
+                      <div class="t2-dot-col"><span class="d"></span><span class="d is-mid"></span></div>
+                      <div class="t2-dot-col"><span class="d"></span><span class="d is-mid"></span><span class="d is-dark"></span></div>
+                      <div class="t2-dot-col"><span class="d"></span><span class="d"></span></div>
+                      <div class="t2-dot-col"><span class="d"></span><span class="d is-mid"></span><span class="d is-dark"></span><span class="d is-dark"></span></div>
+                      <div class="t2-dot-col"><span class="d"></span><span class="d is-mid"></span></div>
+                      <div class="t2-dot-col"><span class="d"></span><span class="d is-mid"></span><span class="d is-dark"></span><span class="d is-dark"></span></div>
+                      <div class="t2-dot-col"><span class="d"></span><span class="d is-mid"></span><span class="d is-dark"></span></div>
+                    </div>
+
+                    <div class="t2-dot-legend">
+                      <span>2 Hours</span>
+                      <span class="t2-scale-squares" aria-hidden="true">
+                        <i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i>
+                      </span>
+                      <span>10 Hours</span>
+                    </div>
+                  </div>
+
+                  <div class="t2-wide-right">
+                    <div class="t2-split-box is-filled">
+                      <div class="t2-split-top">
+                        <span class="t2-mini-ico" aria-hidden="true">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                        </span>
+                        <span class="t2-split-delta">+2.6% ↓</span>
+                      </div>
+                      <div class="t2-split-bottom">
+                        <span class="t2-split-pct">80%</span>
+                        <span class="t2-split-lbl">In-clinic<br/>visits</span>
+                      </div>
+                    </div>
+
+                    <div class="t2-split-box is-outlined">
+                      <div class="t2-split-top">
+                        <span class="t2-mini-ico is-slate" aria-hidden="true">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                        </span>
+                        <span class="t2-badge-pos">+2.6% ↑</span>
+                      </div>
+                      <div class="t2-split-bottom">
+                        <span class="t2-split-pct">20%</span>
+                        <span class="t2-split-lbl">Video<br/>consults</span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <!-- Bottom Row: Semi-Circle Gauge + Care Team Card -->
+                <div class="t2-bottom-pair">
+                  <article class="t2-card t2-gauge-card">
+                    <div class="t2-card-head">
+                      <div>
+                        <p class="t2-card-eyebrow">Total records</p>
+                        <h2 class="t2-card-title">Track your health</h2>
+                      </div>
+                      <button type="button" class="t2-arrow-btn" data-nav="records" aria-label="View all medical records">›</button>
+                    </div>
+
+                    <div class="t2-gauge-wrap">
+                      <svg viewBox="0 0 200 112" class="t2-gauge-svg" role="img" aria-label="120 total health records">
+                        <path d="M 22 100 A 78 78 0 0 1 100 22" fill="none" stroke="#92d08c" stroke-width="22" stroke-linecap="butt"/>
+                        <path d="M 103 22 A 78 78 0 0 1 157 47" fill="none" stroke="#436d81" stroke-width="22" stroke-linecap="butt"/>
+                        <path d="M 159 50 A 78 78 0 0 1 178 100" fill="none" stroke="#e5e9ec" stroke-width="22" stroke-linecap="butt"/>
+                      </svg>
+                      <div class="t2-gauge-center">
+                        <span class="t2-gauge-num">120</span>
+                        <span class="t2-gauge-lbl">Total records</span>
+                      </div>
+                    </div>
+
+                    <ul class="t2-legend-list">
+                      <li><span class="t2-dot is-sage"></span><span class="t2-leg-name">Lab reports</span><strong>48 records</strong></li>
+                      <li><span class="t2-dot is-slate"></span><span class="t2-leg-name">Prescriptions</span><strong>27 records</strong></li>
+                      <li><span class="t2-dot is-gray"></span><span class="t2-leg-name">Visit notes</span><strong>18 records</strong></li>
+                    </ul>
+                  </article>
+
+                  <article class="t2-card t2-team-card">
+                    <div class="t2-card-head">
+                      <div>
+                        <p class="t2-card-eyebrow">Care statistics</p>
+                        <h2 class="t2-card-title">Upcoming consults</h2>
+                      </div>
+                      <button type="button" class="t2-arrow-btn" data-nav="appointments" aria-label="View appointments">›</button>
+                    </div>
+
+                    <div class="t2-team-tiles">
+                      <img src="assets/clinician-portrait.png" alt="Dr. Meera Nair" class="t2-tile-photo" />
+                      <img src="assets/faq-doctor.png" alt="Dr. Vikram Rao" class="t2-tile-photo" />
+                      <button type="button" class="t2-join-btn" id="t2JoinCallBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                        <span>Join call</span>
+                      </button>
+                    </div>
+
+                    <div class="t2-talent-meta">
+                      <span>120 Vitals</span>
+                      <span>80 Target</span>
+                    </div>
+
+                    <div class="t2-pill-bars" role="img" aria-label="Vitals match history">
+                      <span class="is-on"></span><span class="is-on"></span><span class="is-on"></span>
+                      <span class="is-on"></span><span class="is-on"></span><span class="is-on"></span>
+                      <span class="is-on"></span><span class="is-on"></span><span class="is-on"></span>
+                      <span class="is-on"></span><span class="is-on"></span><span></span>
+                      <span></span><span></span>
+                    </div>
+
+                    <div class="t2-match-legend">
+                      <span><i class="t2-dot is-sage"></i> Matched</span>
+                      <span><i class="t2-dot is-gray"></i> Pending</span>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar Panel -->
+          <aside class="t2-right-sidebar" aria-label="Monthly care summary">
+            <div class="t2-side-head">
+              <p class="t2-card-eyebrow">Monthly care</p>
+              <h2 class="t2-side-title">Visits &amp; bills</h2>
+            </div>
+
+            <ul class="t2-payout-list">
+              <li class="t2-payout-row">
+                <button type="button" class="t2-payout-btn" data-nav="appointments">
+                  <img src="assets/faq-doctor.png" alt="" class="t2-payout-avatar" />
+                  <span class="t2-payout-info">
+                    <strong>Dr. Meera Nair</strong>
+                    <span>$2.540.00 <small>Today</small></span>
+                  </span>
+                  <span class="t2-status is-wait">• Waiting</span>
+                </button>
+              </li>
+              <li class="t2-payout-row is-selected">
+                <button type="button" class="t2-payout-btn" data-nav="appointments">
+                  <img src="assets/clinician-portrait.png" alt="" class="t2-payout-avatar" />
+                  <span class="t2-payout-info">
+                    <strong>Dr. Vikram Rao</strong>
+                    <span>$2.540.00 <small>Today</small></span>
+                  </span>
+                  <span class="t2-status is-done">• Done</span>
+                </button>
+              </li>
+              <li class="t2-payout-row">
+                <button type="button" class="t2-payout-btn" data-nav="records">
+                  <img src="assets/doctor-onboarding-portrait.png" alt="" class="t2-payout-avatar" />
+                  <span class="t2-payout-info">
+                    <strong>Apollo Labs</strong>
+                    <span>$2.540.00 <small>Yesterday</small></span>
+                  </span>
+                  <span class="t2-status is-done">• Done</span>
+                </button>
+              </li>
+              <li class="t2-payout-row">
+                <button type="button" class="t2-payout-btn" data-nav="medications">
+                  <img src="assets/patient-avatar.png" alt="" class="t2-payout-avatar" />
+                  <span class="t2-payout-info">
+                    <strong>Care Pharmacy</strong>
+                    <span>$2.540.00 <small>Yesterday</small></span>
+                  </span>
+                  <span class="t2-status is-done">• Done</span>
+                </button>
+              </li>
+              <li class="t2-payout-row">
+                <button type="button" class="t2-payout-btn" data-nav="appointments">
+                  <img src="assets/auth-family-preview.png" alt="" class="t2-payout-avatar" />
+                  <span class="t2-payout-info">
+                    <strong>Dr. Ananya Sen</strong>
+                    <span>$2.540.00 <small>Yesterday</small></span>
+                  </span>
+                  <span class="t2-status is-fail">• Due</span>
+                </button>
+              </li>
+            </ul>
+
+            <div class="t2-summary-card">
+              <div class="t2-summary-bars">
+                <div class="t2-sbar is-sage"><span>Care plan</span><strong>$2.040</strong></div>
+                <div class="t2-sbar is-white"><span>Labs</span><strong>$300</strong></div>
+                <div class="t2-sbar is-muted"><span>Meds</span><strong>$200</strong></div>
+              </div>
+
+              <div class="t2-summary-foot">
+                <div class="t2-summary-icons">
+                  <button type="button" class="t2-sum-btn is-light" data-nav="settings" aria-label="Settings">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  </button>
+                  <button type="button" class="t2-sum-btn is-sage" data-nav="records" aria-label="View saved claims">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    <span class="t2-sum-badge">2</span>
+                  </button>
+                </div>
+                <div class="t2-summary-totals">
+                  <span class="t2-tot-eyebrow">Coverage</span>
+                  <strong class="t2-tot-pct">100%</strong>
+                  <span class="t2-tot-eyebrow">Total covered</span>
+                  <strong class="t2-tot-amt">$2.540.00</strong>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
       <!-- VIEW: DASHBOARD HOME -->
       <section class="view-panel is-active" id="view-home" aria-label="Patient companion overview">
         <!-- Full-Width Dashboard Chat Workspace -->
@@ -230,6 +585,7 @@
       <section class="view-panel" id="view-records" hidden>
         <div class="page-head records-head">
           <div>
+            <p class="t2-breadcrumb t2-only">Portal <span aria-hidden="true">&gt;</span> <span>Medical Records</span></p>
             <h1 class="page-title">Medical Records</h1>
             <p class="page-sub">Your uploaded reports and files, in one place.</p>
           </div>
@@ -237,6 +593,39 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <span>Upload record</span>
           </button>
+        </div>
+
+        <div class="t2-rec-kpis t2-only" aria-label="Records summary">
+          <div class="t2-rec-kpi">
+            <span class="t2-rec-kpi-ico is-slate" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </span>
+            <div>
+              <span class="t2-rec-kpi-lbl">Total records</span>
+              <strong class="t2-rec-kpi-val" id="t2RecTotal">2</strong>
+            </div>
+            <span class="t2-rec-kpi-tag">All synced</span>
+          </div>
+          <div class="t2-rec-kpi">
+            <span class="t2-rec-kpi-ico is-ice" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 9h4"/><path d="M10 3v6l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3"/></svg>
+            </span>
+            <div>
+              <span class="t2-rec-kpi-lbl">Lab reports</span>
+              <strong class="t2-rec-kpi-val" id="t2RecLab">1</strong>
+            </div>
+            <span class="t2-rec-kpi-tag is-sage">AI Ready</span>
+          </div>
+          <div class="t2-rec-kpi">
+            <span class="t2-rec-kpi-ico is-sage" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+            </span>
+            <div>
+              <span class="t2-rec-kpi-lbl">Prescriptions</span>
+              <strong class="t2-rec-kpi-val" id="t2RecRx">1</strong>
+            </div>
+            <span class="t2-rec-kpi-tag">Active</span>
+          </div>
         </div>
 
         <div class="records-toolbar">
@@ -353,6 +742,522 @@
           </button>
         </div>
         <div class="profile-grid" id="profileGrid" aria-live="polite"></div>
+      </section>
+
+      <!-- VIEW: THEME 2 CREATE PROFILE -->
+      <section class="view-panel t2-create-profile-view" id="view-t2-create-profile" hidden aria-label="Create family or caregiver profile">
+        <div class="t2-cp-tabs-bar" id="cpTabsBar" role="tablist" aria-label="Profile sections">
+          <button type="button" class="t2-cp-tab is-active" id="cpTab-identity" data-cp-tab="identity" role="tab" aria-selected="true" aria-controls="cpPanel-identity" tabindex="0">
+            <span class="t2-cp-tab-dot" aria-hidden="true"></span>
+            <span>Profile &amp; Identity</span>
+          </button>
+          <button type="button" class="t2-cp-tab" id="cpTab-contact" data-cp-tab="contact" role="tab" aria-selected="false" aria-controls="cpPanel-contact" tabindex="-1">
+            <span class="t2-cp-tab-dot" aria-hidden="true"></span>
+            <span>Contact &amp; Address</span>
+          </button>
+          <button type="button" class="t2-cp-tab" id="cpTab-insurance" data-cp-tab="insurance" role="tab" aria-selected="false" aria-controls="cpPanel-insurance" tabindex="-1">
+            <span class="t2-cp-tab-dot" aria-hidden="true"></span>
+            <span>Insurance Information</span>
+          </button>
+          <button type="button" class="t2-cp-tab" id="cpTab-access" data-cp-tab="access" role="tab" aria-selected="false" aria-controls="cpPanel-access" tabindex="-1">
+            <span class="t2-cp-tab-dot" aria-hidden="true"></span>
+            <span>Emergency &amp; Portal Access</span>
+          </button>
+          <button type="button" class="t2-cp-tab" id="cpTab-medical" data-cp-tab="medical" role="tab" aria-selected="false" aria-controls="cpPanel-medical" tabindex="-1">
+            <span class="t2-cp-tab-dot" aria-hidden="true"></span>
+            <span>Medical History</span>
+          </button>
+        </div>
+
+        <form id="t2CreateProfileForm" class="t2-cp-layout" novalidate>
+          <div class="t2-cp-main">
+            <!-- Section 1: Identity & Demographics -->
+            <section class="t2-card t2-cp-card" id="cpPanel-identity" data-cp-panel="identity" role="tabpanel" aria-labelledby="cpTab-identity">
+              <div class="t2-cp-card-head t2-cp-identity-head">
+                <button type="button" class="t2-rec-kpi-ico is-slate t2-cp-photo-btn" id="cpPhotoTileBtn" aria-label="Upload profile photo" title="Upload profile photo">
+                  <img id="cpPhotoImg" src="assets/default-avatar.svg" alt="Default profile avatar" />
+                  <span class="t2-cp-photo-cam" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  </span>
+                </button>
+                <div class="t2-cp-head-copy">
+                  <h2 class="t2-cp-card-title" id="cpSecIdentity">Profile Photo &amp; Identity</h2>
+                  <p class="t2-cp-card-sub" id="cpSecIdentitySub">Upload a profile image (JPG, PNG, or WEBP, max 5 MB) and enter legal name, birth date, and relationship.</p>
+                  <div class="t2-cp-photo-actions">
+                    <input type="file" id="cpAvatarFile" name="avatar" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden />
+                    <button type="button" class="t2-btn-outline t2-cp-upload-photo-btn" id="cpUploadPhotoBtn">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                      <span id="cpUploadPhotoLabel">Upload image</span>
+                    </button>
+                    <button type="button" class="t2-btn-outline t2-cp-remove-photo-btn" id="cpRemovePhotoBtn" hidden>Remove</button>
+                    <span class="t2-field-hint t2-cp-photo-err" id="cpPhotoError" role="alert" hidden></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="t2-cp-grid t2-cp-grid-4">
+                <div class="t2-cp-field">
+                  <label for="cpFirstName">First Name <span class="t2-req">*</span></label>
+                  <input type="text" id="cpFirstName" name="firstName" maxlength="50" placeholder="e.g. Elena" required />
+                  <span class="t2-field-hint">Letters, spaces, hyphens, apostrophes (max 50)</span>
+                </div>
+                <div class="t2-cp-field">
+                  <label for="cpMiddleName">Middle Name</label>
+                  <input type="text" id="cpMiddleName" name="middleName" maxlength="50" placeholder="Optional" />
+                  <span class="t2-field-hint">Max 50 characters</span>
+                </div>
+                <div class="t2-cp-field">
+                  <label for="cpLastName">Last Name <span class="t2-req">*</span></label>
+                  <input type="text" id="cpLastName" name="lastName" maxlength="50" placeholder="e.g. Sharma" required />
+                  <span class="t2-field-hint">Letters, spaces, hyphens, apostrophes (max 50)</span>
+                </div>
+                <div class="t2-cp-field">
+                  <label for="cpSuffix">Suffix</label>
+                  <select id="cpSuffix" name="suffix">
+                    <option value="">None</option>
+                    <option value="Jr.">Jr.</option>
+                    <option value="Sr.">Sr.</option>
+                    <option value="II">II</option>
+                    <option value="III">III</option>
+                    <option value="IV">IV</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="t2-cp-grid t2-cp-grid-3">
+                <div class="t2-cp-field">
+                  <label for="cpDob">Date of Birth <span class="t2-req">*</span></label>
+                  <input type="text" id="cpDob" name="dob" inputmode="numeric" maxlength="10" placeholder="MM/DD/YYYY" required />
+                  <span class="t2-field-hint">MM/DD/YYYY · cannot be in the future</span>
+                </div>
+                <div class="t2-cp-field">
+                  <label for="cpSex">Sex Assigned at Birth <span class="t2-req">*</span></label>
+                  <select id="cpSex" name="sex" required>
+                    <option value="">Select sex</option>
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                    <option value="Unknown">Unknown</option>
+                  </select>
+                </div>
+                <div class="t2-cp-field">
+                  <label for="cpRelationship">Relationship to Patient <span class="t2-req">*</span></label>
+                  <select id="cpRelationship" name="relationship" required>
+                    <option value="">Select relationship</option>
+                    <option value="Self">Self</option>
+                    <option value="Spouse">Spouse</option>
+                    <option value="Child">Child</option>
+                    <option value="Parent">Parent</option>
+                    <option value="Sibling">Sibling</option>
+                    <option value="Guardian">Guardian</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="t2-cp-grid t2-cp-grid-2">
+                <div class="t2-cp-field">
+                  <label for="cpSsn">SSN (last 4)</label>
+                  <div class="t2-cp-mask-wrap">
+                    <input type="password" id="cpSsn" name="ssnLast4" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" />
+                    <button type="button" class="t2-mask-toggle" id="cpSsnToggle" aria-label="Show SSN last 4 digits" aria-pressed="false">Show</button>
+                  </div>
+                  <span class="t2-field-hint">Optional · exactly 4 digits</span>
+                </div>
+                <div class="t2-cp-field">
+                  <label for="cpLanguage">Preferred Language</label>
+                  <select id="cpLanguage" name="language">
+                    <option value="">Select language</option>
+                    <option value="English" selected>English</option>
+                    <option value="Spanish">Spanish</option>
+                    <option value="Chinese (Mandarin)">Chinese (Mandarin)</option>
+                    <option value="French">French</option>
+                    <option value="Hindi">Hindi</option>
+                    <option value="Vietnamese">Vietnamese</option>
+                    <option value="Tagalog">Tagalog</option>
+                    <option value="Arabic">Arabic</option>
+                    <option value="Korean">Korean</option>
+                    <option value="Portuguese">Portuguese</option>
+                    <option value="Russian">Russian</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <!-- Section 2: Contact & Address -->
+            <section class="t2-card t2-cp-card" id="cpPanel-contact" data-cp-panel="contact" role="tabpanel" aria-labelledby="cpTab-contact" hidden>
+              <div class="t2-cp-card-head">
+                <span class="t2-rec-kpi-ico is-ice" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </span>
+                <div>
+                  <h2 class="t2-cp-card-title" id="cpSecAddress">Contact &amp; Address</h2>
+                  <p class="t2-cp-card-sub">US phone, email, and residential address details.</p>
+                </div>
+              </div>
+
+              <div class="t2-cp-grid t2-cp-grid-2">
+                <div class="t2-cp-field">
+                  <label for="cpMobile">Mobile Number <span class="t2-req-cond" id="cpMobileReqTag" hidden>*</span></label>
+                  <div class="t2-cp-phone-wrap">
+                    <span class="t2-cp-country-badge" aria-label="United States (+1)">
+                      <svg width="20" height="14" viewBox="0 0 20 14" fill="none" aria-hidden="true">
+                        <rect width="20" height="14" rx="2" fill="#ffffff"/>
+                        <rect width="20" height="1.08" y="0" fill="#b22234"/>
+                        <rect width="20" height="1.08" y="2.15" fill="#b22234"/>
+                        <rect width="20" height="1.08" y="4.3" fill="#b22234"/>
+                        <rect width="20" height="1.08" y="6.46" fill="#b22234"/>
+                        <rect width="20" height="1.08" y="8.61" fill="#b22234"/>
+                        <rect width="20" height="1.08" y="10.77" fill="#b22234"/>
+                        <rect width="20" height="1.08" y="12.92" fill="#b22234"/>
+                        <rect width="8.5" height="7.54" fill="#3c3b6e"/>
+                        <circle cx="2" cy="1.8" r="0.55" fill="#ffffff"/>
+                        <circle cx="4.2" cy="1.8" r="0.55" fill="#ffffff"/>
+                        <circle cx="6.4" cy="1.8" r="0.55" fill="#ffffff"/>
+                        <circle cx="3.1" cy="3.1" r="0.55" fill="#ffffff"/>
+                        <circle cx="5.3" cy="3.1" r="0.55" fill="#ffffff"/>
+                        <circle cx="2" cy="4.4" r="0.55" fill="#ffffff"/>
+                        <circle cx="4.2" cy="4.4" r="0.55" fill="#ffffff"/>
+                        <circle cx="6.4" cy="4.4" r="0.55" fill="#ffffff"/>
+                        <circle cx="3.1" cy="5.7" r="0.55" fill="#ffffff"/>
+                        <circle cx="5.3" cy="5.7" r="0.55" fill="#ffffff"/>
+                      </svg>
+                      <span>+1</span>
+                    </span>
+                    <input type="tel" id="cpMobile" name="mobile" inputmode="tel" maxlength="14" placeholder="(555) 234-5678" />
+                  </div>
+                  <span class="t2-field-hint" id="cpMobileHint">10-digit US number (required if Emergency Contact or Portal Access is enabled)</span>
+                </div>
+                <div class="t2-cp-field">
+                  <label for="cpEmail">Email <span class="t2-req-cond" id="cpEmailReqTag" hidden>*</span></label>
+                  <input type="email" id="cpEmail" name="email" placeholder="name@example.com" />
+                  <span class="t2-field-hint" id="cpEmailHint">Valid email format (required if Portal Access is enabled)</span>
+                </div>
+              </div>
+
+              <label class="t2-cp-check-banner">
+                <input type="checkbox" id="cpSameAddress" name="sameAddress" />
+                <span class="t2-cp-check-copy">
+                  <strong>Same Address as Patient</strong>
+                  <small>Auto-fills residential address from Asha Sharma's primary address (742 Evergreen Terrace, Apt 4B, Austin, TX 78701)</small>
+                </span>
+              </label>
+
+              <div class="t2-cp-grid t2-cp-grid-2">
+                <div class="t2-cp-field">
+                  <label for="cpAddress1">Address Line 1 <span class="t2-req">*</span></label>
+                  <input type="text" id="cpAddress1" name="address1" maxlength="100" placeholder="Street address, P.O. box" required />
+                  <span class="t2-field-hint">Max 100 characters</span>
+                </div>
+                <div class="t2-cp-field">
+                  <label for="cpAddress2">Address Line 2</label>
+                  <input type="text" id="cpAddress2" name="address2" maxlength="100" placeholder="Apt, suite, unit" />
+                </div>
+              </div>
+
+              <div class="t2-cp-grid t2-cp-grid-3">
+                <div class="t2-cp-field">
+                  <label for="cpCity">City <span class="t2-req">*</span></label>
+                  <input type="text" id="cpCity" name="city" maxlength="50" placeholder="Austin" required />
+                </div>
+                <div class="t2-cp-field">
+                  <label for="cpState">State <span class="t2-req">*</span></label>
+                  <select id="cpState" name="state" required></select>
+                </div>
+                <div class="t2-cp-field">
+                  <label for="cpZip">ZIP Code <span class="t2-req">*</span></label>
+                  <input type="text" id="cpZip" name="zip" inputmode="numeric" maxlength="10" placeholder="12345 or 12345-6789" required />
+                  <span class="t2-field-hint">5 digits or ZIP+4</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Section 3: Insurance Information -->
+            <section class="t2-card t2-cp-card" id="cpPanel-insurance" data-cp-panel="insurance" role="tabpanel" aria-labelledby="cpTab-insurance" hidden>
+              <div class="t2-cp-card-head">
+                <span class="t2-rec-kpi-ico is-slate" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </span>
+                <div>
+                  <h2 class="t2-cp-card-title" id="cpSecInsurance">Insurance Information</h2>
+                  <p class="t2-cp-card-sub">Health insurance provider, member ID, group number, and card upload.</p>
+                </div>
+              </div>
+
+              <div class="t2-cp-grid t2-cp-grid-2">
+                <div class="t2-cp-field">
+                  <label for="cpInsProvider">Insurance Provider / Plan Name <span class="t2-req-cond" id="cpInsProvReqTag" hidden>*</span></label>
+                  <input type="text" id="cpInsProvider" name="insProvider" maxlength="80" placeholder="e.g. Blue Cross Blue Shield" />
+                  <span class="t2-field-hint">Max 80 characters</span>
+                </div>
+                <div class="t2-cp-field">
+                  <label for="cpInsMemberId">Member / Policy ID <span class="t2-req-cond" id="cpInsMemReqTag" hidden>*</span></label>
+                  <input type="text" id="cpInsMemberId" name="insMemberId" maxlength="30" placeholder="e.g. BCBS-8841209" />
+                  <span class="t2-field-hint">Required when an insurance provider is entered</span>
+                </div>
+              </div>
+
+              <div class="t2-cp-grid t2-cp-grid-3">
+                <div class="t2-cp-field">
+                  <label for="cpInsGroupNum">Group Number</label>
+                  <input type="text" id="cpInsGroupNum" name="insGroupNum" maxlength="30" placeholder="e.g. GRP-44820" />
+                </div>
+                <div class="t2-cp-field">
+                  <label for="cpInsPlanType">Plan Type</label>
+                  <select id="cpInsPlanType" name="insPlanType">
+                    <option value="">Select plan type</option>
+                    <option value="PPO">PPO</option>
+                    <option value="HMO">HMO</option>
+                    <option value="EPO">EPO</option>
+                    <option value="POS">POS</option>
+                    <option value="Medicare">Medicare</option>
+                    <option value="Medicaid">Medicaid</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="t2-cp-field">
+                  <label for="cpInsSubscriberRel">Subscriber Relationship</label>
+                  <select id="cpInsSubscriberRel" name="insSubscriberRel">
+                    <option value="">Select subscriber</option>
+                    <option value="Self">Self</option>
+                    <option value="Spouse">Spouse</option>
+                    <option value="Parent">Parent</option>
+                    <option value="Guardian">Guardian</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="t2-cp-grid t2-cp-grid-2">
+                <div class="t2-cp-field">
+                  <label for="cpInsEffectiveDate">Effective Date</label>
+                  <input type="text" id="cpInsEffectiveDate" name="insEffectiveDate" inputmode="numeric" maxlength="10" placeholder="MM/DD/YYYY" />
+                  <span class="t2-field-hint">Optional · MM/DD/YYYY</span>
+                </div>
+                <div class="t2-cp-field">
+                  <label for="cpInsCardFile">Insurance Card (Front / Back)</label>
+                  <div class="t2-cp-upload-box" id="cpInsUploadBox">
+                    <input type="file" id="cpInsCardFile" name="insCardFile" accept=".pdf,.jpg,.jpeg,.png" hidden />
+                    <button type="button" class="t2-btn-outline" id="cpInsCardBtn">Choose file</button>
+                    <span class="t2-cp-file-label" id="cpInsCardLabel">No file selected · PDF, JPG, PNG (max 10 MB)</span>
+                    <button type="button" class="t2-cp-file-clear" id="cpInsCardClear" hidden aria-label="Remove insurance card file">×</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Section 4: Emergency & Portal Access -->
+            <section class="t2-card t2-cp-card" id="cpPanel-access" data-cp-panel="access" role="tabpanel" aria-labelledby="cpTab-access" hidden>
+              <div class="t2-cp-card-head">
+                <span class="t2-rec-kpi-ico is-sage" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+                <div>
+                  <h2 class="t2-cp-card-title" id="cpSecAccess">Emergency &amp; Portal Access</h2>
+                  <p class="t2-cp-card-sub">Designate emergency contact status and optional patient portal permissions.</p>
+                </div>
+              </div>
+
+              <div class="t2-cp-toggles-row">
+                <label class="t2-cp-check-tile">
+                  <input type="checkbox" id="cpEmergency" name="emergencyContact" />
+                  <div>
+                    <strong>Emergency Contact</strong>
+                    <small>Mark this person as an emergency care contact (Yes / No)</small>
+                  </div>
+                </label>
+
+                <div class="t2-cp-switch-tile">
+                  <div>
+                    <strong>Grant Portal Access</strong>
+                    <small>Allow sign-in access to view records or manage care (Off by default)</small>
+                  </div>
+                  <label class="t2-switch">
+                    <input type="checkbox" id="cpPortalAccess" name="grantPortalAccess" role="switch" aria-checked="false" aria-label="Grant Portal Access" />
+                    <span class="t2-switch-track"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="t2-cp-access-panel" id="cpAccessPanel" hidden>
+                <div class="t2-cp-grid t2-cp-grid-2">
+                  <div class="t2-cp-field">
+                    <label for="cpAccessLevel">Access Level <span class="t2-req">*</span></label>
+                    <select id="cpAccessLevel" name="accessLevel">
+                      <option value="">Select access level</option>
+                      <option value="View only">View only</option>
+                      <option value="Schedule and message">Schedule and message</option>
+                      <option value="Full access">Full access</option>
+                    </select>
+                  </div>
+
+                  <div class="t2-cp-field">
+                    <label for="cpAuthDoc">Authorization Document <span class="t2-req">*</span></label>
+                    <div class="t2-cp-upload-box" id="cpUploadBox">
+                      <input type="file" id="cpAuthDoc" name="authDoc" accept=".pdf,.jpg,.jpeg,.png" hidden />
+                      <button type="button" class="t2-btn-outline" id="cpAuthDocBtn">Choose file</button>
+                      <span class="t2-cp-file-label" id="cpAuthDocLabel">No file selected · PDF, JPG, PNG (max 10 MB)</span>
+                      <button type="button" class="t2-cp-file-clear" id="cpAuthDocClear" hidden aria-label="Remove authorization document">×</button>
+                    </div>
+                  </div>
+                </div>
+
+                <label class="t2-cp-consent-row" id="cpConsentRow">
+                  <input type="checkbox" id="cpConsent" name="consent" />
+                  <span>
+                    <strong>Consent <span class="t2-req">*</span></strong> — I confirm I have legal authority to grant portal access for this patient and agree to the proxy authorization terms.
+                  </span>
+                </label>
+              </div>
+            </section>
+
+            <!-- Section 5: Medical History -->
+            <section class="t2-card t2-cp-card" id="cpPanel-medical" data-cp-panel="medical" role="tabpanel" aria-labelledby="cpTab-medical" hidden>
+              <div class="t2-cp-card-head">
+                <span class="t2-rec-kpi-ico is-ice" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </span>
+                <div>
+                  <h2 class="t2-cp-card-title" id="cpSecMedical">Medical History</h2>
+                  <p class="t2-cp-card-sub">Record diagnosed conditions, chronic illnesses, and medication or food allergies.</p>
+                </div>
+              </div>
+
+              <!-- Conditions -->
+              <div class="t2-med-block">
+                <div class="t2-med-block-head">
+                  <h3 class="t2-med-subhead" id="cpCondHeading">Conditions</h3>
+                </div>
+                <div class="t2-med-preset-list" id="cpCondPresetList" role="group" aria-labelledby="cpCondHeading">
+                  <button type="button" class="t2-med-chip" data-cond="Diabetes" aria-pressed="false">Diabetes</button>
+                  <button type="button" class="t2-med-chip" data-cond="High blood pressure" aria-pressed="false">High blood pressure</button>
+                  <button type="button" class="t2-med-chip" data-cond="Heart disease" aria-pressed="false">Heart disease</button>
+                  <button type="button" class="t2-med-chip" data-cond="Asthma" aria-pressed="false">Asthma</button>
+                  <button type="button" class="t2-med-chip" data-cond="Thyroid" aria-pressed="false">Thyroid</button>
+                  <button type="button" class="t2-med-chip" data-cond="Kidney disease" aria-pressed="false">Kidney disease</button>
+                  <button type="button" class="t2-med-chip" data-cond="Anxiety" aria-pressed="false">Anxiety</button>
+                  <button type="button" class="t2-med-chip" data-cond="Depression" aria-pressed="false">Depression</button>
+                </div>
+                <div class="t2-med-tag-list" id="cpCondCustomList" hidden aria-label="Added custom conditions"></div>
+                <div class="t2-med-add-row">
+                  <input type="text" id="cpCondInput" maxlength="100" placeholder="Add another condition..." aria-label="Add another condition" />
+                  <button type="button" class="t2-med-add-btn" id="cpCondAddBtn">+ Add</button>
+                </div>
+                <span class="t2-field-hint t2-med-hint">2–100 characters, max 30 conditions</span>
+                <span class="t2-field-error" id="cpCondError" role="alert" hidden></span>
+              </div>
+
+              <div class="t2-med-divider" aria-hidden="true"></div>
+
+              <!-- Allergies -->
+              <div class="t2-med-block">
+                <div class="t2-med-block-head">
+                  <h3 class="t2-med-subhead" id="cpAllergyHeading">Allergies</h3>
+                  <label class="t2-med-noknown">
+                    <input type="checkbox" id="cpNoKnownAllergies" name="noKnownAllergies" />
+                    <span>No known allergies</span>
+                  </label>
+                </div>
+                <div class="t2-med-tag-list" id="cpAllergyTags" hidden aria-label="Selected allergies"></div>
+                <div class="t2-med-add-row">
+                  <select id="cpAllergySelect" aria-label="Select allergy">
+                    <option value="">Select allergy (e.g. Penicillin)</option>
+                    <option value="Penicillin">Penicillin</option>
+                    <option value="Sulfa drugs">Sulfa drugs</option>
+                    <option value="Aspirin / NSAIDs">Aspirin / NSAIDs</option>
+                    <option value="Ibuprofen">Ibuprofen</option>
+                    <option value="Codeine / Opioids">Codeine / Opioids</option>
+                    <option value="Latex">Latex</option>
+                    <option value="Contrast dye (Iodine)">Contrast dye (Iodine)</option>
+                    <option value="Peanuts">Peanuts</option>
+                    <option value="Tree nuts">Tree nuts</option>
+                    <option value="Shellfish">Shellfish</option>
+                    <option value="Eggs">Eggs</option>
+                    <option value="Milk / Dairy">Milk / Dairy</option>
+                    <option value="Soy">Soy</option>
+                    <option value="Wheat / Gluten">Wheat / Gluten</option>
+                    <option value="Pollen">Pollen</option>
+                    <option value="Dust mites">Dust mites</option>
+                    <option value="Pet dander">Pet dander</option>
+                    <option value="Insect stings">Insect stings</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <button type="button" class="t2-med-add-btn" id="cpAllergyAddBtn">+ Add</button>
+                </div>
+                <div class="t2-med-other-row" id="cpAllergyOtherWrap" hidden>
+                  <input type="text" id="cpAllergyOtherInput" maxlength="100" placeholder="Specify other allergy (2–100 characters)..." aria-label="Specify other allergy" />
+                </div>
+                <span class="t2-field-hint t2-med-hint">Choose from the master list or select Other to specify (max 30 allergies)</span>
+                <span class="t2-field-error" id="cpAllergyError" role="alert" hidden></span>
+              </div>
+            </section>
+
+            <div class="t2-cp-actions-bar">
+              <div class="t2-cp-form-status" id="cpFormStatus" role="alert" hidden></div>
+              <div class="t2-cp-actions-btns">
+                <button type="button" class="t2-btn-outline" id="cpResetBtn">Reset</button>
+                <button type="button" class="t2-btn-outline" id="cpCancelBtn" data-nav="profile">Cancel</button>
+                <button type="button" class="t2-btn-sage" id="cpSwitchToEditBtn" hidden>Edit Profile</button>
+                <button type="submit" class="t2-btn-sage" id="cpSubmitBtn">Save Profile</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Validation Checklist -->
+          <aside class="t2-cp-aside" aria-label="Validation readiness">
+            <div class="t2-summary-card t2-cp-checklist-card">
+              <div class="t2-cp-pct-head">
+                <div>
+                  <p class="t2-tot-eyebrow" style="margin-top:0;">Validation Readiness</p>
+                  <h2 class="t2-cp-check-title">Required Checks</h2>
+                </div>
+                <div class="t2-cp-pct-box">
+                  <strong class="t2-cp-pct-num" id="cpPctNum">0%</strong>
+                  <span class="t2-cp-pct-sub" id="cpPctSub">0 of 11 completed</span>
+                </div>
+              </div>
+
+              <div class="t2-cp-progress-track" role="progressbar" aria-label="Profile completion percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cpProgressBar">
+                <div class="t2-cp-progress-fill" id="cpProgressFill" style="width: 0%;"></div>
+              </div>
+
+              <ul class="t2-cp-checklist" id="cpChecklist">
+                <li data-chk="identity">
+                  <span class="chk-dot" aria-hidden="true"></span>
+                  <span class="chk-lbl">Identity &amp; DOB</span>
+                  <span class="chk-count" id="cpChkIdentityCount">0/5</span>
+                </li>
+                <li data-chk="address">
+                  <span class="chk-dot" aria-hidden="true"></span>
+                  <span class="chk-lbl">US Residential Address</span>
+                  <span class="chk-count" id="cpChkAddressCount">0/4</span>
+                </li>
+                <li data-chk="contact">
+                  <span class="chk-dot" aria-hidden="true"></span>
+                  <span class="chk-lbl">Contact Info</span>
+                  <span class="chk-count" id="cpChkContactCount">0/2</span>
+                </li>
+                <li data-chk="insurance">
+                  <span class="chk-dot" aria-hidden="true"></span>
+                  <span class="chk-lbl">Insurance Information</span>
+                  <span class="chk-count" id="cpChkInsuranceCount">Optional</span>
+                </li>
+                <li data-chk="access">
+                  <span class="chk-dot" aria-hidden="true"></span>
+                  <span class="chk-lbl">Portal Access &amp; Consent</span>
+                  <span class="chk-count" id="cpChkAccessCount">Off</span>
+                </li>
+                <li data-chk="medical">
+                  <span class="chk-dot" aria-hidden="true"></span>
+                  <span class="chk-lbl">Medical History</span>
+                  <span class="chk-count" id="cpChkMedicalCount">Optional</span>
+                </li>
+              </ul>
+
+              <div class="t2-cp-ready-pill" id="cpReadyBadge">Complete required fields to save</div>
+            </div>
+          </aside>
+        </form>
       </section>
 
       <!-- VIEW: MEDICAL SEARCH -->
@@ -496,6 +1401,16 @@
           </div>
         </div>
         <div class="settings-panel">
+          <div class="settings-row">
+            <div>
+              <h3>Dashboard theme</h3>
+              <p>Switch between Theme 1 (Classic Ojas) and Theme 2 (Modern Bento).</p>
+            </div>
+            <div class="theme-switcher" role="group" aria-label="Dashboard theme preference">
+              <button type="button" class="theme-opt is-active" data-set-theme="theme1" aria-pressed="true">Theme 1</button>
+              <button type="button" class="theme-opt" data-set-theme="theme2" aria-pressed="false">Theme 2</button>
+            </div>
+          </div>
           <div class="settings-row">
             <div>
               <h3>Notifications</h3>

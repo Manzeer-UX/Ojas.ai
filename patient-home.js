@@ -109,7 +109,12 @@
   const profileHeading = document.getElementById('profileHeading');
   const profileEmailText = document.getElementById('profileEmailText');
 
+  const t2Greeting = document.getElementById('t2Greeting');
+  const t2HeroName = document.getElementById('t2HeroName');
+
   if (welcomeHeading) welcomeHeading.textContent = `Hi ${firstName}, how can I help today?`;
+  if (t2Greeting) t2Greeting.textContent = `Good morning ${firstName}`;
+  if (t2HeroName) t2HeroName.textContent = displayName.replace(/^Test\s+/i, '');
   if (userAvatar) userAvatar.textContent = initials;
   if (userDisplayName) userDisplayName.textContent = displayName;
   if (userPopoverName) userPopoverName.textContent = displayName;
@@ -133,17 +138,47 @@
   // Mobile sidebar rail
   const dashRail = document.getElementById('dashRail');
   const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+  const t2SidebarToggleBtn = document.getElementById('t2SidebarToggleBtn');
+  const syncT2SidebarToggleState = () => {
+    if (!t2SidebarToggleBtn) return;
+    const isMobile = window.matchMedia('(max-width: 960px)').matches;
+    const isOpen = isMobile
+      ? Boolean(dashRail?.classList.contains('is-open'))
+      : !document.body.classList.contains('t2-rail-collapsed');
+    t2SidebarToggleBtn.setAttribute('aria-expanded', String(isOpen));
+    t2SidebarToggleBtn.classList.toggle('is-closed', !isOpen);
+    const label = isOpen ? 'Close side menu' : 'Open side menu';
+    t2SidebarToggleBtn.setAttribute('aria-label', label);
+    t2SidebarToggleBtn.title = label;
+    if (dashRail) {
+      dashRail.inert = false;
+    }
+  };
   const openRail = () => {
     dashRail?.classList.add('is-open');
     if (sidebarBackdrop) sidebarBackdrop.hidden = false;
+    syncT2SidebarToggleState();
   };
   const closeRail = () => {
     dashRail?.classList.remove('is-open');
     if (sidebarBackdrop) sidebarBackdrop.hidden = true;
+    syncT2SidebarToggleState();
   };
   document.getElementById('mobileMenuBtn')?.addEventListener('click', openRail);
   document.getElementById('sidebarCloseBtn')?.addEventListener('click', closeRail);
   sidebarBackdrop?.addEventListener('click', closeRail);
+  t2SidebarToggleBtn?.addEventListener('click', () => {
+    const isMobile = window.matchMedia('(max-width: 960px)').matches;
+    if (isMobile) {
+      if (dashRail?.classList.contains('is-open')) closeRail();
+      else openRail();
+      return;
+    }
+    document.body.classList.toggle('t2-rail-collapsed');
+    syncT2SidebarToggleState();
+  });
+  window.addEventListener('resize', syncT2SidebarToggleState);
+  syncT2SidebarToggleState();
 
   // Popovers
   const notifBtn = document.getElementById('notifBtn');
@@ -194,6 +229,8 @@
 
   const VIEW_LABELS = {
     home: '',
+    't2-dashboard': 'Dashboard',
+    't2-create-profile': 'Create Profile',
     records: 'Records',
     appointments: 'Appointments',
     medications: 'Medications',
@@ -204,26 +241,36 @@
     settings: 'Settings',
   };
   const topbarViewLabel = document.getElementById('topbarViewLabel');
+  const t2TopbarHeading = document.getElementById('t2TopbarHeading');
 
   const switchView = (target) => {
-    document.body.dataset.activeView = target;
+    const activeTheme = document.body.dataset.theme || 'theme1';
+    const resolved = activeTheme === 'theme1' && target === 't2-dashboard' ? 'home' : target;
+    document.body.dataset.activeView = resolved;
     views.forEach((v) => {
-      const active = v.id === `view-${target}`;
+      const active = v.id === `view-${resolved}`;
       v.hidden = !active;
       v.classList.toggle('is-active', active);
     });
+    const railTarget = resolved === 't2-create-profile' ? 'profile' : resolved;
     railLinks.forEach((link) => {
-      link.classList.toggle('is-active', link.dataset.nav === target);
+      const isAct = link.dataset.nav === railTarget;
+      link.classList.toggle('is-active', isAct);
+      if (isAct) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
     });
     if (topbarViewLabel) {
-      const label = VIEW_LABELS[target] || '';
+      const label = VIEW_LABELS[resolved] || '';
       topbarViewLabel.textContent = label;
       topbarViewLabel.hidden = !label;
     }
-    document.getElementById('searchBtn')?.classList.toggle('is-active', target === 'search');
+    if (t2TopbarHeading) {
+      t2TopbarHeading.hidden = !(activeTheme === 'theme2' && resolved === 't2-create-profile');
+    }
+    document.getElementById('searchBtn')?.classList.toggle('is-active', resolved === 'search');
     closeRail();
     closePopovers();
-    if (target === 'search') {
+    if (resolved === 'search') {
       setTimeout(() => document.getElementById('medSearchInput')?.focus(), 40);
     }
   };
@@ -232,6 +279,111 @@
     el.addEventListener('click', () => {
       if (el.dataset.nav) switchView(el.dataset.nav);
     });
+  });
+
+  // Theme 1 / Theme 2 switcher
+  const THEME_KEY = 'ojas_patient_theme';
+  const themeButtons = document.querySelectorAll('[data-set-theme]');
+
+  const applyTheme = (theme, { notify = false } = {}) => {
+    const next = theme === 'theme2' ? 'theme2' : 'theme1';
+    document.body.dataset.theme = next;
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+    themeButtons.forEach((btn) => {
+      const active = btn.dataset.setTheme === next;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    const currentView = document.body.dataset.activeView || 'home';
+    if (next === 'theme2' && currentView === 'home') {
+      switchView('t2-dashboard');
+    } else if (next === 'theme1' && currentView === 't2-dashboard') {
+      switchView('home');
+    } else if (next === 'theme1' && currentView === 't2-create-profile') {
+      switchView('profile');
+    }
+    if (t2TopbarHeading) {
+      const cur = document.body.dataset.activeView || 'home';
+      t2TopbarHeading.hidden = !(next === 'theme2' && cur === 't2-create-profile');
+    }
+    syncT2SidebarToggleState();
+    if (notify) {
+      showToast(next === 'theme2' ? 'Switched to Theme 2 (Modern Bento).' : 'Switched to Theme 1 (Classic).');
+    }
+  };
+
+  themeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyTheme(btn.dataset.setTheme, { notify: true });
+    });
+  });
+
+  (() => {
+    let initial = 'theme1';
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const qTheme = params.get('theme');
+      if (qTheme === '2' || qTheme === 'theme2') initial = 'theme2';
+      else if (qTheme === '1' || qTheme === 'theme1') initial = 'theme1';
+      else initial = localStorage.getItem(THEME_KEY) || 'theme1';
+    } catch {
+      initial = 'theme1';
+    }
+    applyTheme(initial, { notify: false });
+  })();
+
+  // Theme 2 interactive triggers
+  document.getElementById('t2SearchForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = document.getElementById('t2SearchInput')?.value.trim() || '';
+    switchView('search');
+    const mainSearch = document.getElementById('medSearchInput');
+    if (mainSearch) {
+      mainSearch.value = q;
+      document.getElementById('medSearchForm')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+  });
+
+  document.getElementById('t2AddReportBtn')?.addEventListener('click', () => {
+    switchView('records');
+    document.getElementById('uploadRecordBtn')?.click();
+  });
+
+  document.getElementById('t2AddWidgetBtn')?.addEventListener('click', () => {
+    openModal({
+      eyebrow: 'QUICK ACTIONS',
+      title: 'Add to your health dashboard',
+      html: `
+        <p style="margin-bottom:14px;color:#4a5560;">Choose an action to log or open in Theme 2:</p>
+        <div class="modal-actions" style="justify-content:flex-start;flex-wrap:wrap;">
+          <button type="button" class="btn-primary" id="t2QuickChat">Ask Ojas AI</button>
+          <button type="button" class="btn-outline" id="t2QuickUpload">Upload Lab Report</button>
+          <button type="button" class="btn-outline" id="t2QuickAppt">View Appointments</button>
+        </div>
+      `,
+    });
+    document.getElementById('t2QuickChat')?.addEventListener('click', () => {
+      closeModal();
+      switchView('home');
+    });
+    document.getElementById('t2QuickUpload')?.addEventListener('click', () => {
+      closeModal();
+      switchView('records');
+      document.getElementById('uploadRecordBtn')?.click();
+    });
+    document.getElementById('t2QuickAppt')?.addEventListener('click', () => {
+      closeModal();
+      switchView('appointments');
+    });
+  });
+
+  document.getElementById('t2JoinCallBtn')?.addEventListener('click', () => {
+    openTalkModal();
   });
 
   // Family member sync (Top dropdown <-> Right widget member rows <-> Dashboard subtitle)
@@ -1570,11 +1722,16 @@
       const el = document.getElementById(id);
       if (el) el.textContent = String(n);
     };
+    const labCount = recordsData.filter((r) => r.type === 'Lab report').length;
+    const rxCount = recordsData.filter((r) => r.type === 'Prescription').length;
     set('countAll', recordsData.length);
-    set('countLab', recordsData.filter((r) => r.type === 'Lab report').length);
-    set('countRx', recordsData.filter((r) => r.type === 'Prescription').length);
+    set('countLab', labCount);
+    set('countRx', rxCount);
     set('countImg', recordsData.filter((r) => r.type === 'Imaging').length);
     set('countOther', recordsData.filter((r) => r.type === 'Other').length);
+    set('t2RecTotal', recordsData.length);
+    set('t2RecLab', labCount);
+    set('t2RecRx', rxCount);
   };
 
   const openUploadRecordModal = () => {
@@ -1725,7 +1882,7 @@
         <article class="record-card" data-record-id="${escapeHtml(rec.id)}">
           <span class="record-icon ${icon.cls}" aria-hidden="true">${icon.svg}</span>
           <div class="record-main">
-            <h3 class="record-name" title="${escapeHtml(rec.name)}">${escapeHtml(rec.name)}</h3>
+            <h2 class="record-name" title="${escapeHtml(rec.name)}">${escapeHtml(rec.name)}</h2>
             <div class="record-meta">
               <span class="record-type-pill">${escapeHtml(rec.type)}</span>
               ${multiBadge}
@@ -2367,36 +2524,117 @@
       id: 'prof-me',
       isPrimary: true,
       name: displayName,
+      firstName: firstName || 'Asha',
+      middleName: '',
+      lastName: 'Sharma',
+      suffix: '',
       relation: 'Self',
       email,
-      phone: '',
-      dob: '',
-      gender: '',
+      phone: '(512) 555-0140',
+      dob: '04/18/1992',
+      gender: 'Female',
       bloodGroup: '',
-      notes: '',
+      sameAddress: false,
+      address1: '742 Evergreen Terrace',
+      address2: 'Apt 4B',
+      city: 'Austin',
+      state: 'TX',
+      zip: '78701',
+      address: '742 Evergreen Terrace, Apt 4B, Austin, TX 78701',
+      language: 'English',
+      emergencyContact: false,
+      portalAccess: true,
+      accessLevel: 'Full access',
+      authDocName: '',
+      consent: true,
+      insProvider: 'Blue Cross Blue Shield',
+      insMemberId: 'BCBS-8841209',
+      insGroupNum: 'GRP-44820',
+      insPlanType: 'PPO',
+      insSubscriberRel: 'Self',
+      insEffectiveDate: '01/01/2026',
+      insCardName: '',
+      conditions: ['Diabetes'],
+      allergies: ['Penicillin'],
+      noKnownAllergies: false,
+      avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=160&h=160&q=80',
+      notes: 'Primary account holder.',
     },
     {
       id: 'prof-aarav',
       isPrimary: false,
-      name: 'Aarav',
-      relation: 'Family member',
+      name: 'Aarav Sharma',
+      firstName: 'Aarav',
+      middleName: '',
+      lastName: 'Sharma',
+      suffix: '',
+      relation: 'Child',
       email: '',
       phone: '',
-      dob: '',
-      gender: '',
+      dob: '08/12/2016',
+      gender: 'Male',
       bloodGroup: '',
+      sameAddress: true,
+      address1: '742 Evergreen Terrace',
+      address2: 'Apt 4B',
+      city: 'Austin',
+      state: 'TX',
+      zip: '78701',
+      address: '742 Evergreen Terrace, Apt 4B, Austin, TX 78701',
+      language: 'English',
+      emergencyContact: false,
+      portalAccess: false,
+      accessLevel: '',
+      authDocName: '',
+      consent: false,
+      insProvider: 'Blue Cross Blue Shield',
+      insMemberId: 'BCBS-8841210',
+      insGroupNum: 'GRP-44820',
+      insPlanType: 'PPO',
+      insSubscriberRel: 'Parent',
+      insEffectiveDate: '01/01/2026',
+      insCardName: '',
+      conditions: [],
+      allergies: [],
+      noKnownAllergies: true,
+      avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=160&h=160&q=80',
       notes: 'Linked under your family care workspace.',
     },
     {
       id: 'prof-sunita',
       isPrimary: false,
-      name: 'Sunita',
-      relation: 'Family member',
+      name: 'Sunita Sharma',
+      firstName: 'Sunita',
+      middleName: '',
+      lastName: 'Sharma',
+      suffix: '',
+      relation: 'Parent',
       email: '',
-      phone: '',
-      dob: '',
-      gender: '',
+      phone: '(512) 555-0182',
+      dob: '11/03/1962',
+      gender: 'Female',
       bloodGroup: '',
+      sameAddress: true,
+      address1: '742 Evergreen Terrace',
+      address2: 'Apt 4B',
+      city: 'Austin',
+      state: 'TX',
+      zip: '78701',
+      address: '742 Evergreen Terrace, Apt 4B, Austin, TX 78701',
+      language: 'English',
+      emergencyContact: true,
+      portalAccess: false,
+      accessLevel: '',
+      authDocName: '',
+      consent: false,
+      insProvider: 'Medicare',
+      insMemberId: 'MED-5591032',
+      insGroupNum: '',
+      insPlanType: 'Medicare',
+      insSubscriberRel: 'Self',
+      insEffectiveDate: '01/01/2025',
+      insCardName: '',
+      avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=160&h=160&q=80',
       notes: 'Linked under your family care workspace.',
     },
   ];
@@ -2566,40 +2804,157 @@
     });
   };
 
+  const openViewProfileModal = (p) => {
+    const init = getInitials(p.isPrimary && p.name.startsWith('Test ') ? p.name.slice(5) : p.name);
+    const avatarHtml = p.avatarUrl
+      ? `<img src="${escapeHtml(p.avatarUrl)}" alt="${escapeHtml(p.name)}" />`
+      : escapeHtml(init);
+    const dobFormatted = p.dob
+      ? (/^\d{2}\/\d{2}\/\d{4}$/.test(p.dob) ? p.dob : formatMedDate(p.dob))
+      : '—';
+    const row = (label, val) => `
+      <div class="t2-vp-row">
+        <dt>${escapeHtml(label)}</dt>
+        <dd>${escapeHtml(val || '—')}</dd>
+      </div>
+    `;
+    openModal({
+      eyebrow: p.isPrimary ? 'PRIMARY PROFILE' : 'FAMILY / CAREGIVER PROFILE',
+      title: p.name,
+      wide: true,
+      html: `
+        <div class="t2-vp-wrap">
+          <div class="t2-vp-head">
+            <span class="profile-avatar ${p.isPrimary ? '' : 'is-member'} t2-vp-avatar">${avatarHtml}</span>
+            <div>
+              <h4 class="t2-vp-name">${escapeHtml(p.name)}</h4>
+              <div class="t2-vp-badges">
+                <span class="tag-pill">${p.isPrimary ? 'Primary' : 'Family member'}</span>
+                ${p.relation && p.relation !== 'Family member' ? `<span class="tag-pill">${escapeHtml(p.relation)}</span>` : ''}
+                ${p.emergencyContact ? `<span class="t2-status is-done">• Emergency Contact</span>` : ''}
+                <span class="t2-status ${p.portalAccess ? 'is-done' : 'is-wait'}">• ${p.portalAccess ? `Portal: ${escapeHtml(p.accessLevel || 'Enabled')}` : 'Portal Access: Off'}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="t2-vp-grid">
+            <div class="t2-vp-sec">
+              <h5>Identity &amp; Demographics</h5>
+              <dl>
+                ${row('Relationship', p.relation)}
+                ${row('Date of Birth', dobFormatted)}
+                ${row('Sex / Gender', p.gender)}
+                ${row('Blood group', p.bloodGroup)}
+                ${row('Preferred Language', p.language)}
+                ${row('SSN (last 4)', p.ssnLast4 ? `•••-••-${p.ssnLast4}` : '—')}
+              </dl>
+            </div>
+            <div class="t2-vp-sec">
+              <h5>Contact &amp; Access</h5>
+              <dl>
+                ${row('Email', p.email)}
+                ${row('Mobile / Phone', p.phone)}
+                ${row('Address', p.address)}
+                ${row('Emergency Contact', p.emergencyContact ? 'Yes' : 'No')}
+                ${row('Authorization Doc', p.authDocName)}
+                ${row('Notes', p.notes)}
+              </dl>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-outline" id="vpEditBtn">Edit profile</button>
+            <button type="button" class="btn-primary" id="vpDoneBtn">Done</button>
+          </div>
+        </div>
+      `,
+    });
+    document.getElementById('vpDoneBtn')?.addEventListener('click', closeModal);
+    document.getElementById('vpEditBtn')?.addEventListener('click', () => openProfileFormModal(p));
+  };
+
+  let openT2ProfileScreen = null;
+
   const renderProfiles = () => {
     if (!profileGrid) return;
     profileGrid.innerHTML = profilesData.map((p) => {
       const init = getInitials(p.isPrimary && p.name.startsWith('Test ') ? p.name.slice(5) : p.name);
       const displayLabel = p.isPrimary ? `Me (${p.name})` : p.name;
-      const details = [];
-      if (p.email) details.push(['Email', p.email]);
-      if (p.phone) details.push(['Phone', p.phone]);
-      if (p.dob) details.push(['DOB', formatMedDate(p.dob)]);
-      if (p.gender) details.push(['Gender', p.gender]);
-      if (p.bloodGroup) details.push(['Blood group', p.bloodGroup]);
-      const detailsHtml = details.length
-        ? details.map(([k, v]) => `
-            <div class="profile-detail-row">
-              <span class="profile-detail-label">${escapeHtml(k)}</span>
-              <span class="profile-detail-value">${escapeHtml(v)}</span>
-            </div>
-          `).join('')
-        : `<p style="font-size:12.5px;color:#566e88;">${escapeHtml(p.notes || 'Linked under your family care workspace.')}</p>`;
+      const dobDisplay = p.dob
+        ? (/^\d{2}\/\d{2}\/\d{4}$/.test(p.dob) ? p.dob : formatMedDate(p.dob))
+        : '—';
+      const phoneDisplay = p.phone || 'Not added';
+      const sexDisplay = p.gender || '—';
+      const langDisplay = p.language || 'English';
+      const emailDisplay = p.email || 'No email added';
+      const addrDisplay = p.address || 'No address added';
+      const insDisplay = p.insProvider
+        ? [p.insProvider, p.insPlanType].filter(Boolean).join(' · ')
+        : 'No insurance added';
+
+      const avatarInner = p.avatarUrl
+        ? `<img src="${escapeHtml(p.avatarUrl)}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src='assets/default-avatar.svg';" />`
+        : escapeHtml(init);
 
       return `
         <article class="profile-card">
           <div class="profile-card-head">
-            <span class="profile-avatar ${p.isPrimary ? '' : 'is-member'}" aria-hidden="true">${escapeHtml(init)}</span>
+            <span class="profile-avatar ${p.isPrimary ? '' : 'is-member'}" aria-hidden="${p.avatarUrl ? 'false' : 'true'}">${avatarInner}</span>
             <div class="profile-head-info">
-              <h3 class="profile-name" title="${escapeHtml(displayLabel)}">${escapeHtml(displayLabel)}</h3>
+              <h2 class="profile-name" title="${escapeHtml(displayLabel)}">${escapeHtml(displayLabel)}</h2>
               <div class="profile-role-row">
                 <span class="tag-pill">${p.isPrimary ? 'Primary' : 'Family member'}</span>
                 ${!p.isPrimary && p.relation && p.relation !== 'Family member' ? `<span class="profile-relation">${escapeHtml(p.relation)}</span>` : ''}
               </div>
             </div>
           </div>
-          <div class="profile-details">${detailsHtml}</div>
+
+          <div class="prof-summary-body">
+            <div class="prof-mini-grid">
+              <div class="prof-mini-tile">
+                <span class="prof-mini-lbl">Date of Birth</span>
+                <strong class="prof-mini-val">${escapeHtml(dobDisplay)}</strong>
+              </div>
+              <div class="prof-mini-tile">
+                <span class="prof-mini-lbl">Sex / Gender</span>
+                <strong class="prof-mini-val">${escapeHtml(sexDisplay)}</strong>
+              </div>
+              <div class="prof-mini-tile">
+                <span class="prof-mini-lbl">Phone</span>
+                <strong class="prof-mini-val">${escapeHtml(phoneDisplay)}</strong>
+              </div>
+              <div class="prof-mini-tile">
+                <span class="prof-mini-lbl">Language</span>
+                <strong class="prof-mini-val">${escapeHtml(langDisplay)}</strong>
+              </div>
+            </div>
+
+            <div class="prof-info-lines">
+              <div class="prof-info-line" title="${escapeHtml(emailDisplay)}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
+                <span class="${p.email ? '' : 'is-empty'}">${escapeHtml(emailDisplay)}</span>
+              </div>
+              <div class="prof-info-line" title="${escapeHtml(addrDisplay)}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span class="${p.address ? '' : 'is-empty'}">${escapeHtml(addrDisplay)}</span>
+              </div>
+              <div class="prof-info-line" title="${escapeHtml(insDisplay)}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                <span class="${p.insProvider ? '' : 'is-empty'}">${escapeHtml(insDisplay)}</span>
+              </div>
+            </div>
+
+            <div class="prof-status-strip">
+              <span class="t2-status ${p.portalAccess ? 'is-done' : 'is-wait'}">• ${p.portalAccess ? `Portal: ${escapeHtml(p.accessLevel || 'Enabled')}` : 'Portal: Off'}</span>
+              ${p.emergencyContact ? `<span class="t2-status is-done">• Emergency Contact</span>` : ''}
+            </div>
+          </div>
+
           <div class="profile-card-actions">
+            <button type="button" class="rec-btn btn-view-profile" data-prof-view="${escapeHtml(p.id)}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>View profile</span>
+            </button>
             <button type="button" class="rec-btn rec-btn-ask btn-edit-profile" data-prof-edit="${escapeHtml(p.id)}">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
               <span>Edit profile</span>
@@ -2610,10 +2965,27 @@
       `;
     }).join('');
 
+    profileGrid.querySelectorAll('[data-prof-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = profilesData.find((x) => x.id === btn.dataset.profView);
+        if (!p) return;
+        if (document.body.dataset.theme === 'theme2' && typeof openT2ProfileScreen === 'function') {
+          openT2ProfileScreen(p, 'view');
+          return;
+        }
+        openViewProfileModal(p);
+      });
+    });
+
     profileGrid.querySelectorAll('[data-prof-edit]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const p = profilesData.find((x) => x.id === btn.dataset.profEdit);
-        if (p) openProfileFormModal(p);
+        if (!p) return;
+        if (document.body.dataset.theme === 'theme2' && typeof openT2ProfileScreen === 'function') {
+          openT2ProfileScreen(p, 'edit');
+          return;
+        }
+        openProfileFormModal(p);
       });
     });
 
@@ -2636,8 +3008,1341 @@
     });
   };
 
-  document.getElementById('addProfileBtn')?.addEventListener('click', () => openProfileFormModal());
+  document.getElementById('addProfileBtn')?.addEventListener('click', () => {
+    if (document.body.dataset.theme === 'theme2' && typeof openT2ProfileScreen === 'function') {
+      openT2ProfileScreen(null, 'create');
+      return;
+    }
+    openProfileFormModal();
+  });
+  document.querySelectorAll('[data-nav="t2-create-profile"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openT2ProfileScreen?.(null, 'create');
+    });
+  });
   renderProfiles();
+
+  // Theme 2 Create Profile Form (22-field validation + live preview)
+  (() => {
+    const form = document.getElementById('t2CreateProfileForm');
+    if (!form) return;
+
+    const US_STATES_AND_TERRITORIES = [
+      ['AL', 'Alabama'], ['AK', 'Alaska'], ['AZ', 'Arizona'], ['AR', 'Arkansas'],
+      ['CA', 'California'], ['CO', 'Colorado'], ['CT', 'Connecticut'], ['DE', 'Delaware'],
+      ['DC', 'District of Columbia'], ['FL', 'Florida'], ['GA', 'Georgia'], ['HI', 'Hawaii'],
+      ['ID', 'Idaho'], ['IL', 'Illinois'], ['IN', 'Indiana'], ['IA', 'Iowa'],
+      ['KS', 'Kansas'], ['KY', 'Kentucky'], ['LA', 'Louisiana'], ['ME', 'Maine'],
+      ['MD', 'Maryland'], ['MA', 'Massachusetts'], ['MI', 'Michigan'], ['MN', 'Minnesota'],
+      ['MS', 'Mississippi'], ['MO', 'Missouri'], ['MT', 'Montana'], ['NE', 'Nebraska'],
+      ['NV', 'Nevada'], ['NH', 'New Hampshire'], ['NJ', 'New Jersey'], ['NM', 'New Mexico'],
+      ['NY', 'New York'], ['NC', 'North Carolina'], ['ND', 'North Dakota'], ['OH', 'Ohio'],
+      ['OK', 'Oklahoma'], ['OR', 'Oregon'], ['PA', 'Pennsylvania'], ['RI', 'Rhode Island'],
+      ['SC', 'South Carolina'], ['SD', 'South Dakota'], ['TN', 'Tennessee'], ['TX', 'Texas'],
+      ['UT', 'Utah'], ['VT', 'Vermont'], ['VA', 'Virginia'], ['WA', 'Washington'],
+      ['WV', 'West Virginia'], ['WI', 'Wisconsin'], ['WY', 'Wyoming'],
+      ['AS', 'American Samoa'], ['GU', 'Guam'], ['MP', 'Northern Mariana Islands'],
+      ['PR', 'Puerto Rico'], ['VI', 'U.S. Virgin Islands'],
+    ];
+
+    const PATIENT_ADDRESS = {
+      address1: '742 Evergreen Terrace',
+      address2: 'Apt 4B',
+      city: 'Austin',
+      state: 'TX',
+      zip: '78701',
+    };
+
+    const NAME_RE = /^[A-Za-z\s'-]+$/;
+    const ZIP_RE = /^\d{5}(-\d{4})?$/;
+    const AUTH_DOC_EXT_RE = /\.(pdf|png|jpe?g)$/i;
+
+    const firstEl = document.getElementById('cpFirstName');
+    const middleEl = document.getElementById('cpMiddleName');
+    const lastEl = document.getElementById('cpLastName');
+    const suffixEl = document.getElementById('cpSuffix');
+    const dobEl = document.getElementById('cpDob');
+    const sexEl = document.getElementById('cpSex');
+    const relEl = document.getElementById('cpRelationship');
+    const ssnEl = document.getElementById('cpSsn');
+    const ssnToggleBtn = document.getElementById('cpSsnToggle');
+    const langEl = document.getElementById('cpLanguage');
+    const mobileEl = document.getElementById('cpMobile');
+    const mobileReqTag = document.getElementById('cpMobileReqTag');
+    const emailEl = document.getElementById('cpEmail');
+    const emailReqTag = document.getElementById('cpEmailReqTag');
+    const sameAddrEl = document.getElementById('cpSameAddress');
+    const addr1El = document.getElementById('cpAddress1');
+    const addr2El = document.getElementById('cpAddress2');
+    const cityEl = document.getElementById('cpCity');
+    const stateEl = document.getElementById('cpState');
+    const zipEl = document.getElementById('cpZip');
+    const insProviderEl = document.getElementById('cpInsProvider');
+    const insMemberIdEl = document.getElementById('cpInsMemberId');
+    const insGroupNumEl = document.getElementById('cpInsGroupNum');
+    const insPlanTypeEl = document.getElementById('cpInsPlanType');
+    const insSubscriberRelEl = document.getElementById('cpInsSubscriberRel');
+    const insEffectiveDateEl = document.getElementById('cpInsEffectiveDate');
+    const insProvReqTag = document.getElementById('cpInsProvReqTag');
+    const insMemReqTag = document.getElementById('cpInsMemReqTag');
+    const insCardFileEl = document.getElementById('cpInsCardFile');
+    const insCardBtn = document.getElementById('cpInsCardBtn');
+    const insCardLabel = document.getElementById('cpInsCardLabel');
+    const insCardClear = document.getElementById('cpInsCardClear');
+    const insUploadBoxEl = document.getElementById('cpInsUploadBox');
+    const emergencyEl = document.getElementById('cpEmergency');
+    const portalAccessEl = document.getElementById('cpPortalAccess');
+    const accessPanelEl = document.getElementById('cpAccessPanel');
+    const accessLevelEl = document.getElementById('cpAccessLevel');
+    const authDocEl = document.getElementById('cpAuthDoc');
+    const authDocBtn = document.getElementById('cpAuthDocBtn');
+    const cpTabBtns = Array.from(document.querySelectorAll('#cpTabsBar [data-cp-tab]'));
+    const cpTabPanels = Array.from(form.querySelectorAll('[data-cp-panel]'));
+    let activeCpTab = 'identity';
+
+    const setCpTab = (tabKey) => {
+      const target = cpTabBtns.some((b) => b.dataset.cpTab === tabKey) ? tabKey : 'identity';
+      activeCpTab = target;
+      cpTabBtns.forEach((btn) => {
+        const isOn = btn.dataset.cpTab === target;
+        btn.classList.toggle('is-active', isOn);
+        btn.setAttribute('aria-selected', String(isOn));
+        btn.tabIndex = isOn ? 0 : -1;
+      });
+      cpTabPanels.forEach((panel) => {
+        panel.hidden = panel.dataset.cpPanel !== target;
+      });
+    };
+
+    cpTabBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        setCpTab(btn.dataset.cpTab);
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (!cpTabBtns.length) return;
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % cpTabBtns.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + cpTabBtns.length) % cpTabBtns.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = cpTabBtns.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          const nextBtn = cpTabBtns[nextIdx];
+          setCpTab(nextBtn.dataset.cpTab);
+          nextBtn.focus();
+        }
+      });
+    });
+
+    const checklistTabMap = {
+      identity: 'identity',
+      address: 'contact',
+      contact: 'contact',
+      insurance: 'insurance',
+      access: 'access',
+      medical: 'medical',
+    };
+    document.querySelectorAll('#cpChecklist li[data-chk]').forEach((item) => {
+      item.setAttribute('tabindex', '0');
+      item.setAttribute('role', 'button');
+      const jump = () => {
+        const targetTab = checklistTabMap[item.dataset.chk];
+        if (targetTab) setCpTab(targetTab);
+      };
+      item.addEventListener('click', jump);
+      item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          jump();
+        }
+      });
+    });
+    const authDocLabel = document.getElementById('cpAuthDocLabel');
+    const authDocClear = document.getElementById('cpAuthDocClear');
+    const uploadBoxEl = document.getElementById('cpUploadBox');
+    const consentEl = document.getElementById('cpConsent');
+    const consentRowEl = document.getElementById('cpConsentRow');
+    const formStatusEl = document.getElementById('cpFormStatus');
+    const cpBreadcrumbCurrent = document.getElementById('cpBreadcrumbCurrent');
+    const cpPageTitle = document.getElementById('cpPageTitle');
+    const cpPageSub = document.getElementById('cpPageSub');
+    const cpResetBtn = document.getElementById('cpResetBtn');
+    const cpCancelBtn = document.getElementById('cpCancelBtn');
+    const cpSwitchToEditBtn = document.getElementById('cpSwitchToEditBtn');
+    const cpSubmitBtn = document.getElementById('cpSubmitBtn');
+    const avatarFileEl = document.getElementById('cpAvatarFile');
+    const photoTileBtn = document.getElementById('cpPhotoTileBtn');
+    const uploadPhotoBtn = document.getElementById('cpUploadPhotoBtn');
+    const condPresetListEl = document.getElementById('cpCondPresetList');
+    const condCustomListEl = document.getElementById('cpCondCustomList');
+    const condInputEl = document.getElementById('cpCondInput');
+    const condAddBtn = document.getElementById('cpCondAddBtn');
+    const condErrorEl = document.getElementById('cpCondError');
+    const noKnownAllergiesEl = document.getElementById('cpNoKnownAllergies');
+    const allergyTagsEl = document.getElementById('cpAllergyTags');
+    const allergySelectEl = document.getElementById('cpAllergySelect');
+    const allergyAddBtn = document.getElementById('cpAllergyAddBtn');
+    const allergyOtherWrap = document.getElementById('cpAllergyOtherWrap');
+    const allergyOtherInputEl = document.getElementById('cpAllergyOtherInput');
+    const allergyErrorEl = document.getElementById('cpAllergyError');
+
+    const MAX_MED_ITEMS = 30;
+    const PRESET_CONDITIONS = Array.from(condPresetListEl?.querySelectorAll('[data-cond]') || []).map(
+      (btn) => btn.dataset.cond
+    );
+    let selectedConditions = [];
+    let selectedAllergies = [];
+
+    const setMedError = (errEl, msg) => {
+      if (!errEl) return;
+      errEl.textContent = msg || '';
+      errEl.hidden = !msg;
+    };
+
+    const syncAllergyControlsDisabled = () => {
+      const readOnly = form.classList.contains('is-readonly');
+      const nkda = Boolean(noKnownAllergiesEl?.checked);
+      if (allergySelectEl) allergySelectEl.disabled = readOnly || nkda;
+      if (allergyOtherInputEl) allergyOtherInputEl.disabled = readOnly || nkda;
+      if (allergyAddBtn) allergyAddBtn.disabled = readOnly || nkda;
+    };
+
+    const renderMedicalHistoryUI = () => {
+      const readOnly = form.classList.contains('is-readonly');
+      const presetLower = new Set(PRESET_CONDITIONS.map((c) => c.toLowerCase()));
+      const selectedLower = new Set(selectedConditions.map((c) => c.toLowerCase()));
+
+      condPresetListEl?.querySelectorAll('[data-cond]').forEach((btn) => {
+        const isSel = selectedLower.has((btn.dataset.cond || '').toLowerCase());
+        btn.classList.toggle('is-selected', isSel);
+        btn.setAttribute('aria-pressed', String(isSel));
+        btn.disabled = readOnly;
+      });
+
+      const customConditions = selectedConditions.filter((c) => !presetLower.has(c.toLowerCase()));
+      if (condCustomListEl) {
+        condCustomListEl.innerHTML = customConditions
+          .map(
+            (cond) => `
+              <span class="t2-med-tag is-condition">
+                <span>${escapeHtml(cond)}</span>
+                <button type="button" class="t2-med-tag-remove" data-remove-cond="${escapeHtml(cond)}" aria-label="Remove ${escapeHtml(cond)} condition"${readOnly ? ' hidden' : ''}>×</button>
+              </span>
+            `
+          )
+          .join('');
+        condCustomListEl.hidden = customConditions.length === 0;
+        condCustomListEl.querySelectorAll('[data-remove-cond]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = (btn.dataset.removeCond || '').toLowerCase();
+            selectedConditions = selectedConditions.filter((c) => c.toLowerCase() !== target);
+            setMedError(condErrorEl, '');
+            renderMedicalHistoryUI();
+            updatePreviewAndChecklist();
+          });
+        });
+      }
+
+      if (allergyTagsEl) {
+        allergyTagsEl.innerHTML = selectedAllergies
+          .map(
+            (alg) => `
+              <span class="t2-med-tag is-allergy">
+                <span>${escapeHtml(alg)}</span>
+                <button type="button" class="t2-med-tag-remove" data-remove-allergy="${escapeHtml(alg)}" aria-label="Remove ${escapeHtml(alg)} allergy"${readOnly ? ' hidden' : ''}>×</button>
+              </span>
+            `
+          )
+          .join('');
+        allergyTagsEl.hidden = selectedAllergies.length === 0;
+        allergyTagsEl.querySelectorAll('[data-remove-allergy]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = (btn.dataset.removeAllergy || '').toLowerCase();
+            selectedAllergies = selectedAllergies.filter((a) => a.toLowerCase() !== target);
+            setMedError(allergyErrorEl, '');
+            renderMedicalHistoryUI();
+            updatePreviewAndChecklist();
+          });
+        });
+      }
+
+      syncAllergyControlsDisabled();
+    };
+
+    condPresetListEl?.querySelectorAll('[data-cond]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (form.classList.contains('is-readonly')) return;
+        const val = btn.dataset.cond;
+        if (!val) return;
+        setMedError(condErrorEl, '');
+        const exists = selectedConditions.some((c) => c.toLowerCase() === val.toLowerCase());
+        if (exists) {
+          selectedConditions = selectedConditions.filter((c) => c.toLowerCase() !== val.toLowerCase());
+        } else {
+          if (selectedConditions.length >= MAX_MED_ITEMS) {
+            setMedError(condErrorEl, `Maximum ${MAX_MED_ITEMS} conditions allowed.`);
+            return;
+          }
+          selectedConditions.push(val);
+        }
+        renderMedicalHistoryUI();
+        updatePreviewAndChecklist();
+      });
+    });
+
+    const addCustomCondition = () => {
+      if (form.classList.contains('is-readonly')) return;
+      const raw = (condInputEl?.value || '').trim();
+      if (!raw) {
+        setMedError(condErrorEl, 'Enter a condition name before adding.');
+        return;
+      }
+      if (raw.length < 2 || raw.length > 100) {
+        setMedError(condErrorEl, 'Condition must be between 2 and 100 characters.');
+        return;
+      }
+      if (selectedConditions.some((c) => c.toLowerCase() === raw.toLowerCase())) {
+        setMedError(condErrorEl, `"${raw}" is already added.`);
+        return;
+      }
+      if (selectedConditions.length >= MAX_MED_ITEMS) {
+        setMedError(condErrorEl, `Maximum ${MAX_MED_ITEMS} conditions allowed.`);
+        return;
+      }
+      selectedConditions.push(raw);
+      if (condInputEl) condInputEl.value = '';
+      setMedError(condErrorEl, '');
+      renderMedicalHistoryUI();
+      updatePreviewAndChecklist();
+    };
+
+    condAddBtn?.addEventListener('click', addCustomCondition);
+    condInputEl?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addCustomCondition();
+      }
+    });
+
+    allergySelectEl?.addEventListener('change', () => {
+      const isOther = allergySelectEl.value === 'Other';
+      if (allergyOtherWrap) allergyOtherWrap.hidden = !isOther;
+      setMedError(allergyErrorEl, '');
+      if (isOther) setTimeout(() => allergyOtherInputEl?.focus(), 20);
+    });
+
+    const addAllergyItem = () => {
+      if (form.classList.contains('is-readonly') || noKnownAllergiesEl?.checked) return;
+      const choice = allergySelectEl?.value || '';
+      if (!choice) {
+        setMedError(allergyErrorEl, 'Select an allergy from the list.');
+        return;
+      }
+      let valueToAdd = choice;
+      if (choice === 'Other') {
+        valueToAdd = (allergyOtherInputEl?.value || '').trim();
+        if (valueToAdd.length < 2 || valueToAdd.length > 100) {
+          setMedError(allergyErrorEl, 'Specify the allergy using 2–100 characters.');
+          allergyOtherInputEl?.focus();
+          return;
+        }
+      }
+      if (selectedAllergies.some((a) => a.toLowerCase() === valueToAdd.toLowerCase())) {
+        setMedError(allergyErrorEl, `"${valueToAdd}" is already listed.`);
+        return;
+      }
+      if (selectedAllergies.length >= MAX_MED_ITEMS) {
+        setMedError(allergyErrorEl, `Maximum ${MAX_MED_ITEMS} allergies allowed.`);
+        return;
+      }
+      selectedAllergies.push(valueToAdd);
+      if (allergySelectEl) allergySelectEl.value = '';
+      if (allergyOtherInputEl) allergyOtherInputEl.value = '';
+      if (allergyOtherWrap) allergyOtherWrap.hidden = true;
+      setMedError(allergyErrorEl, '');
+      renderMedicalHistoryUI();
+      updatePreviewAndChecklist();
+    };
+
+    allergyAddBtn?.addEventListener('click', addAllergyItem);
+    allergyOtherInputEl?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addAllergyItem();
+      }
+    });
+
+    noKnownAllergiesEl?.addEventListener('change', () => {
+      setMedError(allergyErrorEl, '');
+      if (noKnownAllergiesEl.checked) {
+        selectedAllergies = [];
+        if (allergySelectEl) allergySelectEl.value = '';
+        if (allergyOtherInputEl) allergyOtherInputEl.value = '';
+        if (allergyOtherWrap) allergyOtherWrap.hidden = true;
+      }
+      renderMedicalHistoryUI();
+      updatePreviewAndChecklist();
+    });
+    const uploadPhotoLabel = document.getElementById('cpUploadPhotoLabel');
+    const removePhotoBtn = document.getElementById('cpRemovePhotoBtn');
+    const photoImgEl = document.getElementById('cpPhotoImg');
+    const photoErrorEl = document.getElementById('cpPhotoError');
+    const DEFAULT_AVATAR_SRC = 'assets/default-avatar.svg';
+
+    let selectedAuthFile = null;
+    let existingAuthDocName = '';
+    let selectedInsCardFile = null;
+    let existingInsCardName = '';
+    let selectedAvatarDataUrl = '';
+    let activeCpMode = 'create';
+    let activeCpProfileId = null;
+    const AVATAR_EXT_RE = /\.(png|jpe?g|webp)$/i;
+    const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+
+    // Populate US states & territories
+    if (stateEl) {
+      stateEl.innerHTML =
+        '<option value="">Select state or territory</option>' +
+        US_STATES_AND_TERRITORIES.map(([code, name]) => `<option value="${code}">${name} (${code})</option>`).join('');
+    }
+
+    // Helpers for inline field errors inside .t2-cp-field
+    const setCpError = (el, msg) => {
+      if (!el) return;
+      const errId = `${el.id}-cp-err`;
+      let errEl = document.getElementById(errId);
+      const container = el.closest('.t2-cp-field') || el.parentElement;
+      if (!errEl && msg && container) {
+        errEl = document.createElement('span');
+        errEl.id = errId;
+        errEl.className = 'field-error';
+        errEl.setAttribute('role', 'alert');
+        container.appendChild(errEl);
+      }
+      if (msg) {
+        el.classList.add('is-invalid');
+        if (el === authDocEl) uploadBoxEl?.classList.add('is-invalid');
+        if (el === insCardFileEl) insUploadBoxEl?.classList.add('is-invalid');
+        el.setAttribute('aria-invalid', 'true');
+        el.setAttribute('aria-describedby', errId);
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.hidden = false;
+        }
+      } else {
+        el.classList.remove('is-invalid');
+        if (el === authDocEl) uploadBoxEl?.classList.remove('is-invalid');
+        if (el === insCardFileEl) insUploadBoxEl?.classList.remove('is-invalid');
+        el.removeAttribute('aria-invalid');
+        if (el.getAttribute('aria-describedby') === errId) el.removeAttribute('aria-describedby');
+        if (errEl) {
+          errEl.textContent = '';
+          errEl.hidden = true;
+        }
+      }
+    };
+
+    const setConsentError = (msg) => {
+      let errEl = document.getElementById('cpConsent-cp-err');
+      if (!errEl && msg && accessPanelEl) {
+        errEl = document.createElement('span');
+        errEl.id = 'cpConsent-cp-err';
+        errEl.className = 't2-cp-consent-error';
+        errEl.setAttribute('role', 'alert');
+        consentRowEl?.insertAdjacentElement('afterend', errEl);
+      }
+      consentRowEl?.classList.toggle('is-invalid', Boolean(msg));
+      if (msg) {
+        consentEl?.setAttribute('aria-invalid', 'true');
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.hidden = false;
+        }
+      } else {
+        consentEl?.removeAttribute('aria-invalid');
+        if (errEl) {
+          errEl.textContent = '';
+          errEl.hidden = true;
+        }
+      }
+    };
+
+    // Individual field validators
+    const validateFirstName = () => {
+      const v = (firstEl?.value || '').trim();
+      if (!v) return 'First Name is required.';
+      if (v.length > 50) return 'First Name must be 50 characters or fewer.';
+      if (!NAME_RE.test(v)) return 'Use letters, spaces, hyphens, or apostrophes only.';
+      return '';
+    };
+    const validateMiddleName = () => {
+      const v = (middleEl?.value || '').trim();
+      if (v.length > 50) return 'Middle Name must be 50 characters or fewer.';
+      return '';
+    };
+    const validateLastName = () => {
+      const v = (lastEl?.value || '').trim();
+      if (!v) return 'Last Name is required.';
+      if (v.length > 50) return 'Last Name must be 50 characters or fewer.';
+      if (!NAME_RE.test(v)) return 'Use letters, spaces, hyphens, or apostrophes only.';
+      return '';
+    };
+    const validateDob = () => {
+      const v = (dobEl?.value || '').trim();
+      if (!v) return 'Date of Birth is required.';
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);
+      if (!m) return 'Enter Date of Birth in MM/DD/YYYY format.';
+      const month = Number(m[1]);
+      const day = Number(m[2]);
+      const year = Number(m[3]);
+      if (month < 1 || month > 12 || year < 1900) return 'Enter a valid calendar date (MM/DD/YYYY).';
+      const dt = new Date(year, month - 1, day);
+      if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) {
+        return 'Enter a valid calendar date (MM/DD/YYYY).';
+      }
+      const today = new Date();
+      today.setHours(23, 59, 59, 999);
+      if (dt > today) return 'Date of Birth cannot be in the future.';
+      return '';
+    };
+    const validateSex = () => (!sexEl?.value ? 'Select Sex Assigned at Birth.' : '');
+    const validateRel = () => (!relEl?.value ? 'Select Relationship to Patient.' : '');
+    const validateMobile = () => {
+      const raw = (mobileEl?.value || '').trim();
+      const digits = raw.replace(/\D/g, '');
+      const needed = Boolean(emergencyEl?.checked || portalAccessEl?.checked);
+      if (!raw) return needed ? 'Mobile Number is required for Emergency Contact or Portal Access.' : '';
+      if (digits.length !== 10) return 'Enter a valid 10-digit US mobile number.';
+      return '';
+    };
+    const validateEmail = () => {
+      const v = (emailEl?.value || '').trim();
+      const needed = Boolean(portalAccessEl?.checked);
+      if (!v) return needed ? 'Email is required when Portal Access is enabled.' : '';
+      if (!EMAIL_RE.test(v)) return 'Enter a valid email address (for example, name@example.com).';
+      return '';
+    };
+    const validateAddr1 = () => {
+      const v = (addr1El?.value || '').trim();
+      if (!v) return 'Address Line 1 is required.';
+      if (v.length > 100) return 'Address Line 1 must be 100 characters or fewer.';
+      return '';
+    };
+    const validateCity = () => {
+      const v = (cityEl?.value || '').trim();
+      if (!v) return 'City is required.';
+      if (v.length > 50) return 'City must be 50 characters or fewer.';
+      return '';
+    };
+    const validateState = () => (!stateEl?.value ? 'Select a US state or territory.' : '');
+    const validateZip = () => {
+      const v = (zipEl?.value || '').trim();
+      if (!v) return 'ZIP Code is required.';
+      if (!ZIP_RE.test(v)) return 'Enter a 5-digit ZIP code or ZIP+4 (12345 or 12345-6789).';
+      return '';
+    };
+    const validateSsn = () => {
+      const v = (ssnEl?.value || '').trim();
+      if (!v) return '';
+      if (!/^\d{4}$/.test(v)) return 'SSN (last 4) must be exactly 4 digits.';
+      return '';
+    };
+    const validateAccessLevel = () => {
+      if (!portalAccessEl?.checked) return '';
+      return !accessLevelEl?.value ? 'Select an Access Level.' : '';
+    };
+    const validateAuthDoc = () => {
+      if (selectedAuthFile) {
+        if (!AUTH_DOC_EXT_RE.test(selectedAuthFile.name)) {
+          return 'Authorization Document must be a PDF, JPG, or PNG file.';
+        }
+        if (selectedAuthFile.size > MAX_FILE_BYTES) {
+          return 'Authorization Document must be 10 MB or smaller.';
+        }
+        return '';
+      }
+      const activeProf = activeCpProfileId ? profilesData.find((x) => x.id === activeCpProfileId) : null;
+      if (portalAccessEl?.checked && !existingAuthDocName && !activeProf?.isPrimary) {
+        return 'Upload an Authorization Document (PDF, JPG, or PNG, max 10 MB).';
+      }
+      return '';
+    };
+    const validateInsProvider = () => {
+      const prov = (insProviderEl?.value || '').trim();
+      const mem = (insMemberIdEl?.value || '').trim();
+      if (prov.length > 80) return 'Insurance Provider must be 80 characters or fewer.';
+      if (!prov && mem) return 'Enter Insurance Provider when Member ID is filled.';
+      return '';
+    };
+    const validateInsMemberId = () => {
+      const prov = (insProviderEl?.value || '').trim();
+      const mem = (insMemberIdEl?.value || '').trim();
+      if (mem.length > 30) return 'Member / Policy ID must be 30 characters or fewer.';
+      if (prov && !mem) return 'Member / Policy ID is required when Insurance Provider is entered.';
+      return '';
+    };
+    const validateInsEffectiveDate = () => {
+      const v = (insEffectiveDateEl?.value || '').trim();
+      if (!v) return '';
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);
+      if (!m) return 'Enter Effective Date in MM/DD/YYYY format.';
+      const month = Number(m[1]);
+      const day = Number(m[2]);
+      const year = Number(m[3]);
+      if (month < 1 || month > 12 || year < 1900) return 'Enter a valid calendar date (MM/DD/YYYY).';
+      const dt = new Date(year, month - 1, day);
+      if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) {
+        return 'Enter a valid calendar date (MM/DD/YYYY).';
+      }
+      return '';
+    };
+    const validateInsCardFile = () => {
+      if (!selectedInsCardFile) return '';
+      if (!AUTH_DOC_EXT_RE.test(selectedInsCardFile.name)) {
+        return 'Insurance Card must be a PDF, JPG, or PNG file.';
+      }
+      if (selectedInsCardFile.size > MAX_FILE_BYTES) {
+        return 'Insurance Card must be 10 MB or smaller.';
+      }
+      return '';
+    };
+    const validateConsent = () => {
+      if (!portalAccessEl?.checked) return '';
+      return consentEl?.checked ? '' : 'Consent must be checked when Grant Portal Access is enabled.';
+    };
+
+    // Update conditional indicators + readiness checklist + live completion %
+    const updatePreviewAndChecklist = () => {
+      const portalOn = Boolean(portalAccessEl?.checked);
+      // Conditional asterisks
+      if (mobileReqTag) mobileReqTag.hidden = !(emergencyEl?.checked || portalOn);
+      if (emailReqTag) emailReqTag.hidden = !portalOn;
+      portalAccessEl?.setAttribute('aria-checked', String(portalOn));
+
+      // Per-field check counts
+      const idChecks = [
+        !validateFirstName(),
+        !validateLastName(),
+        !validateDob(),
+        !validateSex(),
+        !validateRel(),
+      ];
+      const idCount = idChecks.filter(Boolean).length;
+      const identityOk = idCount === 5 && !validateMiddleName() && !validateSsn();
+
+      const addrChecks = [
+        !validateAddr1(),
+        !validateCity(),
+        !validateState(),
+        !validateZip(),
+      ];
+      const addrCount = addrChecks.filter(Boolean).length;
+      const addressOk = addrCount === 4;
+
+      const mobileFilledValid = Boolean((mobileEl?.value || '').trim()) && !validateMobile();
+      const emailFilledValid = Boolean((emailEl?.value || '').trim()) && !validateEmail();
+      const contactCount = (mobileFilledValid ? 1 : 0) + (emailFilledValid ? 1 : 0);
+      const contactRequiredOk = !validateMobile() && !validateEmail();
+      const contactOk = contactCount === 2;
+
+      const insProvFilled = Boolean((insProviderEl?.value || '').trim());
+      const insMemFilled = Boolean((insMemberIdEl?.value || '').trim());
+      const insActive = insProvFilled || insMemFilled;
+      if (insProvReqTag) insProvReqTag.hidden = !insMemFilled;
+      if (insMemReqTag) insMemReqTag.hidden = !insProvFilled;
+
+      const insValidPair = insProvFilled && insMemFilled && !validateInsProvider() && !validateInsMemberId();
+      const insOk = !validateInsProvider() && !validateInsMemberId() && !validateInsEffectiveDate() && !validateInsCardFile();
+      const insCount = (insProvFilled && !validateInsProvider() ? 1 : 0) + (insMemFilled && !validateInsMemberId() ? 1 : 0);
+
+      const accessChecks = portalOn
+        ? [!validateAccessLevel(), !validateAuthDoc(), !validateConsent()]
+        : [];
+      const accessCount = accessChecks.filter(Boolean).length;
+      const accessOk = !portalOn || accessCount === 3;
+
+      const filledChecks = idCount + addrCount + contactCount + (insActive ? insCount : 0) + accessCount;
+      const totalChecks = 5 + 4 + 2 + (insActive ? 2 : 0) + (portalOn ? 3 : 0);
+      const pct = Math.round((filledChecks / totalChecks) * 100);
+
+      const pctNumEl = document.getElementById('cpPctNum');
+      const pctSubEl = document.getElementById('cpPctSub');
+      const progBarEl = document.getElementById('cpProgressBar');
+      const progFillEl = document.getElementById('cpProgressFill');
+      const readyBadgeEl = document.getElementById('cpReadyBadge');
+
+      if (pctNumEl) pctNumEl.textContent = `${pct}%`;
+      if (pctSubEl) pctSubEl.textContent = `${filledChecks} of ${totalChecks} completed`;
+      if (progBarEl) progBarEl.setAttribute('aria-valuenow', String(pct));
+      if (progFillEl) progFillEl.style.width = `${pct}%`;
+
+      const setTxt = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = v;
+      };
+      setTxt('cpChkIdentityCount', `${idCount}/5`);
+      setTxt('cpChkAddressCount', `${addrCount}/4`);
+      setTxt('cpChkContactCount', `${contactCount}/2`);
+      setTxt('cpChkInsuranceCount', insActive ? `${insCount}/2` : 'Optional');
+      setTxt('cpChkAccessCount', portalOn ? `${accessCount}/3` : 'Off');
+
+      const nkda = Boolean(noKnownAllergiesEl?.checked);
+      const medTotal = selectedConditions.length + selectedAllergies.length;
+      const medicalRecorded = medTotal > 0 || nkda;
+      setTxt(
+        'cpChkMedicalCount',
+        medicalRecorded ? (medTotal > 0 ? `${medTotal} added` : 'NKDA') : 'Optional'
+      );
+
+      const markChk = (key, ok) => {
+        document.querySelector(`#cpChecklist li[data-chk="${key}"]`)?.classList.toggle('is-ok', ok);
+      };
+      markChk('identity', identityOk);
+      markChk('address', addressOk);
+      markChk('contact', contactOk);
+      markChk('insurance', insActive && insValidPair && insOk);
+      markChk('access', portalOn ? accessOk : false);
+      markChk('medical', medicalRecorded);
+
+      const markTabDone = (tabKey, ok) => {
+        cpTabBtns.find((btn) => btn.dataset.cpTab === tabKey)?.classList.toggle('is-complete', ok);
+      };
+      markTabDone('identity', identityOk);
+      markTabDone('contact', addressOk && contactOk);
+      markTabDone('insurance', insActive && insValidPair && insOk);
+      markTabDone('access', portalOn && accessOk);
+      markTabDone('medical', medicalRecorded);
+
+      const allRequiredOk = identityOk && addressOk && contactRequiredOk && insOk && accessOk;
+      if (readyBadgeEl) {
+        readyBadgeEl.classList.toggle('is-ready', allRequiredOk);
+        readyBadgeEl.textContent = allRequiredOk
+          ? '✓ Ready to save profile'
+          : `Complete required fields (${pct}% filled)`;
+      }
+
+      if (formStatusEl && !formStatusEl.hidden && allRequiredOk) {
+        formStatusEl.textContent = '';
+        formStatusEl.hidden = true;
+      }
+    };
+
+    // Input masks & toggles
+    const maskMmDdYyyy = (inputEl) => {
+      inputEl?.addEventListener('input', () => {
+        const digits = inputEl.value.replace(/\D/g, '').slice(0, 8);
+        let formatted = digits;
+        if (digits.length > 4) formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+        else if (digits.length > 2) formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+        inputEl.value = formatted;
+      });
+    };
+    maskMmDdYyyy(dobEl);
+    maskMmDdYyyy(insEffectiveDateEl);
+
+    mobileEl?.addEventListener('input', () => {
+      const digits = mobileEl.value.replace(/\D/g, '').slice(0, 10);
+      if (digits.length > 6) mobileEl.value = `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+      else if (digits.length > 3) mobileEl.value = `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+      else mobileEl.value = digits;
+    });
+
+    ssnEl?.addEventListener('input', () => {
+      ssnEl.value = ssnEl.value.replace(/\D/g, '').slice(0, 4);
+    });
+
+    ssnToggleBtn?.addEventListener('click', () => {
+      if (!ssnEl) return;
+      const showing = ssnEl.type === 'text';
+      ssnEl.type = showing ? 'password' : 'text';
+      ssnToggleBtn.textContent = showing ? 'Show' : 'Hide';
+      ssnToggleBtn.setAttribute('aria-pressed', String(!showing));
+    });
+
+    sameAddrEl?.addEventListener('change', () => {
+      if (sameAddrEl.checked) {
+        if (addr1El) addr1El.value = PATIENT_ADDRESS.address1;
+        if (addr2El) addr2El.value = PATIENT_ADDRESS.address2;
+        if (cityEl) cityEl.value = PATIENT_ADDRESS.city;
+        if (stateEl) stateEl.value = PATIENT_ADDRESS.state;
+        if (zipEl) zipEl.value = PATIENT_ADDRESS.zip;
+        setCpError(addr1El, '');
+        setCpError(cityEl, '');
+        setCpError(stateEl, '');
+        setCpError(zipEl, '');
+      }
+      updatePreviewAndChecklist();
+    });
+
+    portalAccessEl?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        portalAccessEl.checked = !portalAccessEl.checked;
+        portalAccessEl.dispatchEvent(new Event('change'));
+      }
+    });
+
+    portalAccessEl?.addEventListener('change', () => {
+      const on = Boolean(portalAccessEl.checked);
+      if (accessPanelEl) accessPanelEl.hidden = !on;
+      if (!on) {
+        setCpError(accessLevelEl, '');
+        setCpError(authDocEl, '');
+        setConsentError('');
+        if (!emergencyEl?.checked) setCpError(mobileEl, '');
+        setCpError(emailEl, '');
+      }
+      updatePreviewAndChecklist();
+    });
+
+    emergencyEl?.addEventListener('change', () => {
+      if (!emergencyEl.checked && !portalAccessEl?.checked) setCpError(mobileEl, '');
+      updatePreviewAndChecklist();
+    });
+
+    authDocBtn?.addEventListener('click', () => authDocEl?.click());
+    authDocEl?.addEventListener('change', () => {
+      const file = authDocEl.files?.[0] || null;
+      selectedAuthFile = file;
+      const err = file ? validateAuthDoc() : '';
+      if (err) {
+        selectedAuthFile = null;
+        authDocEl.value = '';
+        if (authDocLabel) {
+          authDocLabel.textContent = 'No file selected · PDF, JPG, PNG (max 10 MB)';
+          authDocLabel.classList.remove('has-file');
+        }
+        if (authDocClear) authDocClear.hidden = true;
+        setCpError(authDocEl, err);
+      } else if (file) {
+        if (authDocLabel) {
+          authDocLabel.textContent = `${file.name} (${formatFileSize(file.size)})`;
+          authDocLabel.classList.add('has-file');
+        }
+        if (authDocClear) authDocClear.hidden = false;
+        setCpError(authDocEl, '');
+      }
+      updatePreviewAndChecklist();
+    });
+
+    authDocClear?.addEventListener('click', () => {
+      selectedAuthFile = null;
+      existingAuthDocName = '';
+      if (authDocEl) authDocEl.value = '';
+      if (authDocLabel) {
+        authDocLabel.textContent = 'No file selected · PDF, JPG, PNG (max 10 MB)';
+        authDocLabel.classList.remove('has-file');
+      }
+      if (authDocClear) authDocClear.hidden = true;
+      setCpError(authDocEl, portalAccessEl?.checked ? validateAuthDoc() : '');
+      updatePreviewAndChecklist();
+    });
+
+    insCardBtn?.addEventListener('click', () => insCardFileEl?.click());
+    insCardFileEl?.addEventListener('change', () => {
+      const file = insCardFileEl.files?.[0] || null;
+      selectedInsCardFile = file;
+      const err = file ? validateInsCardFile() : '';
+      if (err) {
+        selectedInsCardFile = null;
+        insCardFileEl.value = '';
+        if (insCardLabel) {
+          insCardLabel.textContent = 'No file selected · PDF, JPG, PNG (max 10 MB)';
+          insCardLabel.classList.remove('has-file');
+        }
+        if (insCardClear) insCardClear.hidden = true;
+        setCpError(insCardFileEl, err);
+      } else if (file) {
+        existingInsCardName = file.name;
+        if (insCardLabel) {
+          insCardLabel.textContent = `${file.name} (${formatFileSize(file.size)})`;
+          insCardLabel.classList.add('has-file');
+        }
+        if (insCardClear) insCardClear.hidden = false;
+        setCpError(insCardFileEl, '');
+      }
+      updatePreviewAndChecklist();
+    });
+
+    insCardClear?.addEventListener('click', () => {
+      selectedInsCardFile = null;
+      existingInsCardName = '';
+      if (insCardFileEl) insCardFileEl.value = '';
+      if (insCardLabel) {
+        insCardLabel.textContent = 'No file selected · PDF, JPG, PNG (max 10 MB)';
+        insCardLabel.classList.remove('has-file');
+      }
+      if (insCardClear) insCardClear.hidden = true;
+      setCpError(insCardFileEl, '');
+      updatePreviewAndChecklist();
+    });
+
+    // Live error clearing + preview updates
+    const fieldBindings = [
+      [firstEl, validateFirstName],
+      [middleEl, validateMiddleName],
+      [lastEl, validateLastName],
+      [dobEl, validateDob],
+      [sexEl, validateSex],
+      [relEl, validateRel],
+      [mobileEl, validateMobile],
+      [emailEl, validateEmail],
+      [addr1El, validateAddr1],
+      [cityEl, validateCity],
+      [stateEl, validateState],
+      [zipEl, validateZip],
+      [ssnEl, validateSsn],
+      [insProviderEl, validateInsProvider],
+      [insMemberIdEl, validateInsMemberId],
+      [insEffectiveDateEl, validateInsEffectiveDate],
+      [accessLevelEl, validateAccessLevel],
+    ];
+    fieldBindings.forEach(([el, fn]) => {
+      if (!el) return;
+      const evt = el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(evt, () => {
+        if (el.classList.contains('is-invalid')) setCpError(el, fn());
+        updatePreviewAndChecklist();
+      });
+    });
+    [suffixEl, langEl, addr2El, insGroupNumEl, insPlanTypeEl, insSubscriberRelEl].forEach((el) => {
+      el?.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', updatePreviewAndChecklist);
+    });
+    consentEl?.addEventListener('change', () => {
+      if (consentRowEl?.classList.contains('is-invalid')) setConsentError(validateConsent());
+      updatePreviewAndChecklist();
+    });
+
+    const syncPhotoControlsUI = () => {
+      const hasPhoto = Boolean(selectedAvatarDataUrl);
+      if (uploadPhotoLabel) uploadPhotoLabel.textContent = hasPhoto ? 'Change image' : 'Upload image';
+      if (removePhotoBtn) removePhotoBtn.hidden = !hasPhoto;
+    };
+
+    const persistAvatarInViewMode = (msg) => {
+      if (activeCpMode === 'view' && activeCpProfileId) {
+        profilesData = profilesData.map((item) =>
+          item.id === activeCpProfileId ? { ...item, avatarUrl: selectedAvatarDataUrl } : item
+        );
+        renderProfiles();
+        showToast(msg);
+      }
+    };
+
+    const clearAvatarPhoto = () => {
+      const hadPhoto = Boolean(selectedAvatarDataUrl);
+      selectedAvatarDataUrl = '';
+      if (avatarFileEl) avatarFileEl.value = '';
+      if (photoImgEl) {
+        photoImgEl.src = DEFAULT_AVATAR_SRC;
+        photoImgEl.alt = 'Default profile avatar';
+      }
+      syncPhotoControlsUI();
+      if (photoErrorEl) {
+        photoErrorEl.textContent = '';
+        photoErrorEl.hidden = true;
+      }
+      if (hadPhoto) persistAvatarInViewMode('Removed profile image.');
+      updatePreviewAndChecklist();
+    };
+
+    const triggerAvatarPicker = () => avatarFileEl?.click();
+    photoTileBtn?.addEventListener('click', triggerAvatarPicker);
+    uploadPhotoBtn?.addEventListener('click', triggerAvatarPicker);
+    removePhotoBtn?.addEventListener('click', clearAvatarPhoto);
+
+    avatarFileEl?.addEventListener('change', () => {
+      const file = avatarFileEl.files?.[0];
+      if (!file) return;
+      if (photoErrorEl) {
+        photoErrorEl.textContent = '';
+        photoErrorEl.hidden = true;
+      }
+      if (!AVATAR_EXT_RE.test(file.name)) {
+        avatarFileEl.value = '';
+        if (photoErrorEl) {
+          photoErrorEl.textContent = 'Upload a JPG, PNG, or WEBP image.';
+          photoErrorEl.hidden = false;
+        }
+        return;
+      }
+      if (file.size > MAX_AVATAR_BYTES) {
+        avatarFileEl.value = '';
+        if (photoErrorEl) {
+          photoErrorEl.textContent = 'Profile image must be 5 MB or smaller.';
+          photoErrorEl.hidden = false;
+        }
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedAvatarDataUrl = typeof reader.result === 'string' ? reader.result : '';
+        if (photoImgEl && selectedAvatarDataUrl) {
+          photoImgEl.src = selectedAvatarDataUrl;
+          photoImgEl.alt = 'Uploaded profile photo';
+        }
+        syncPhotoControlsUI();
+        persistAvatarInViewMode('Updated profile image.');
+        updatePreviewAndChecklist();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const setCpFormReadOnly = (readOnly) => {
+      form.classList.toggle('is-readonly', readOnly);
+      form.querySelectorAll('input, select, textarea').forEach((el) => {
+        if (el === avatarFileEl) {
+          el.disabled = false;
+          return;
+        }
+        el.disabled = readOnly;
+      });
+      [authDocBtn, authDocClear, insCardBtn, insCardClear, ssnToggleBtn, condAddBtn, allergyAddBtn].forEach((btn) => {
+        if (btn) btn.disabled = readOnly;
+      });
+      [photoTileBtn, uploadPhotoBtn, removePhotoBtn].forEach((btn) => {
+        if (btn) btn.disabled = false;
+      });
+      renderMedicalHistoryUI();
+    };
+
+    const resetCreateProfileForm = () => {
+      form.reset();
+      selectedAuthFile = null;
+      existingAuthDocName = '';
+      selectedInsCardFile = null;
+      existingInsCardName = '';
+      activeCpMode = 'create';
+      activeCpProfileId = null;
+      setCpFormReadOnly(false);
+      clearAvatarPhoto();
+      if (accessPanelEl) accessPanelEl.hidden = true;
+      if (authDocLabel) {
+        authDocLabel.textContent = 'No file selected · PDF, JPG, PNG (max 10 MB)';
+        authDocLabel.classList.remove('has-file');
+      }
+      if (authDocClear) authDocClear.hidden = true;
+      if (insCardLabel) {
+        insCardLabel.textContent = 'No file selected · PDF, JPG, PNG (max 10 MB)';
+        insCardLabel.classList.remove('has-file');
+      }
+      if (insCardClear) insCardClear.hidden = true;
+      if (formStatusEl) {
+        formStatusEl.textContent = '';
+        formStatusEl.hidden = true;
+      }
+      fieldBindings.forEach(([el]) => setCpError(el, ''));
+      setCpError(authDocEl, '');
+      setCpError(insCardFileEl, '');
+      setConsentError('');
+      selectedConditions = [];
+      selectedAllergies = [];
+      if (noKnownAllergiesEl) noKnownAllergiesEl.checked = false;
+      if (allergyOtherWrap) allergyOtherWrap.hidden = true;
+      setMedError(condErrorEl, '');
+      setMedError(allergyErrorEl, '');
+      renderMedicalHistoryUI();
+      if (ssnEl) ssnEl.type = 'password';
+      if (ssnToggleBtn) {
+        ssnToggleBtn.textContent = 'Show';
+        ssnToggleBtn.setAttribute('aria-pressed', 'false');
+      }
+      const cpSecIdentitySub = document.getElementById('cpSecIdentitySub');
+      if (cpBreadcrumbCurrent) cpBreadcrumbCurrent.textContent = 'Create Profile';
+      if (cpPageTitle) cpPageTitle.textContent = 'Create Profile';
+      if (cpPageSub) cpPageSub.textContent = 'Add a family member, caregiver, or emergency contact with verified demographics, US address, and portal access permissions.';
+      if (cpSecIdentitySub) cpSecIdentitySub.textContent = 'Upload a profile image (JPG, PNG, or WEBP, max 5 MB) and enter legal name, birth date, and relationship.';
+      if (cpResetBtn) cpResetBtn.hidden = false;
+      if (cpCancelBtn) cpCancelBtn.textContent = 'Cancel';
+      if (cpSwitchToEditBtn) cpSwitchToEditBtn.hidden = true;
+      if (cpSubmitBtn) {
+        cpSubmitBtn.hidden = false;
+        cpSubmitBtn.textContent = 'Save Profile';
+      }
+      setCpTab('identity');
+      updatePreviewAndChecklist();
+    };
+
+    const populateCreateProfileFromData = (p) => {
+      const rawName = (p.name || '').replace(/^Test\s+/i, '').trim();
+      const nameParts = rawName.split(/\s+/).filter(Boolean);
+      const inferredFirst = p.firstName || nameParts[0] || '';
+      const inferredLast = p.lastName || (nameParts.length > 1 ? nameParts[nameParts.length - 1] : '');
+      const inferredMid = p.middleName || (nameParts.length > 2 ? nameParts.slice(1, -1).join(' ') : '');
+
+      if (firstEl) firstEl.value = inferredFirst;
+      if (middleEl) middleEl.value = inferredMid;
+      if (lastEl) lastEl.value = inferredLast;
+      if (suffixEl) suffixEl.value = p.suffix || '';
+      if (dobEl) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(p.dob || '')) {
+          const [yy, mm, dd] = p.dob.split('-');
+          dobEl.value = `${mm}/${dd}/${yy}`;
+        } else {
+          dobEl.value = p.dob || '';
+        }
+      }
+      if (sexEl) sexEl.value = ['Female', 'Male', 'Unknown'].includes(p.gender) ? p.gender : '';
+      if (relEl) relEl.value = p.relation || (p.isPrimary ? 'Self' : 'Other');
+      if (ssnEl) ssnEl.value = p.ssnLast4 || '';
+      if (langEl) langEl.value = p.language || 'English';
+      if (mobileEl) mobileEl.value = p.phone || '';
+      if (emailEl) emailEl.value = p.email || '';
+      if (sameAddrEl) sameAddrEl.checked = Boolean(p.sameAddress);
+      if (addr1El) addr1El.value = p.address1 || '';
+      if (addr2El) addr2El.value = p.address2 || '';
+      if (cityEl) cityEl.value = p.city || '';
+      if (stateEl) stateEl.value = p.state || '';
+      if (zipEl) zipEl.value = p.zip || '';
+      if (insProviderEl) insProviderEl.value = p.insProvider || '';
+      if (insMemberIdEl) insMemberIdEl.value = p.insMemberId || '';
+      if (insGroupNumEl) insGroupNumEl.value = p.insGroupNum || '';
+      if (insPlanTypeEl) insPlanTypeEl.value = p.insPlanType || '';
+      if (insSubscriberRelEl) insSubscriberRelEl.value = p.insSubscriberRel || '';
+      if (insEffectiveDateEl) insEffectiveDateEl.value = p.insEffectiveDate || '';
+
+      existingInsCardName = p.insCardName || '';
+      selectedInsCardFile = null;
+      if (insCardLabel) {
+        if (existingInsCardName) {
+          insCardLabel.textContent = existingInsCardName;
+          insCardLabel.classList.add('has-file');
+        } else {
+          insCardLabel.textContent = 'No file selected · PDF, JPG, PNG (max 10 MB)';
+          insCardLabel.classList.remove('has-file');
+        }
+      }
+      if (insCardClear) insCardClear.hidden = !existingInsCardName;
+
+      if (emergencyEl) emergencyEl.checked = Boolean(p.emergencyContact);
+      if (portalAccessEl) portalAccessEl.checked = Boolean(p.portalAccess);
+      if (accessPanelEl) accessPanelEl.hidden = !p.portalAccess;
+      if (accessLevelEl) accessLevelEl.value = p.accessLevel || '';
+      if (consentEl) consentEl.checked = Boolean(p.consent || (p.portalAccess && p.isPrimary));
+
+      existingAuthDocName = p.authDocName || '';
+      selectedAuthFile = null;
+      if (authDocLabel) {
+        if (existingAuthDocName) {
+          authDocLabel.textContent = existingAuthDocName;
+          authDocLabel.classList.add('has-file');
+        } else {
+          authDocLabel.textContent = 'No file selected · PDF, JPG, PNG (max 10 MB)';
+          authDocLabel.classList.remove('has-file');
+        }
+      }
+      if (authDocClear) authDocClear.hidden = !existingAuthDocName;
+
+      selectedAvatarDataUrl = p.avatarUrl || '';
+      if (photoImgEl) {
+        photoImgEl.src = selectedAvatarDataUrl || DEFAULT_AVATAR_SRC;
+        photoImgEl.alt = selectedAvatarDataUrl ? `${p.name} profile photo` : 'Default profile avatar';
+      }
+      syncPhotoControlsUI();
+
+      selectedConditions = Array.isArray(p.conditions) ? [...p.conditions] : [];
+      selectedAllergies = Array.isArray(p.allergies) ? [...p.allergies] : [];
+      if (noKnownAllergiesEl) noKnownAllergiesEl.checked = Boolean(p.noKnownAllergies);
+      if (allergyOtherWrap) allergyOtherWrap.hidden = true;
+      setMedError(condErrorEl, '');
+      setMedError(allergyErrorEl, '');
+      renderMedicalHistoryUI();
+    };
+
+    openT2ProfileScreen = (profile = null, mode = 'create') => {
+      resetCreateProfileForm();
+      if (profile && (mode === 'view' || mode === 'edit')) {
+        activeCpMode = mode;
+        activeCpProfileId = profile.id;
+        populateCreateProfileFromData(profile);
+
+        const isView = mode === 'view';
+        setCpFormReadOnly(isView);
+        if (cpBreadcrumbCurrent) cpBreadcrumbCurrent.textContent = isView ? 'View Profile' : 'Edit Profile';
+        if (cpPageTitle) cpPageTitle.textContent = isView ? 'View Profile' : 'Edit Profile';
+        if (cpPageSub) {
+          cpPageSub.textContent = isView
+            ? 'Review saved demographics, residential address, emergency status, and portal access settings.'
+            : 'Update demographics, residential address, or portal access settings and save changes.';
+        }
+        const cpSecIdentitySub = document.getElementById('cpSecIdentitySub');
+        if (cpSecIdentitySub) {
+          cpSecIdentitySub.textContent = isView
+            ? 'Profile photo, legal name, date of birth, relationship, and language preferences.'
+            : 'Upload a profile image (JPG, PNG, or WEBP, max 5 MB) and enter legal name, birth date, and relationship.';
+        }
+        if (cpResetBtn) cpResetBtn.hidden = isView;
+        if (cpCancelBtn) cpCancelBtn.textContent = isView ? 'Back to Profiles' : 'Cancel';
+        if (cpSwitchToEditBtn) cpSwitchToEditBtn.hidden = !isView;
+        if (cpSubmitBtn) {
+          cpSubmitBtn.hidden = isView;
+          cpSubmitBtn.textContent = 'Save Profile';
+        }
+        updatePreviewAndChecklist();
+      }
+      switchView('t2-create-profile');
+      document.getElementById('dashMainContent')?.scrollTo({ top: 0, behavior: 'auto' });
+    };
+
+    cpSwitchToEditBtn?.addEventListener('click', () => {
+      const p = profilesData.find((x) => x.id === activeCpProfileId);
+      if (!p) return;
+      activeCpMode = 'edit';
+      setCpFormReadOnly(false);
+      if (cpBreadcrumbCurrent) cpBreadcrumbCurrent.textContent = 'Edit Profile';
+      if (cpPageTitle) cpPageTitle.textContent = 'Edit Profile';
+      if (cpPageSub) cpPageSub.textContent = 'Update demographics, residential address, or portal access settings and save profile.';
+      const cpSecIdentitySub = document.getElementById('cpSecIdentitySub');
+      if (cpSecIdentitySub) {
+        cpSecIdentitySub.textContent = 'Upload a profile image (JPG, PNG, or WEBP, max 5 MB) and enter legal name, birth date, and relationship.';
+      }
+      if (cpResetBtn) cpResetBtn.hidden = false;
+      if (cpCancelBtn) cpCancelBtn.textContent = 'Cancel';
+      if (cpSwitchToEditBtn) cpSwitchToEditBtn.hidden = true;
+      if (cpSubmitBtn) {
+        cpSubmitBtn.hidden = false;
+        cpSubmitBtn.textContent = 'Save Profile';
+      }
+      setCpTab('identity');
+      updatePreviewAndChecklist();
+      renderMedicalHistoryUI();
+      firstEl?.focus({ preventScroll: true });
+      showToast('Editing unlocked — click Save Profile when done.');
+    });
+
+    document.getElementById('cpResetBtn')?.addEventListener('click', () => {
+      if (activeCpMode === 'edit' && activeCpProfileId) {
+        const p = profilesData.find((x) => x.id === activeCpProfileId);
+        if (p) {
+          openT2ProfileScreen(p, 'edit');
+          return;
+        }
+      }
+      resetCreateProfileForm();
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (formStatusEl) {
+        formStatusEl.textContent = '';
+        formStatusEl.hidden = true;
+      }
+
+      let firstInvalid = null;
+      fieldBindings.forEach(([el, fn]) => {
+        const msg = fn();
+        setCpError(el, msg);
+        if (msg && !firstInvalid) firstInvalid = el;
+      });
+
+      const docMsg = validateAuthDoc();
+      setCpError(authDocEl, docMsg);
+      if (docMsg && !firstInvalid) firstInvalid = authDocBtn || authDocEl;
+
+      const insCardMsg = validateInsCardFile();
+      setCpError(insCardFileEl, insCardMsg);
+      if (insCardMsg && !firstInvalid) firstInvalid = insCardBtn || insCardFileEl;
+
+      const consentMsg = validateConsent();
+      setConsentError(consentMsg);
+      if (consentMsg && !firstInvalid) firstInvalid = consentEl;
+
+      if (firstInvalid) {
+        const invalidPanel = firstInvalid.closest('[data-cp-panel]')?.dataset.cpPanel;
+        if (invalidPanel && invalidPanel !== activeCpTab) setCpTab(invalidPanel);
+        if (formStatusEl) {
+          formStatusEl.textContent = 'Please fix the highlighted fields before saving the profile.';
+          formStatusEl.hidden = false;
+        }
+        firstInvalid.focus();
+        return;
+      }
+
+      const prevName = (firstEl?.value || '').trim();
+      const prevMid = (middleEl?.value || '').trim();
+      const prevLast = (lastEl?.value || '').trim();
+      const prevSuf = suffixEl?.value || '';
+      const fullName = [prevName, prevMid, prevLast, prevSuf].filter(Boolean).join(' ');
+
+      const formattedAddr = [
+        (addr1El?.value || '').trim(),
+        (addr2El?.value || '').trim(),
+        `${(cityEl?.value || '').trim()}, ${stateEl?.value || ''} ${(zipEl?.value || '').trim()}`.trim(),
+      ].filter(Boolean).join(', ');
+
+      const payload = {
+        name: fullName,
+        firstName: prevName,
+        middleName: prevMid,
+        lastName: prevLast,
+        suffix: prevSuf,
+        relation: relEl?.value || 'Family member',
+        email: (emailEl?.value || '').trim(),
+        phone: (mobileEl?.value || '').trim(),
+        dob: (dobEl?.value || '').trim(),
+        gender: sexEl?.value || '',
+        sameAddress: Boolean(sameAddrEl?.checked),
+        address1: (addr1El?.value || '').trim(),
+        address2: (addr2El?.value || '').trim(),
+        city: (cityEl?.value || '').trim(),
+        state: stateEl?.value || '',
+        zip: (zipEl?.value || '').trim(),
+        address: formattedAddr,
+        language: langEl?.value || '',
+        emergencyContact: Boolean(emergencyEl?.checked),
+        portalAccess: Boolean(portalAccessEl?.checked),
+        accessLevel: portalAccessEl?.checked ? (accessLevelEl?.value || '') : '',
+        authDocName: selectedAuthFile?.name || existingAuthDocName || '',
+        insProvider: (insProviderEl?.value || '').trim(),
+        insMemberId: (insMemberIdEl?.value || '').trim(),
+        insGroupNum: (insGroupNumEl?.value || '').trim(),
+        insPlanType: insPlanTypeEl?.value || '',
+        insSubscriberRel: insSubscriberRelEl?.value || '',
+        insEffectiveDate: (insEffectiveDateEl?.value || '').trim(),
+        insCardName: selectedInsCardFile?.name || existingInsCardName || '',
+        ssnLast4: (ssnEl?.value || '').trim(),
+        consent: Boolean(portalAccessEl?.checked && consentEl?.checked),
+        conditions: [...selectedConditions],
+        allergies: noKnownAllergiesEl?.checked ? [] : [...selectedAllergies],
+        noKnownAllergies: Boolean(noKnownAllergiesEl?.checked),
+        avatarUrl: selectedAvatarDataUrl,
+        notes: emergencyEl?.checked ? 'Designated emergency contact.' : 'Updated in patient portal.',
+      };
+
+      if (activeCpMode === 'edit' && activeCpProfileId) {
+        const existingItem = profilesData.find((x) => x.id === activeCpProfileId);
+        const updated = {
+          ...(existingItem || {}),
+          ...payload,
+          id: activeCpProfileId,
+          isPrimary: Boolean(existingItem?.isPrimary),
+          bloodGroup: existingItem?.bloodGroup || '',
+        };
+        profilesData = profilesData.map((x) => (x.id === activeCpProfileId ? updated : x));
+        if (updated.isPrimary) syncPrimaryProfileUI(updated);
+        renderProfiles();
+        resetCreateProfileForm();
+        showToast(`Updated profile for ${fullName.replace(/\.+$/, '')}.`);
+        switchView('profile');
+        return;
+      }
+
+      profilesData.push({
+        id: `prof-${Date.now()}`,
+        isPrimary: false,
+        bloodGroup: '',
+        ...payload,
+        notes: emergencyEl?.checked ? 'Designated emergency contact.' : 'Added via Create Profile.',
+      });
+
+      renderProfiles();
+      resetCreateProfileForm();
+      showToast(`Created profile for ${fullName.replace(/\.+$/, '')}.`);
+      switchView('profile');
+    });
+
+    updatePreviewAndChecklist();
+  })();
   renderMedicalSearch();
 
   // Notification Feed (synced with topbar bell badge, popover & sidebar badge)

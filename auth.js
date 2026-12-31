@@ -114,6 +114,23 @@
 
   document.querySelectorAll('[data-social]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (document.getElementById('patientLoginForm')) {
+        try {
+          sessionStorage.setItem(
+            'ojas_patient_session',
+            JSON.stringify({
+              email: 'asha.sharma@example.com',
+              name: 'Test Asha Sharma',
+              firstName: 'Asha',
+              initials: 'AS',
+            })
+          );
+        } catch {
+          // ignore storage errors
+        }
+        window.location.href = 'patient-home.html';
+        return;
+      }
       setStatus(`Continue with ${btn.dataset.social} is a static preview — connect OAuth to enable it.`);
     });
   });
@@ -413,21 +430,9 @@
       clearFormErrors(loginForm);
       setStatus('');
 
-      const emailErr = validateLoginEmail();
-      const pwErr = validateLoginPassword();
-
-      if (emailErr) setFieldError(emailEl, emailErr);
-      if (pwErr) setFieldError(pwEl, pwErr);
-
-      if (emailErr || pwErr) {
-        setStatus('Please check your email and password and try again.', true);
-        (emailErr ? emailEl : pwEl)?.focus();
-        return;
-      }
-
-      const email = emailEl.value.trim();
+      const email = (emailEl?.value || '').trim();
       const lowerEmail = email.toLowerCase();
-      if (lowerEmail.includes('doctor') || lowerEmail.includes('arun')) {
+      if (lowerEmail && (lowerEmail.includes('doctor') || lowerEmail.includes('arun'))) {
         try {
           sessionStorage.setItem(
             'ojas_doctor_session',
@@ -447,7 +452,7 @@
         sessionStorage.setItem(
           'ojas_patient_session',
           JSON.stringify({
-            email,
+            email: email || 'asha.sharma@example.com',
             name: 'Test Asha Sharma',
             firstName: 'Asha',
             initials: 'AS',
