@@ -230,6 +230,7 @@
   const VIEW_LABELS = {
     home: '',
     't2-dashboard': 'Dashboard',
+    't3-dashboard': 'EMR-EHRS Dashboard',
     't2-create-profile': 'Create Profile',
     records: 'Records',
     appointments: 'Appointments',
@@ -286,7 +287,7 @@
   const themeButtons = document.querySelectorAll('[data-set-theme]');
 
   const applyTheme = (theme, { notify = false } = {}) => {
-    const next = theme === 'theme2' ? 'theme2' : 'theme1';
+    const next = theme === 'theme3' ? 'theme3' : theme === 'theme2' ? 'theme2' : 'theme1';
     document.body.dataset.theme = next;
     try {
       localStorage.setItem(THEME_KEY, next);
@@ -300,9 +301,11 @@
     });
 
     const currentView = document.body.dataset.activeView || 'home';
-    if (next === 'theme2' && currentView === 'home') {
+    if (next === 'theme3') {
+      switchView('t3-dashboard');
+    } else if (next === 'theme2' && (currentView === 'home' || currentView === 't3-dashboard')) {
       switchView('t2-dashboard');
-    } else if (next === 'theme1' && currentView === 't2-dashboard') {
+    } else if (next === 'theme1' && (currentView === 't2-dashboard' || currentView === 't3-dashboard')) {
       switchView('home');
     } else if (next === 'theme1' && currentView === 't2-create-profile') {
       switchView('profile');
@@ -313,9 +316,19 @@
     }
     syncT2SidebarToggleState();
     if (notify) {
-      showToast(next === 'theme2' ? 'Switched to Theme 2 (Modern Bento).' : 'Switched to Theme 1 (Classic).');
+      const label = next === 'theme3'
+        ? 'Switched to Theme 3 (EMR-EHRS).'
+        : next === 'theme2'
+          ? 'Switched to Theme 2 (Modern Bento).'
+          : 'Switched to Theme 1 (Classic).';
+      showToast(label);
     }
   };
+
+  const t3Shell = document.getElementById('t3Shell');
+  const toggleT3Sidebar = () => t3Shell?.classList.toggle('is-collapsed');
+  document.getElementById('t3CollapseBtn')?.addEventListener('click', toggleT3Sidebar);
+  document.getElementById('t3MenuToggleBtn')?.addEventListener('click', toggleT3Sidebar);
 
   themeButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -328,7 +341,8 @@
     try {
       const params = new URLSearchParams(window.location.search);
       const qTheme = params.get('theme');
-      if (qTheme === '2' || qTheme === 'theme2') initial = 'theme2';
+      if (qTheme === '3' || qTheme === 'theme3') initial = 'theme3';
+      else if (qTheme === '2' || qTheme === 'theme2') initial = 'theme2';
       else if (qTheme === '1' || qTheme === 'theme1') initial = 'theme1';
       else initial = localStorage.getItem(THEME_KEY) || 'theme1';
     } catch {
@@ -4523,4 +4537,1077 @@
   });
 
   renderNotifications();
+
+  // =========================================================
+  // Theme 3 (EMR-EHRS) Interactive Tabs & Dummy Data
+  // =========================================================
+  (() => {
+    const viewT3 = document.getElementById('view-t3-dashboard');
+    if (!viewT3) return;
+
+    const overviewPanel = viewT3.querySelector('[data-t3-ppanel="overview"]');
+    const tabHost = document.getElementById('t3TabPanelHost');
+    const pTabs = viewT3.querySelectorAll('[data-t3-ptab]');
+
+    const centerOverview = viewT3.querySelector('[data-t3-cpanel="clinical-overview"]');
+    const centerHost = document.getElementById('t3CenterTabHost');
+    const cTabs = viewT3.querySelectorAll('[data-t3-ctab]');
+
+    const t3State = {
+      balanceDue: 85.0,
+      checkedIn: false,
+      apptFilter: 'all',
+      appointments: [
+        { id: 'APT-201', title: 'Follow-up Consultation', provider: 'Dr. Nair', specialty: 'General Medicine', patient: 'Me (Asha)', dateTime: 'Tomorrow, 11:00 AM', category: 'upcoming', status: 'Confirmed', statusCls: 'is-green', formStatus: 'Form Submitted', formCls: 'is-green', formSub: 'Submitted by patient', accent: 'green' },
+        { id: 'APT-202', title: 'Pediatric Checkup', provider: 'Dr. Mehta', specialty: 'Pediatrics', patient: 'Aarav', dateTime: 'Next Monday, 4:30 PM', category: 'upcoming', status: 'Reminder set', statusCls: 'is-blue', formStatus: 'Form Pending', formCls: 'is-amber', formSub: 'Awaiting patient', accent: '' },
+        { id: 'APT-203', title: 'Dermatology Review', provider: 'Dr. Rao', specialty: 'Dermatology', patient: 'Me (Asha)', dateTime: 'Last Friday, 3:00 PM', category: 'past', status: 'Completed', statusCls: 'is-green', formStatus: 'Form Reviewed', formCls: 'is-blue', formSub: 'Reviewed 20 Dec, 2:15 PM', accent: 'blue' },
+      ],
+      medications: [
+        { name: 'Lisinopril', dose: '10 mg', freq: '1 tablet daily (oral)', rxDate: 'Apr 18, 2024', refills: '3 left', prescriber: 'Dr. James Carter, MD', status: 'Active' },
+        { name: 'Atorvastatin', dose: '20 mg', freq: '1 tablet nightly (oral)', rxDate: 'Apr 18, 2024', refills: '3 left', prescriber: 'Dr. James Carter, MD', status: 'Active' },
+        { name: 'Aspirin', dose: '81 mg', freq: '1 tablet daily (OTC)', rxDate: 'Jan 15, 2024', refills: 'OTC', prescriber: 'Dr. James Carter, MD', status: 'Active' },
+        { name: 'Hydrochlorothiazide', dose: '12.5 mg', freq: '1 tablet daily', rxDate: 'Oct 04, 2023', refills: '0 left', prescriber: 'Dr. James Carter, MD', status: 'Discontinued' },
+      ],
+      allergies: [
+        { substance: 'Penicillin', category: 'Medication', reaction: 'Anaphylaxis / Hives', severity: 'Severe', onset: 'Mar 2014', status: 'Active' },
+        { substance: 'Sulfonamides (Sulfa)', category: 'Medication', reaction: 'Generalized skin rash', severity: 'Moderate', onset: 'Aug 2018', status: 'Active' },
+        { substance: 'Peanuts', category: 'Food', reaction: 'Mild oral pruritus', severity: 'Mild', onset: 'Childhood', status: 'Active' },
+      ],
+      documents: [
+        { title: 'Comprehensive Metabolic & Lipid Panel.pdf', type: 'Lab Report', date: 'Apr 18, 2024', author: 'Quest Diagnostics', size: '412 KB' },
+        { title: 'Encounter Note — Hypertension Follow-up.pdf', type: 'Visit Summary', date: 'Apr 18, 2024', author: 'Dr. James Carter, MD', size: '248 KB' },
+        { title: 'Blue Shield PPO Insurance Card (Front/Back).pdf', type: 'Insurance', date: 'Jan 15, 2024', author: 'Patient Upload', size: '1.1 MB' },
+        { title: 'HIPAA Privacy & Telehealth Consent.pdf', type: 'Consent Form', date: 'Jan 15, 2024', author: 'Front Desk', size: '186 KB' },
+      ],
+      claims: [
+        { id: 'CLM-9482', date: 'Apr 18, 2024', service: 'Office Visit (99214) + Lipid Panel', billed: '$340.00', insurance: '$255.00', patient: '$85.00', status: 'Balance Due' },
+        { id: 'CLM-9104', date: 'Jan 15, 2024', service: 'Annual Preventive Physical (99396)', billed: '$420.00', insurance: '$420.00', patient: '$0.00', status: 'Paid' },
+        { id: 'CLM-8810', date: 'Oct 04, 2023', service: 'Telehealth Follow-up (99213)', billed: '$185.00', insurance: '$155.00', patient: '$30.00', status: 'Paid' },
+      ],
+      carePlans: [
+        { id: 'cp1', title: 'Blood Pressure Target < 130/80 mmHg', detail: 'Continue Lisinopril 10 mg daily, log home BP 3x/week, sodium < 2,000 mg/day.', progress: 82, done: true },
+        { id: 'cp2', title: 'Lipid Management (LDL < 100 mg/dL)', detail: 'Atorvastatin 20 mg nightly; repeat fasting lipid panel in July 2024.', progress: 75, done: false },
+        { id: 'cp3', title: 'Aerobic Activity 150 min/week', detail: 'Brisk walking or cycling 30 min, 5 days/week.', progress: 65, done: false },
+        { id: 'cp4', title: 'Preventive Screenings & Immunizations', detail: 'Schedule annual mammogram and Tdap booster before Q3 2024.', progress: 50, done: false },
+      ],
+      messages: [
+        { sender: 'Sarah Thompson', time: 'Apr 16, 2024 · 3:30 PM', text: 'Hi Dr. Carter, my home blood pressure readings have been around 124/76 this week. Should I keep the same Lisinopril dose?', outbound: false },
+        { sender: 'Dr. James Carter, MD', time: 'Apr 16, 2024 · 4:05 PM', text: 'Those readings look great, Sarah! Please continue Lisinopril 10 mg daily and we will review your labs together at your Apr 18 visit.', outbound: true },
+        { sender: 'Sarah Thompson', time: 'Apr 18, 2024 · 5:12 PM', text: 'Thank you! I picked up the refill at CVS and scheduled my May 30 follow-up.', outbound: false },
+      ],
+    };
+
+    const renderPatientTab = (key) => {
+      if (!overviewPanel || !tabHost) return;
+      if (key === 'overview') {
+        overviewPanel.hidden = false;
+        tabHost.hidden = true;
+        return;
+      }
+      overviewPanel.hidden = true;
+      tabHost.hidden = false;
+
+      if (key === 'history') {
+        const tlApi = (() => {
+          const patientId = '789456';
+          // 1. SOURCES (Registration | Appointments | Clinical notes | Labs | Pharmacy)
+          const sources = {
+            registration: { patientId, name: 'Sarah Thompson', dob: '1979-04-12', insurance: 'Blue Shield PPO (BS987654321)' },
+            problems: [
+              { code: 'I10', system: 'ICD-10', name: 'Essential hypertension', status: 'Active', onset: '2019-06-10', trend: 'BP improving (134/84 → 126/78)' },
+              { code: 'E78.2', system: 'ICD-10', name: 'Mixed hyperlipidemia', status: 'Active', onset: '2021-03-14', trend: 'LDL trending down (142 → 128)' },
+              { code: 'J30.9', system: 'ICD-10', name: 'Seasonal allergic rhinitis', status: 'Active', onset: '2015-04-02', trend: 'Controlled' },
+              { code: 'K35.80', system: 'ICD-10', name: 'Acute appendicitis (s/p Appendectomy)', status: 'Resolved', onset: '2011-09-18', trend: 'Resolved' },
+            ],
+            encounters: t3State.tlEncounters || (t3State.tlEncounters = [
+              {
+                id: 'ENC-2024-0418',
+                patientId,
+                date: '2024-04-18',
+                dateLabel: 'Apr 18, 2024',
+                timeLabel: '2:15 PM',
+                source: 'Clinical notes',
+                title: 'Hypertension & Lipid Follow-up',
+                provider: 'Dr. James Carter, MD',
+                problemCodes: ['I10', 'E78.2'],
+                vitals: ['BP 126/78 mmHg (LOINC 85354-9)', 'HR 68 bpm', 'BMI 26.6'],
+                labs: ['Lipid Panel · LDL 128 mg/dL (LOINC 24331-1)', 'HbA1c 5.6% (LOINC 4548-4)', 'eGFR 94 mL/min (LOINC 33914-3)'],
+                medicines: ['Lisinopril 10 mg daily', 'Atorvastatin 20 mg nightly'],
+                tasks: [
+                  { id: 't1', label: 'Repeat fasting lipid panel in 3 months', overdue: false, done: false },
+                  { id: 't2', label: 'Continue home BP log 3x/week', overdue: false, done: true },
+                ],
+                note: 'Patient reports doing well. Home BP readings within goal range. Continue Lisinopril 10 mg and Atorvastatin 20 mg.',
+              },
+              {
+                id: 'ENC-2024-0115',
+                patientId,
+                date: '2024-01-15',
+                dateLabel: 'Jan 15, 2024',
+                timeLabel: '9:00 AM',
+                source: 'Appointments',
+                title: 'Annual Preventive Physical & ECG',
+                provider: 'Dr. James Carter, MD',
+                problemCodes: ['I10', 'E78.2'],
+                vitals: ['BP 130/82 mmHg (LOINC 85354-9)', 'HR 72 bpm', 'Wt 168 lbs'],
+                labs: ['CBC Normal (LOINC 58410-2)', 'CMP Normal (LOINC 24323-8)'],
+                medicines: ['Lisinopril 10 mg daily', 'Aspirin 81 mg daily'],
+                tasks: [
+                  { id: 't3', label: 'Annual Screening Mammogram', overdue: true, done: false },
+                  { id: 't4', label: 'Tdap Booster Immunization', overdue: true, done: false },
+                ],
+                note: 'Annual exam unremarkable. 12-lead ECG normal sinus rhythm. Discussed lifestyle modifications and preventive screenings.',
+              },
+              {
+                id: 'ENC-2023-1004',
+                patientId,
+                date: '2023-10-04',
+                dateLabel: 'Oct 04, 2023',
+                timeLabel: '11:20 AM',
+                source: 'Labs',
+                title: 'Baseline Lipid & Metabolic Review',
+                provider: 'Dr. Priya Nair, MD',
+                problemCodes: ['E78.2', 'I10'],
+                vitals: ['BP 134/84 mmHg (LOINC 85354-9)', 'Wt 170 lbs'],
+                labs: ['LDL 142 mg/dL (LOINC 2089-1)', 'Total Chol 228 mg/dL (LOINC 2093-3)'],
+                medicines: ['Atorvastatin 20 mg initiated (Pharmacy)'],
+                tasks: [{ id: 't5', label: 'Follow-up lipid panel in 6 months', overdue: false, done: true }],
+                note: 'Initiated Atorvastatin 20 mg nightly for mixed hyperlipidemia. Patient tolerated well.',
+              },
+              {
+                id: 'ENC-2023-0612',
+                patientId,
+                date: '2023-06-12',
+                dateLabel: 'Jun 12, 2023',
+                timeLabel: '4:05 PM',
+                source: 'Pharmacy',
+                title: 'Lisinopril 90-Day Refill & Allergy Check',
+                provider: 'CVS Pharmacy #4412',
+                problemCodes: ['I10', 'J30.9'],
+                vitals: [],
+                labs: [],
+                medicines: ['Lisinopril 10 mg · 90-day dispense', 'Cetirizine 10 mg PRN'],
+                tasks: [],
+                note: 'Pharmacy dispense verified. Penicillin allergy (Anaphylaxis) confirmed on profile.',
+              },
+              {
+                id: 'ENC-2011-0918',
+                patientId,
+                date: '2011-09-18',
+                dateLabel: 'Sep 18, 2011',
+                timeLabel: '8:30 AM',
+                source: 'Registration',
+                title: 'Laparoscopic Appendectomy (Historical)',
+                provider: 'Austin Surgical Center',
+                problemCodes: ['K35.80'],
+                vitals: [],
+                labs: ['Pre-op CBC (LOINC 58410-2)'],
+                medicines: [],
+                tasks: [],
+                note: 'Uncomplicated laparoscopic appendectomy. Fully resolved.',
+              },
+            ]),
+          };
+
+          // 2. NORMALIZE & LINK + 3. DERIVE + 4. TIMELINE API
+          const getTimeline = ({ problems: selectedProbs = [], from = '', to = '' } = {}) => {
+            const normalized = sources.encounters
+              .filter((e) => e.patientId === patientId)
+              .slice()
+              .sort((a, b) => b.date.localeCompare(a.date));
+
+            const filtered = normalized.filter((e) => {
+              if (selectedProbs.length && !e.problemCodes.some((c) => selectedProbs.includes(c))) return false;
+              if (from && e.date < from) return false;
+              if (to && e.date > to) return false;
+              return true;
+            });
+
+            const activeCount = sources.problems.filter((p) => p.status === 'Active').length;
+            const resolvedCount = sources.problems.filter((p) => p.status === 'Resolved').length;
+            const overdueCount = normalized.reduce((acc, e) => acc + e.tasks.filter((t) => t.overdue && !t.done).length, 0);
+            const lastVisit = normalized[0]?.dateLabel || '—';
+            const selectedProb = selectedProbs.length === 1 ? sources.problems.find((p) => p.code === selectedProbs[0]) : null;
+            const trendText = selectedProb ? selectedProb.trend : 'BP ↓ 134/84 → 126/78';
+
+            return {
+              endpoint: `GET /patients/${patientId}/timeline?problem=${encodeURIComponent(selectedProbs.join(','))}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+              derived: { activeCount, resolvedCount, lastVisit, overdueCount, trendText },
+              problems: sources.problems,
+              items: filtered,
+            };
+          };
+
+          return { sources, getTimeline };
+        })();
+
+        const tlFilter = t3State.tlFilter || (t3State.tlFilter = { problems: [], filterOpen: false, from: '', to: '', selectedId: 'ENC-2024-0418', actionMode: null });
+        const res = tlApi.getTimeline(tlFilter);
+        if (!res.items.some((i) => i.id === tlFilter.selectedId)) {
+          tlFilter.selectedId = res.items[0]?.id || null;
+        }
+        const activeNode = res.items.find((i) => i.id === tlFilter.selectedId) || null;
+
+        tabHost.innerHTML = `
+          <!-- Summary Bar (Derived) -->
+          <div class="t3-tl-summary-bar">
+            <div class="t3-tl-stat"><span>Active Problems</span><strong class="is-blue">${res.derived.activeCount} Active</strong></div>
+            <div class="t3-tl-stat"><span>Resolved History</span><strong>${res.derived.resolvedCount} Resolved</strong></div>
+            <div class="t3-tl-stat"><span>Last Visit</span><strong>${escapeHtml(res.derived.lastVisit)}</strong></div>
+            <div class="t3-tl-stat"><span>Overdue Tasks</span><strong class="${res.derived.overdueCount > 0 ? 'is-amber' : 'is-green'}">${res.derived.overdueCount} Overdue</strong></div>
+            <div class="t3-tl-stat"><span>Clinical Trend</span><strong class="is-green" style="font-size:13px;">${escapeHtml(res.derived.trendText)}</strong></div>
+          </div>
+
+          ${tlFilter.actionMode ? `
+            <form class="t3-tl-note-form" id="t3TlActionForm">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:13px;">${tlFilter.actionMode === 'book' ? 'Book Follow-up Encounter (Saved to Appointments)' : tlFilter.actionMode === 'order' ? 'Order LOINC Lab (Saved to Labs)' : 'Add Clinical Note (Saved to Clinical Notes)'}</strong>
+                <button type="button" class="t3-link" id="t3TlCancelAction">Cancel</button>
+              </div>
+              <div class="t3-panel-grid-2">
+                <select id="t3TlActProb">
+                  <option value="I10">I10 · Essential hypertension</option>
+                  <option value="E78.2">E78.2 · Mixed hyperlipidemia</option>
+                  <option value="J30.9">J30.9 · Seasonal allergic rhinitis</option>
+                </select>
+                <input type="text" id="t3TlActTitle" value="${tlFilter.actionMode === 'book' ? 'Follow-up BP Check Appointment' : tlFilter.actionMode === 'order' ? 'Fasting Lipid Panel (LOINC 24331-1)' : 'Progress Note — Medication Adherence'}" />
+              </div>
+              <textarea id="t3TlActBody" rows="2" placeholder="Enter details to save to source and refresh timeline...">${tlFilter.actionMode === 'book' ? 'Scheduled with Dr. James Carter, MD.' : tlFilter.actionMode === 'order' ? 'Ordered fasting lipid panel and BMP.' : 'Patient tolerating current regimen without side effects.'}</textarea>
+              <div style="display:flex;justify-content:flex-end;">
+                <button type="submit" class="t3-btn-primary-sm">Save &amp; Refresh Timeline</button>
+              </div>
+            </form>` : ''}
+
+          <!-- Problem Filter Dropdown + Actions + Date Range -->
+          <section class="t3-card t3-tl-controls">
+            <div class="t3-tl-filter-wrap">
+              <button type="button" class="t3-tl-filter-btn ${tlFilter.filterOpen ? 'is-open' : ''}" id="t3TlFilterBtn" aria-expanded="${tlFilter.filterOpen}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                <span>Filter${tlFilter.problems.length ? ` (${tlFilter.problems.length})` : ''}</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+
+              ${tlFilter.problems.length === 0
+                ? `<span class="t3-tl-active-tag">✓ All Problems (${tlApi.sources.encounters.length})</span>`
+                : tlFilter.problems.map((code) => {
+                    const p = res.problems.find((x) => x.code === code);
+                    const lbl = p ? `${p.code} · ${p.code === 'K35.80' ? 'Appendectomy' : p.name}` : code;
+                    return `<span class="t3-tl-active-tag">✓ ${escapeHtml(lbl)} <button type="button" data-tl-remove-prob="${escapeHtml(code)}" aria-label="Remove filter">×</button></span>`;
+                  }).join('')}
+
+              <div class="t3-tl-dropdown" id="t3TlDropdown" ${tlFilter.filterOpen ? '' : 'hidden'}>
+                <button type="button" class="t3-tl-opt ${tlFilter.problems.length === 0 ? 'is-checked' : ''}" data-tl-prob="">
+                  <span class="t3-tl-opt-left">
+                    <span class="t3-tl-chk">${tlFilter.problems.length === 0 ? '✓' : ''}</span>
+                    <span>All Problems (${tlApi.sources.encounters.length})</span>
+                  </span>
+                  <span class="t3-pill is-gray">All</span>
+                </button>
+                ${res.problems.map((p) => {
+                  const checked = tlFilter.problems.includes(p.code);
+                  return `
+                  <button type="button" class="t3-tl-opt ${checked ? 'is-checked' : ''}" data-tl-prob="${escapeHtml(p.code)}">
+                    <span class="t3-tl-opt-left">
+                      <span class="t3-tl-chk">${checked ? '✓' : ''}</span>
+                      <span>${escapeHtml(p.code)} · ${escapeHtml(p.code === 'K35.80' ? 'Appendectomy' : p.name)}</span>
+                    </span>
+                    <span class="t3-pill ${p.status === 'Resolved' ? 'is-gray' : 'is-green'}">${escapeHtml(p.status)}</span>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="t3-tl-actions">
+              <button type="button" class="t3-outline-btn" id="t3TlBookBtn">+ Book Visit</button>
+              <button type="button" class="t3-outline-btn" id="t3TlOrderBtn">+ Order Lab</button>
+              <button type="button" class="t3-btn-primary-sm" id="t3TlNoteBtn">+ Add Note</button>
+            </div>
+
+            <div class="t3-tl-dates">
+              <label>From <input type="date" id="t3TlFrom" value="${escapeHtml(tlFilter.from)}" /></label>
+              <label>To <input type="date" id="t3TlTo" value="${escapeHtml(tlFilter.to)}" /></label>
+              <button type="button" class="t3-outline-btn" id="t3TlReset" style="height:30px;">Reset</button>
+              <span style="font-size:11.5px;color:#6b778c;">Showing <strong>${res.items.length}</strong></span>
+            </div>
+          </section>
+
+          <!-- Timeline + Detail Drawer -->
+          <div class="t3-tl-body">
+            <div class="t3-tl-feed">
+              ${res.items.length ? res.items.map((item) => {
+                const pendingTasks = item.tasks.filter((t) => !t.done).length;
+                const counts = [
+                  item.vitals.length ? `${item.vitals.length} Vitals` : '',
+                  item.labs.length ? `${item.labs.length} Labs` : '',
+                  item.medicines.length ? `${item.medicines.length} Meds` : '',
+                ].filter(Boolean).join(' · ');
+                const srcCls = item.source === 'Labs' ? 'is-green' : item.source === 'Pharmacy' ? 'is-amber' : item.source === 'Registration' ? 'is-gray' : 'is-blue';
+                const [monthDay, yearPart] = (item.dateLabel || '').split(',').map((s) => s.trim());
+                return `
+                <article class="t3-tl-node ${item.id === tlFilter.selectedId ? 'is-selected' : ''}" data-tl-node="${escapeHtml(item.id)}">
+                  <div class="t3-tl-stamp" aria-hidden="true">
+                    <span class="t3-tl-stamp-year">${escapeHtml(yearPart || item.date.slice(0, 4))}</span>
+                    <span class="t3-tl-stamp-date">${escapeHtml(monthDay || item.dateLabel)}</span>
+                    <span class="t3-tl-stamp-time">${escapeHtml(item.timeLabel || '10:00 AM')}</span>
+                  </div>
+                  <div class="t3-tl-node-head">
+                    <span class="t3-tl-node-title">${escapeHtml(item.title)}</span>
+                    <span class="t3-pill ${srcCls}">${escapeHtml(item.source)}</span>
+                  </div>
+                  <div class="t3-tl-node-meta">${escapeHtml(item.dateLabel)} · ${escapeHtml(item.provider)} · ${escapeHtml(item.id)}</div>
+                  <div class="t3-tl-node-preview">${escapeHtml(item.note)}</div>
+                  <div class="t3-tl-node-foot">
+                    <div class="t3-tl-links">
+                      ${item.problemCodes.map((c) => `<span class="t3-pill is-gray">${escapeHtml(c)}</span>`).join('')}
+                      ${pendingTasks ? `<span class="t3-pill is-red">${pendingTasks} Follow-up</span>` : ''}
+                    </div>
+                    ${counts ? `<span class="t3-tl-counts">${escapeHtml(counts)}</span>` : ''}
+                  </div>
+                </article>`;
+              }).join('') : `<div class="t3-card t3-section-card" style="color:#6b778c;font-size:13px;">No timeline encounters match the selected problem or date range.</div>`}
+            </div>
+
+            <!-- Detail Drawer -->
+            <aside class="t3-card t3-tl-drawer">
+              ${activeNode ? `
+                <div class="t3-card-head" style="margin-bottom:4px;">
+                  <div>
+                    <span class="t3-pill is-blue">${escapeHtml(activeNode.source)}</span>
+                    <h3 class="t3-card-title" style="margin-top:6px;">${escapeHtml(activeNode.title)}</h3>
+                    <div style="font-size:11.5px;color:#6b778c;margin-top:2px;">${escapeHtml(activeNode.dateLabel)} · ${escapeHtml(activeNode.provider)}</div>
+                  </div>
+                </div>
+                <div class="t3-tl-note-callout">${escapeHtml(activeNode.note)}</div>
+
+                <div class="t3-tl-drawer-sec">
+                  <h4>Linked Problems (ICD-10)</h4>
+                  <div class="t3-tl-links">${activeNode.problemCodes.map((c) => {
+                    const p = res.problems.find((x) => x.code === c);
+                    return `<span class="t3-pill ${p?.status === 'Resolved' ? 'is-gray' : 'is-blue'}">${escapeHtml(c)}${p ? ` · ${escapeHtml(p.name)}` : ''}</span>`;
+                  }).join('')}</div>
+                </div>
+
+                ${activeNode.vitals.length ? `
+                <div class="t3-tl-drawer-sec">
+                  <h4>Vitals</h4>
+                  <div class="t3-tl-vitals-grid">
+                    ${activeNode.vitals.map((v) => {
+                      const clean = v.replace(/\s*\(LOINC[^)]+\)/i, '');
+                      const parts = clean.split(' ');
+                      const lbl = parts.shift() || '';
+                      const val = parts.join(' ');
+                      return `<div class="t3-tl-vital-tile"><span>${escapeHtml(lbl)}</span><strong>${escapeHtml(val)}</strong></div>`;
+                    }).join('')}
+                  </div>
+                </div>` : ''}
+
+                <div class="t3-tl-drawer-sec">
+                  <h4>Labs (LOINC)</h4>
+                  <div class="t3-tl-kv-list">${activeNode.labs.map((l) => `<div class="t3-tl-kv-row"><span>${escapeHtml(l)}</span></div>`).join('') || '<span style="font-size:12px;color:#6b778c;">No labs recorded</span>'}</div>
+                </div>
+
+                <div class="t3-tl-drawer-sec">
+                  <h4>Medicines</h4>
+                  <div class="t3-tl-kv-list">${activeNode.medicines.map((m) => `<div class="t3-tl-kv-row"><span>${escapeHtml(m)}</span><span class="t3-pill is-amber">Rx</span></div>`).join('') || '<span style="font-size:12px;color:#6b778c;">No medicines recorded</span>'}</div>
+                </div>
+
+                <div class="t3-tl-drawer-sec">
+                  <h4>Follow-up Tasks</h4>
+                  <div class="t3-tasks-list">
+                    ${activeNode.tasks.map((t) => `
+                      <label class="t3-task-item">
+                        <input type="checkbox" data-tl-task="${escapeHtml(t.id)}" ${t.done ? 'checked' : ''} />
+                        <span>${escapeHtml(t.label)} ${t.overdue && !t.done ? '<span class="t3-pill is-red" style="margin-left:4px;">Overdue</span>' : ''}</span>
+                      </label>`).join('') || '<span style="font-size:12px;color:#6b778c;">No follow-up tasks</span>'}
+                  </div>
+                </div>
+              ` : `<p style="font-size:12.5px;color:#6b778c;">Select an encounter on the timeline to inspect linked codes, vitals, labs, medicines, and follow-up tasks.</p>`}
+            </aside>
+          </div>`;
+
+        document.getElementById('t3TlFilterBtn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          tlFilter.filterOpen = !tlFilter.filterOpen;
+          renderPatientTab('history');
+        });
+        tabHost.querySelectorAll('[data-tl-prob]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const code = btn.dataset.tlProb;
+            if (!code) {
+              tlFilter.problems = [];
+            } else if (tlFilter.problems.includes(code)) {
+              tlFilter.problems = tlFilter.problems.filter((c) => c !== code);
+            } else {
+              tlFilter.problems = [...tlFilter.problems, code];
+            }
+            renderPatientTab('history');
+          });
+        });
+        tabHost.querySelectorAll('[data-tl-remove-prob]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            tlFilter.problems = tlFilter.problems.filter((c) => c !== btn.dataset.tlRemoveProb);
+            renderPatientTab('history');
+          });
+        });
+        document.getElementById('t3TlFrom')?.addEventListener('change', (e) => {
+          tlFilter.from = e.target.value;
+          renderPatientTab('history');
+        });
+        document.getElementById('t3TlTo')?.addEventListener('change', (e) => {
+          tlFilter.to = e.target.value;
+          renderPatientTab('history');
+        });
+        document.getElementById('t3TlReset')?.addEventListener('click', () => {
+          tlFilter.problems = [];
+          tlFilter.filterOpen = false;
+          tlFilter.from = '';
+          tlFilter.to = '';
+          renderPatientTab('history');
+        });
+        tabHost.querySelectorAll('[data-tl-node]').forEach((el) => {
+          el.addEventListener('click', () => {
+            tlFilter.selectedId = el.dataset.tlNode;
+            renderPatientTab('history');
+          });
+        });
+        tabHost.querySelectorAll('[data-tl-task]').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            if (!activeNode) return;
+            const task = activeNode.tasks.find((t) => t.id === chk.dataset.tlTask);
+            if (task) task.done = chk.checked;
+            renderPatientTab('history');
+          });
+        });
+
+        document.getElementById('t3TlBookBtn')?.addEventListener('click', () => { tlFilter.actionMode = 'book'; renderPatientTab('history'); });
+        document.getElementById('t3TlOrderBtn')?.addEventListener('click', () => { tlFilter.actionMode = 'order'; renderPatientTab('history'); });
+        document.getElementById('t3TlNoteBtn')?.addEventListener('click', () => { tlFilter.actionMode = 'note'; renderPatientTab('history'); });
+        document.getElementById('t3TlCancelAction')?.addEventListener('click', () => { tlFilter.actionMode = null; renderPatientTab('history'); });
+        document.getElementById('t3TlActionForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const prob = document.getElementById('t3TlActProb')?.value || 'I10';
+          const title = document.getElementById('t3TlActTitle')?.value.trim() || 'Clinical Update';
+          const body = document.getElementById('t3TlActBody')?.value.trim() || '';
+          const mode = tlFilter.actionMode;
+          const newId = `ENC-2024-${Math.floor(500 + Math.random() * 499)}`;
+          const newEntry = {
+            id: newId,
+            patientId: '789456',
+            date: '2024-05-30',
+            dateLabel: 'May 30, 2024',
+            source: mode === 'book' ? 'Appointments' : mode === 'order' ? 'Labs' : 'Clinical notes',
+            title,
+            provider: 'Dr. James Carter, MD',
+            problemCodes: [prob],
+            vitals: mode === 'note' ? ['BP 124/76 mmHg (LOINC 85354-9)'] : [],
+            labs: mode === 'order' ? [title] : [],
+            medicines: [],
+            tasks: mode === 'book' ? [{ id: `t-${Date.now()}`, label: 'Complete pre-visit vitals check', overdue: false, done: false }] : [],
+            note: body,
+          };
+          tlApi.sources.encounters.unshift(newEntry);
+          tlFilter.selectedId = newId;
+          tlFilter.actionMode = null;
+          showToast(`Saved to ${newEntry.source} and refreshed timeline.`);
+          renderPatientTab('history');
+        });
+      } else if (key === 'appointments') {
+        const counts = {
+          all: t3State.appointments.length,
+          upcoming: t3State.appointments.filter((a) => a.category === 'upcoming').length,
+          past: t3State.appointments.filter((a) => a.category === 'past').length,
+          cancelled: t3State.appointments.filter((a) => a.category === 'cancelled').length,
+        };
+        const visible = t3State.apptFilter === 'all'
+          ? t3State.appointments
+          : t3State.appointments.filter((a) => a.category === t3State.apptFilter);
+
+        tabHost.innerHTML = `
+          <div class="t3-appt-toolbar">
+            <div class="t3-appt-filter-bar" role="group" aria-label="Filter appointments">
+              <button type="button" class="t3-appt-chip ${t3State.apptFilter === 'all' ? 'is-active' : ''}" data-t3-appt-filter="all">All <span class="t3-appt-count">${counts.all}</span></button>
+              <button type="button" class="t3-appt-chip ${t3State.apptFilter === 'upcoming' ? 'is-active' : ''}" data-t3-appt-filter="upcoming">Upcoming <span class="t3-appt-count">${counts.upcoming}</span></button>
+              <button type="button" class="t3-appt-chip ${t3State.apptFilter === 'past' ? 'is-active' : ''}" data-t3-appt-filter="past">Past <span class="t3-appt-count">${counts.past}</span></button>
+              <button type="button" class="t3-appt-chip ${t3State.apptFilter === 'cancelled' ? 'is-active' : ''}" data-t3-appt-filter="cancelled">Cancelled <span class="t3-appt-count">${counts.cancelled}</span></button>
+            </div>
+            <button type="button" class="t3-btn-primary-sm" id="t3BookApptBtn">+ Schedule Appointment</button>
+          </div>
+
+          <section class="t3-card" style="overflow:hidden;">
+            <div class="t3-table-wrap"><table class="t3-table t3-appt-table">
+              <thead>
+                <tr>
+                  <th>Appointment</th>
+                  <th>Specialty</th>
+                  <th>Patient</th>
+                  <th>Date &amp; Time</th>
+                  <th>Status</th>
+                  <th>Pre-Consult Form</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${visible.length ? visible.map((a) => `
+                  <tr class="${a.accent === 'green' ? 't3-appt-row-accent-green' : a.accent === 'blue' ? 't3-appt-row-accent-blue' : ''}">
+                    <td>
+                      <div class="t3-appt-cell-main">
+                        <span class="t3-appt-ico-tile" aria-hidden="true">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        </span>
+                        <div>
+                          <strong style="display:block;font-size:12.5px;color:var(--t3-ink);">${escapeHtml(a.title)}</strong>
+                          <span style="font-size:11.5px;color:var(--t3-muted);">${escapeHtml(a.provider)}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td style="color:var(--t3-secondary);">${escapeHtml(a.specialty)}</td>
+                    <td style="color:var(--t3-secondary);">${escapeHtml(a.patient)}</td>
+                    <td><strong style="font-size:12px;color:var(--t3-ink);">${escapeHtml(a.dateTime)}</strong></td>
+                    <td><span class="t3-pill ${a.statusCls}">• ${escapeHtml(a.status)}</span></td>
+                    <td>
+                      <span class="t3-pill ${a.formCls}">• ${escapeHtml(a.formStatus)}</span>
+                      <div style="font-size:11px;color:var(--t3-muted);margin-top:3px;">${escapeHtml(a.formSub)}</div>
+                    </td>
+                    <td style="text-align:right;white-space:nowrap;">
+                      <div style="display:inline-flex;align-items:center;gap:6px;">
+                        <button type="button" class="t3-outline-btn" style="height:30px;" data-t3-viewform="${escapeHtml(a.id)}">View Form</button>
+                        <button type="button" class="t3-btn-primary-sm" data-t3-ask="${escapeHtml(a.id)}">Ask</button>
+                      </div>
+                    </td>
+                  </tr>`).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--t3-muted);padding:20px;">No appointments in this category.</td></tr>`}
+              </tbody>
+            </table></div>
+            <div class="t3-appt-foot-bar">Showing ${visible.length ? `1–${visible.length}` : '0'} of ${visible.length}</div>
+          </section>`;
+
+        tabHost.querySelectorAll('[data-t3-appt-filter]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            t3State.apptFilter = btn.dataset.t3ApptFilter;
+            renderPatientTab('appointments');
+          });
+        });
+        tabHost.querySelectorAll('[data-t3-viewform]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const appt = t3State.appointments.find((x) => x.id === btn.dataset.t3Viewform);
+            if (appt) showToast(`Pre-Consult Form (${appt.formStatus}) — ${appt.title} (${appt.patient}).`);
+          });
+        });
+        tabHost.querySelectorAll('[data-t3-ask]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const appt = t3State.appointments.find((x) => x.id === btn.dataset.t3Ask);
+            if (appt) showToast(`Opened Ojas Assistant for ${appt.title} with ${appt.provider}.`);
+          });
+        });
+        document.getElementById('t3BookApptBtn')?.addEventListener('click', () => {
+          t3State.appointments.unshift({ id: `APT-${204 + t3State.appointments.length}`, title: 'Cardiology Consult', provider: 'Dr. James Carter', specialty: 'Cardiology', patient: 'Me (Asha)', dateTime: 'May 30, 9:15 AM', category: 'upcoming', status: 'Confirmed', statusCls: 'is-green', formStatus: 'Form Pending', formCls: 'is-amber', formSub: 'Awaiting patient', accent: 'green' });
+          t3State.apptFilter = 'all';
+          showToast('Scheduled Cardiology Consult for May 30, 9:15 AM.');
+          renderPatientTab('appointments');
+        });
+      } else if (key === 'medications') {
+        tabHost.innerHTML = `
+          <section class="t3-card t3-section-card">
+            <div class="t3-card-head">
+              <h2 class="t3-card-title">Medications (${t3State.medications.length})</h2>
+              <button type="button" class="t3-btn-primary-sm" id="t3AddMedTabBtn">+ Add Medication</button>
+            </div>
+            <div class="t3-table-wrap"><table class="t3-table">
+              <thead><tr><th>Medication</th><th>Dosage</th><th>Directions</th><th>Prescribed</th><th>Refills</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                ${t3State.medications.map((m, i) => `
+                  <tr>
+                    <td><strong>${escapeHtml(m.name)}</strong></td>
+                    <td>${escapeHtml(m.dose)}</td>
+                    <td>${escapeHtml(m.freq)}</td>
+                    <td>${escapeHtml(m.rxDate)}</td>
+                    <td>${escapeHtml(m.refills)}</td>
+                    <td><span class="t3-pill ${m.status === 'Active' ? 'is-green' : 'is-gray'}">${escapeHtml(m.status)}</span></td>
+                    <td>${m.status === 'Active' ? `<button type="button" class="t3-outline-btn" data-t3-refill="${i}">Send Refill</button>` : '—'}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table></div>
+          </section>`;
+        tabHost.querySelectorAll('[data-t3-refill]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const med = t3State.medications[Number(btn.dataset.t3Refill)];
+            if (med) showToast(`e-Prescribed refill for ${med.name} ${med.dose} to CVS Pharmacy.`);
+          });
+        });
+        document.getElementById('t3AddMedTabBtn')?.addEventListener('click', () => {
+          t3State.medications.unshift({ name: 'Vitamin D3', dose: '2000 IU', freq: '1 softgel daily', rxDate: 'May 30, 2024', refills: '5 left', prescriber: 'Dr. James Carter, MD', status: 'Active' });
+          showToast('Added Vitamin D3 2000 IU to active medications.');
+          renderPatientTab('medications');
+        });
+      } else if (key === 'allergies') {
+        tabHost.innerHTML = `
+          <section class="t3-card t3-section-card">
+            <div class="t3-card-head">
+              <h2 class="t3-card-title">Allergies &amp; Adverse Reactions (${t3State.allergies.length})</h2>
+              <button type="button" class="t3-btn-primary-sm" id="t3AddAllergyBtn">+ Add Allergy</button>
+            </div>
+            <div class="t3-table-wrap"><table class="t3-table">
+              <thead><tr><th>Allergen</th><th>Category</th><th>Reaction</th><th>Severity</th><th>Onset</th><th>Status</th></tr></thead>
+              <tbody>
+                ${t3State.allergies.map((a) => `
+                  <tr>
+                    <td><strong>${escapeHtml(a.substance)}</strong></td>
+                    <td>${escapeHtml(a.category)}</td>
+                    <td>${escapeHtml(a.reaction)}</td>
+                    <td><span class="t3-pill ${a.severity === 'Severe' ? 'is-red' : a.severity === 'Moderate' ? 'is-amber' : 'is-blue'}">${escapeHtml(a.severity)}</span></td>
+                    <td>${escapeHtml(a.onset)}</td>
+                    <td><span class="t3-pill is-green">${escapeHtml(a.status)}</span></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table></div>
+          </section>`;
+        document.getElementById('t3AddAllergyBtn')?.addEventListener('click', () => {
+          t3State.allergies.push({ substance: 'Latex', category: 'Environmental', reaction: 'Contact dermatitis', severity: 'Mild', onset: '2022', status: 'Active' });
+          showToast('Added Latex allergy to patient chart.');
+          renderPatientTab('allergies');
+        });
+      } else if (key === 'documents') {
+        tabHost.innerHTML = `
+          <section class="t3-card t3-section-card">
+            <div class="t3-card-head">
+              <h2 class="t3-card-title">Clinical Documents (${t3State.documents.length})</h2>
+              <button type="button" class="t3-btn-primary-sm" id="t3UploadDocBtn">+ Upload Document</button>
+            </div>
+            <div class="t3-table-wrap"><table class="t3-table">
+              <thead><tr><th>Document Name</th><th>Type</th><th>Date</th><th>Source</th><th>Size</th><th>Action</th></tr></thead>
+              <tbody>
+                ${t3State.documents.map((d) => `
+                  <tr>
+                    <td><strong>${escapeHtml(d.title)}</strong></td>
+                    <td><span class="t3-pill is-blue">${escapeHtml(d.type)}</span></td>
+                    <td>${escapeHtml(d.date)}</td>
+                    <td>${escapeHtml(d.author)}</td>
+                    <td>${escapeHtml(d.size)}</td>
+                    <td><button type="button" class="t3-link" data-t3-doc="${escapeHtml(d.title)}">Preview</button></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table></div>
+          </section>`;
+        tabHost.querySelectorAll('[data-t3-doc]').forEach((btn) => {
+          btn.addEventListener('click', () => showToast(`Opening ${btn.dataset.t3Doc}...`));
+        });
+        document.getElementById('t3UploadDocBtn')?.addEventListener('click', () => {
+          t3State.documents.unshift({ title: 'Home BP Log — May 2024.pdf', type: 'Patient Log', date: 'May 28, 2024', author: 'Patient Portal', size: '134 KB' });
+          showToast('Uploaded Home BP Log — May 2024.pdf.');
+          renderPatientTab('documents');
+        });
+      } else if (key === 'insurance') {
+        const ins = t3State.insurance || (t3State.insurance = {
+          company: 'Demo Health Insurance Ltd',
+          tpa: 'Demo TPA Services',
+          policyId: 'POL-000123 / MEM-4567',
+          plan: 'Demo Family Floater',
+          holder: 'Self',
+          validFrom: '1 Apr 2026',
+          validTo: '31 Mar 2027',
+          expiryIso: '2027-03-31',
+          lastVerified: '31 Dec 2026',
+          sumInsured: 50000,
+          used: 12400,
+          copay: '20% on outpatient & specialist visits',
+          deductible: '$500 ($350 met · $150 remaining)',
+          roomLimit: 'Up to $350 / day (Single Private Room)',
+          waitingPeriod: '30 days initial (Completed) · 24 mos pre-existing',
+          exclusions: 'Cosmetic procedures, experimental therapies',
+          opdCovered: 'Covered (80% after deductible)',
+          testsCovered: 'Covered (100% preventive · 80% diagnostic)',
+          medsCovered: 'Covered (Generic $10 / Brand $35)',
+          primaryInsurer: 'Demo Health Insurance Ltd (POL-000123) — Pays First',
+          secondaryInsurer: 'Demo Supplemental Care (SEC-88912) — Coordination of Benefits',
+          helpline: '1-800-555-0199 (24/7 TPA Desk)',
+          email: 'claims@demotpa.example.com',
+          preAuths: [
+            { ref: 'PA-2026-4410', service: '24-Hr Ambulatory BP Monitoring', approved: '$420.00', status: 'Approved', expiry: '15 Feb 2027' },
+            { ref: 'PA-2026-3892', service: 'Comprehensive Lipid & Cardiac Workup', approved: '$680.00', status: 'Pending', expiry: '—' },
+          ],
+          claims: [
+            { id: 'CLM-9482', date: '18 Apr 2026', billed: '$340.00', approved: '$255.00', rejected: '$85.00', paid: '$255.00', status: 'Partially Paid', reason: 'Annual deductible share ($85.00)' },
+            { id: 'CLM-9104', date: '15 Jan 2026', billed: '$420.00', approved: '$420.00', rejected: '$0.00', paid: '$420.00', status: 'Paid', reason: '—' },
+            { id: 'CLM-8810', date: '04 Oct 2025', billed: '$185.00', approved: '$155.00', rejected: '$30.00', paid: '$155.00', status: 'Paid', reason: 'Non-covered disposable supply' },
+          ],
+          docs: [
+            { name: 'Insurance Card (POL-000123).pdf', type: 'Insurance Card', date: '01 Apr 2026' },
+            { name: 'Government ID Proof.pdf', type: 'ID Proof', date: '01 Apr 2026' },
+            { name: 'TPA Consent & Authorization Form.pdf', type: 'Consent Form', date: '01 Apr 2026' },
+            { name: 'Claim Form — CLM-9482.pdf', type: 'Claim Form', date: '18 Apr 2026' },
+          ],
+        });
+
+        const todayRef = new Date('2026-12-31T00:00:00');
+        const expRef = new Date(`${ins.expiryIso}T00:00:00`);
+        const daysLeft = Math.max(0, Math.round((expRef - todayRef) / 86400000));
+        const usedPct = Math.round((ins.used / ins.sumInsured) * 100);
+        const balance = ins.sumInsured - ins.used;
+
+        tabHost.innerHTML = `
+          ${daysLeft <= 90 ? `
+            <div class="t3-ins-alert">
+              <div><strong>⚠ Renewal Warning:</strong> Policy <strong>${escapeHtml(ins.policyId)}</strong> expires in <strong>${daysLeft} days</strong> (${escapeHtml(ins.validTo)}).</div>
+              <button type="button" class="t3-outline-btn" id="t3InsVerifyBtn">Verify Coverage</button>
+            </div>` : ''}
+
+          <div class="t3-panel-grid-2">
+            <!-- Policy Details -->
+            <section class="t3-card t3-section-card">
+              <div class="t3-card-head">
+                <h2 class="t3-card-title">Policy Details</h2>
+                <span class="t3-pill is-green">• Active · Last verified ${escapeHtml(ins.lastVerified)}</span>
+              </div>
+              <div class="t3-ins-kv-grid">
+                <div class="t3-ins-kv"><span>Insurance Company</span><strong>${escapeHtml(ins.company)}</strong></div>
+                <div class="t3-ins-kv"><span>TPA (Claims Administrator)</span><strong>${escapeHtml(ins.tpa)}</strong></div>
+                <div class="t3-ins-kv"><span>Policy / Member ID</span><strong>${escapeHtml(ins.policyId)}</strong></div>
+                <div class="t3-ins-kv"><span>Plan Name &amp; Type</span><strong>${escapeHtml(ins.plan)}</strong></div>
+                <div class="t3-ins-kv"><span>Policyholder &amp; Relation</span><strong>${escapeHtml(ins.holder)}</strong></div>
+                <div class="t3-ins-kv"><span>Valid From &amp; To</span><strong>${escapeHtml(ins.validFrom)} to ${escapeHtml(ins.validTo)}</strong></div>
+              </div>
+            </section>
+
+            <!-- Coverage -->
+            <section class="t3-card t3-section-card">
+              <div class="t3-card-head">
+                <h2 class="t3-card-title">Coverage &amp; Limits</h2>
+                <span class="t3-pill is-blue">${usedPct}% Utilized</span>
+              </div>
+              <div class="t3-panel-grid-3" style="margin-bottom:10px;">
+                <div class="t3-ins-kv"><span>Sum Insured</span><strong>$${ins.sumInsured.toLocaleString()}</strong></div>
+                <div class="t3-ins-kv"><span>Amount Used</span><strong>$${ins.used.toLocaleString()}</strong></div>
+                <div class="t3-ins-kv"><span>Balance</span><strong style="color:var(--t3-green);">$${balance.toLocaleString()}</strong></div>
+              </div>
+              <div class="t3-progress-track" style="margin-bottom:12px;"><div class="t3-progress-fill" style="width:${usedPct}%;"></div></div>
+              <div class="t3-ins-kv-grid">
+                <div class="t3-ins-kv"><span>Co-pay</span><strong>${escapeHtml(ins.copay)}</strong></div>
+                <div class="t3-ins-kv"><span>Deductible</span><strong>${escapeHtml(ins.deductible)}</strong></div>
+                <div class="t3-ins-kv"><span>Room Rent Limit</span><strong>${escapeHtml(ins.roomLimit)}</strong></div>
+                <div class="t3-ins-kv"><span>Outpatient / Tests / Meds</span><strong>${escapeHtml(ins.opdCovered)} · ${escapeHtml(ins.testsCovered)} · ${escapeHtml(ins.medsCovered)}</strong></div>
+                <div class="t3-ins-kv"><span>Waiting Periods &amp; Exclusions</span><strong>${escapeHtml(ins.waitingPeriod)} · Excl: ${escapeHtml(ins.exclusions)}</strong></div>
+                <div class="t3-ins-kv"><span>Priority (Primary / Secondary)</span><strong>1° ${escapeHtml(ins.primaryInsurer)}<br/>2° ${escapeHtml(ins.secondaryInsurer)}</strong></div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Pre-Authorizations -->
+          <section class="t3-card t3-section-card">
+            <div class="t3-card-head">
+              <h2 class="t3-card-title">Pre-Authorizations</h2>
+              <button type="button" class="t3-btn-primary-sm" id="t3ReqPreAuthBtn">+ Request Pre-Auth</button>
+            </div>
+            <div class="t3-table-wrap"><table class="t3-table">
+              <thead><tr><th>Reference #</th><th>Service</th><th>Approved Amount</th><th>Status</th><th>Expiry</th></tr></thead>
+              <tbody>
+                ${ins.preAuths.map((p) => `
+                  <tr>
+                    <td><strong>${escapeHtml(p.ref)}</strong></td>
+                    <td>${escapeHtml(p.service)}</td>
+                    <td><strong>${escapeHtml(p.approved)}</strong></td>
+                    <td><span class="t3-pill ${p.status === 'Approved' ? 'is-green' : 'is-amber'}">${escapeHtml(p.status)}</span></td>
+                    <td>${escapeHtml(p.expiry)}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table></div>
+          </section>
+
+          <!-- Claims -->
+          <section class="t3-card t3-section-card">
+            <div class="t3-card-head"><h2 class="t3-card-title">Insurance Claims (${ins.claims.length})</h2></div>
+            <div class="t3-table-wrap"><table class="t3-table">
+              <thead><tr><th>Claim #</th><th>Visit Date</th><th>Billed</th><th>Approved</th><th>Rejected</th><th>Paid</th><th>Status</th><th>Rejection Reason</th></tr></thead>
+              <tbody>
+                ${ins.claims.map((c) => `
+                  <tr>
+                    <td><strong>${escapeHtml(c.id)}</strong></td>
+                    <td>${escapeHtml(c.date)}</td>
+                    <td>${escapeHtml(c.billed)}</td>
+                    <td>${escapeHtml(c.approved)}</td>
+                    <td style="color:${c.rejected !== '$0.00' ? 'var(--t3-red)' : 'var(--t3-muted)'};">${escapeHtml(c.rejected)}</td>
+                    <td><strong>${escapeHtml(c.paid)}</strong></td>
+                    <td><span class="t3-pill ${c.status === 'Paid' ? 'is-green' : 'is-amber'}">${escapeHtml(c.status)}</span></td>
+                    <td style="color:var(--t3-secondary);">${escapeHtml(c.reason)}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table></div>
+          </section>
+
+          <div class="t3-panel-grid-2">
+            <!-- Documents -->
+            <section class="t3-card t3-section-card">
+              <div class="t3-card-head"><h2 class="t3-card-title">Insurance Documents</h2></div>
+              <div class="t3-tl-kv-list">
+                ${ins.docs.map((d) => `
+                  <div class="t3-tl-kv-row">
+                    <div><strong>${escapeHtml(d.name)}</strong><div style="font-size:11px;color:var(--t3-muted);">${escapeHtml(d.type)} · ${escapeHtml(d.date)}</div></div>
+                    <button type="button" class="t3-link" data-t3-ins-doc="${escapeHtml(d.name)}">View</button>
+                  </div>`).join('')}
+              </div>
+            </section>
+
+            <!-- Contacts -->
+            <section class="t3-card t3-section-card">
+              <div class="t3-card-head"><h2 class="t3-card-title">Insurer &amp; TPA Contacts</h2></div>
+              <div class="t3-ins-kv-grid" style="grid-template-columns:1fr;">
+                <div class="t3-ins-kv"><span>TPA / Insurer Helpline</span><strong>${escapeHtml(ins.helpline)}</strong></div>
+                <div class="t3-ins-kv"><span>Claims &amp; Pre-Auth Email</span><strong>${escapeHtml(ins.email)}</strong></div>
+              </div>
+            </section>
+          </div>`;
+
+        document.getElementById('t3InsVerifyBtn')?.addEventListener('click', () => {
+          ins.lastVerified = '31 Dec 2026 (Just now)';
+          showToast('Verified active coverage with Demo TPA Services.');
+          renderPatientTab('insurance');
+        });
+        document.getElementById('t3ReqPreAuthBtn')?.addEventListener('click', () => {
+          ins.preAuths.unshift({ ref: `PA-2026-${4411 + ins.preAuths.length}`, service: 'Follow-up Echocardiogram', approved: '$550.00', status: 'Pending', expiry: '—' });
+          showToast('Submitted pre-authorization request to Demo TPA Services.');
+          renderPatientTab('insurance');
+        });
+        tabHost.querySelectorAll('[data-t3-ins-doc]').forEach((btn) => {
+          btn.addEventListener('click', () => showToast(`Opening ${btn.dataset.t3InsDoc}...`));
+        });
+      } else if (key === 'billing') {
+        tabHost.innerHTML = `
+          <section class="t3-card t3-section-card">
+            <div class="t3-card-head">
+              <div>
+                <h2 class="t3-card-title">Billing &amp; Insurance Claims</h2>
+                <span style="font-size:12px;color:#6b778c;">Primary Insurance: Blue Shield PPO · Member ID: BS987654321 · Balance Due: <strong style="color:${t3State.balanceDue > 0 ? '#dc2626' : '#16a34a'};">$${t3State.balanceDue.toFixed(2)}</strong></span>
+              </div>
+              ${t3State.balanceDue > 0 ? `<button type="button" class="t3-btn-primary-sm" id="t3PayBalBtn">Collect $${t3State.balanceDue.toFixed(2)}</button>` : `<span class="t3-pill is-green">Account Paid in Full</span>`}
+            </div>
+            <div class="t3-table-wrap"><table class="t3-table">
+              <thead><tr><th>Claim ID</th><th>Date</th><th>Service</th><th>Billed</th><th>Insurance Paid</th><th>Patient Resp.</th><th>Status</th></tr></thead>
+              <tbody>
+                ${t3State.claims.map((c) => `
+                  <tr>
+                    <td><strong>${escapeHtml(c.id)}</strong></td>
+                    <td>${escapeHtml(c.date)}</td>
+                    <td>${escapeHtml(c.service)}</td>
+                    <td>${escapeHtml(c.billed)}</td>
+                    <td>${escapeHtml(c.insurance)}</td>
+                    <td><strong>${escapeHtml(c.patient)}</strong></td>
+                    <td><span class="t3-pill ${c.status === 'Paid' ? 'is-green' : 'is-red'}">${escapeHtml(c.status)}</span></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table></div>
+          </section>`;
+        document.getElementById('t3PayBalBtn')?.addEventListener('click', () => {
+          t3State.balanceDue = 0;
+          t3State.claims = t3State.claims.map((c) => ({ ...c, status: 'Paid' }));
+          const balEl = viewT3.querySelector('.t3-pmeta-val.is-due');
+          if (balEl) {
+            balEl.textContent = '$0.00';
+            balEl.style.color = '#16a34a';
+          }
+          showToast('Collected $85.00 payment. Balance is now $0.00.');
+          renderPatientTab('billing');
+        });
+      } else if (key === 'care-plans') {
+        tabHost.innerHTML = `
+          <section class="t3-card t3-section-card">
+            <div class="t3-card-head">
+              <h2 class="t3-card-title">Active Care Plans — Hypertension &amp; Lipid Management</h2>
+              <span class="t3-pill is-blue">${t3State.carePlans.filter((g) => g.done).length}/${t3State.carePlans.length} Goals Met</span>
+            </div>
+            <div class="t3-panel-grid-2">
+              ${t3State.carePlans.map((g) => `
+                <div class="t3-subcard">
+                  <label class="t3-task-item" style="font-weight:700;font-size:13px;">
+                    <input type="checkbox" data-t3-cp="${escapeHtml(g.id)}" ${g.done ? 'checked' : ''} />
+                    <span>${escapeHtml(g.title)}</span>
+                  </label>
+                  <p style="font-size:12px;color:#4a5568;margin:6px 0 8px;line-height:1.45;">${escapeHtml(g.detail)}</p>
+                  <div style="display:flex;justify-content:space-between;font-size:11px;color:#6b778c;"><span>Progress</span><strong>${g.done ? 100 : g.progress}%</strong></div>
+                  <div class="t3-progress-track"><div class="t3-progress-fill" style="width:${g.done ? 100 : g.progress}%;background:${g.done ? '#16a34a' : '#1a73e8'};"></div></div>
+                </div>`).join('')}
+            </div>
+          </section>`;
+        tabHost.querySelectorAll('[data-t3-cp]').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            const g = t3State.carePlans.find((x) => x.id === chk.dataset.t3Cp);
+            if (g) {
+              g.done = chk.checked;
+              renderPatientTab('care-plans');
+            }
+          });
+        });
+      } else if (key === 'communications') {
+        tabHost.innerHTML = `
+          <section class="t3-card t3-section-card">
+            <div class="t3-card-head">
+              <h2 class="t3-card-title">Patient Communications — Sarah Thompson</h2>
+              <span class="t3-pill is-green">Portal Messaging Active</span>
+            </div>
+            <div class="t3-comm-thread" id="t3CommThread">
+              ${t3State.messages.map((m) => `
+                <div class="t3-msg-bubble ${m.outbound ? 'is-outbound' : ''}">
+                  <div class="t3-msg-meta">${escapeHtml(m.sender)} · ${escapeHtml(m.time)}</div>
+                  <div>${escapeHtml(m.text)}</div>
+                </div>`).join('')}
+            </div>
+            <form class="t3-reply-bar" id="t3ReplyForm">
+              <input type="text" id="t3ReplyInput" placeholder="Write a message to Sarah Thompson..." autocomplete="off" />
+              <button type="submit" class="t3-btn-primary-sm">Send Message</button>
+            </form>
+          </section>`;
+        document.getElementById('t3ReplyForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('t3ReplyInput');
+          const txt = inp?.value.trim();
+          if (!txt) return;
+          t3State.messages.push({ sender: 'Dr. James Carter, MD', time: 'Just now', text: txt, outbound: true });
+          renderPatientTab('communications');
+        });
+      }
+    };
+
+    const renderCenterTab = (key) => {
+      if (!centerOverview || !centerHost) return;
+      if (key === 'clinical-overview') {
+        centerOverview.hidden = false;
+        centerHost.hidden = true;
+        return;
+      }
+      centerOverview.hidden = true;
+      centerHost.hidden = false;
+
+      if (key === 'labs') {
+        centerHost.innerHTML = `
+          <div class="t3-table-wrap"><table class="t3-table">
+            <thead><tr><th>Lab Test</th><th>Result</th><th>Reference Range</th><th>Date</th><th>Flag</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Total Cholesterol</strong></td><td>212 mg/dL</td><td>&lt; 200 mg/dL</td><td>Apr 18, 2024</td><td><span class="t3-pill is-amber">Borderline High</span></td></tr>
+              <tr><td><strong>LDL Cholesterol</strong></td><td>128 mg/dL</td><td>&lt; 100 mg/dL</td><td>Apr 18, 2024</td><td><span class="t3-pill is-amber">High</span></td></tr>
+              <tr><td><strong>HbA1c</strong></td><td>5.6 %</td><td>4.0 – 5.6 %</td><td>Apr 18, 2024</td><td><span class="t3-pill is-green">Normal</span></td></tr>
+              <tr><td><strong>eGFR (Kidney)</strong></td><td>94 mL/min</td><td>&gt; 60 mL/min</td><td>Apr 18, 2024</td><td><span class="t3-pill is-green">Normal</span></td></tr>
+              <tr><td><strong>Potassium (K+)</strong></td><td>4.2 mEq/L</td><td>3.5 – 5.1 mEq/L</td><td>Apr 18, 2024</td><td><span class="t3-pill is-green">Normal</span></td></tr>
+            </tbody>
+          </table></div>`;
+      } else if (key === 'imaging') {
+        centerHost.innerHTML = `
+          <div class="t3-table-wrap"><table class="t3-table">
+            <thead><tr><th>Study</th><th>Date</th><th>Ordering MD</th><th>Impression</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Chest X-Ray (PA &amp; Lateral)</strong></td><td>Jan 15, 2024</td><td>Dr. James Carter</td><td>Normal cardiopulmonary silhouette; clear lung fields.</td><td><span class="t3-pill is-green">Final</span></td></tr>
+              <tr><td><strong>Carotid Duplex Ultrasound</strong></td><td>Oct 10, 2023</td><td>Dr. James Carter</td><td>No hemodynamically significant stenosis bilaterally.</td><td><span class="t3-pill is-green">Final</span></td></tr>
+            </tbody>
+          </table></div>`;
+      } else if (key === 'procedures') {
+        centerHost.innerHTML = `
+          <div class="t3-table-wrap"><table class="t3-table">
+            <thead><tr><th>Procedure</th><th>CPT</th><th>Date</th><th>Outcome</th></tr></thead>
+            <tbody>
+              <tr><td><strong>12-Lead Electrocardiogram (ECG)</strong></td><td>93000</td><td>Jan 15, 2024</td><td>Normal sinus rhythm, 68 bpm; no acute ST-T changes.</td></tr>
+              <tr><td><strong>Influenza Quadrivalent Vaccine</strong></td><td>90686</td><td>Oct 04, 2023</td><td>Administered left deltoid; no adverse reaction.</td></tr>
+            </tbody>
+          </table></div>`;
+      } else if (key === 'notes') {
+        centerHost.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="t3-subcard">
+              <div class="t3-card-head" style="margin-bottom:4px;"><strong>Apr 18, 2024 — Hypertension Follow-up Note</strong><span class="t3-pill is-green">Signed</span></div>
+              <p style="font-size:12px;color:#4a5568;line-height:1.45;">Patient is stable on Lisinopril 10 mg daily and Atorvastatin 20 mg nightly. Home BP logs average 124/76 mmHg. Encouraged continued low-sodium diet and 150 min/week exercise. Recheck lipids and BMP in 3 months.</p>
+            </div>
+            <div class="t3-subcard">
+              <div class="t3-card-head" style="margin-bottom:4px;"><strong>Jan 15, 2024 — Annual Preventive Physical</strong><span class="t3-pill is-green">Signed</span></div>
+              <p style="font-size:12px;color:#4a5568;line-height:1.45;">Comprehensive exam unremarkable. ECG normal sinus rhythm. Ordered annual mammogram screening and routine metabolic panel.</p>
+            </div>
+          </div>`;
+      } else if (key === 'care-gaps') {
+        centerHost.innerHTML = `
+          <div class="t3-table-wrap"><table class="t3-table">
+            <thead><tr><th>Care Gap Measure</th><th>Due Date</th><th>Priority</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Tdap Booster Immunization</strong></td><td>Due Jun 2024</td><td><span class="t3-pill is-amber">Due Soon</span></td><td><button type="button" class="t3-outline-btn" data-t3-gap="Tdap Booster">Order</button></td></tr>
+              <tr><td><strong>Annual Screening Mammogram</strong></td><td>Due Jul 2024</td><td><span class="t3-pill is-blue">Open</span></td><td><button type="button" class="t3-outline-btn" data-t3-gap="Mammogram">Order</button></td></tr>
+              <tr><td><strong>Fasting Lipid Panel Recheck</strong></td><td>Due Jul 2024</td><td><span class="t3-pill is-blue">Open</span></td><td><button type="button" class="t3-outline-btn" data-t3-gap="Lipid Panel">Order</button></td></tr>
+            </tbody>
+          </table></div>`;
+        centerHost.querySelectorAll('[data-t3-gap]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            btn.textContent = 'Ordered ✓';
+            btn.disabled = true;
+            showToast(`Ordered ${btn.dataset.t3Gap} for Sarah Thompson.`);
+          });
+        });
+      }
+    };
+
+    pTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        pTabs.forEach((t) => {
+          const act = t === tab;
+          t.classList.toggle('is-active', act);
+          t.setAttribute('aria-selected', String(act));
+        });
+        renderPatientTab(tab.dataset.t3Ptab);
+      });
+    });
+
+    cTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        cTabs.forEach((t) => {
+          const act = t === tab;
+          t.classList.toggle('is-active', act);
+          t.setAttribute('aria-selected', String(act));
+        });
+        renderCenterTab(tab.dataset.t3Ctab);
+      });
+    });
+
+    // Overview quick-action wiring
+    viewT3.querySelector('.t3-appt-foot .t3-outline-btn')?.addEventListener('click', (e) => {
+      t3State.checkedIn = true;
+      t3State.appointments[0].status = 'Checked In';
+      e.currentTarget.textContent = 'Checked In ✓';
+      e.currentTarget.disabled = true;
+      showToast('Sarah Thompson checked in for May 30, 2024 9:15 AM visit.');
+    });
+
+    viewT3.querySelector('.t3-patient-meta-grid .t3-outline-btn')?.addEventListener('click', () => {
+      pTabs.forEach((t) => t.classList.toggle('is-active', t.dataset.t3Ptab === 'history'));
+      renderPatientTab('history');
+    });
+
+    viewT3.querySelector('.t3-visit-card .t3-link')?.addEventListener('click', () => {
+      cTabs.forEach((t) => t.classList.toggle('is-active', t.dataset.t3Ctab === 'notes'));
+      renderCenterTab('notes');
+    });
+
+    viewT3.querySelectorAll('.t3-add-link').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isMed = btn.textContent.includes('Medication');
+        const target = isMed ? 'medications' : 'history';
+        pTabs.forEach((t) => t.classList.toggle('is-active', t.dataset.t3Ptab === target));
+        renderPatientTab(target);
+      });
+    });
+
+    document.getElementById('t3OvInsLink')?.addEventListener('click', () => {
+      pTabs.forEach((t) => {
+        const act = t.dataset.t3Ptab === 'insurance';
+        t.classList.toggle('is-active', act);
+        t.setAttribute('aria-selected', String(act));
+      });
+      renderPatientTab('insurance');
+    });
+
+    try {
+      const qTab = new URLSearchParams(window.location.search).get('tab');
+      if (qTab && viewT3.querySelector(`[data-t3-ptab="${qTab}"]`)) {
+        pTabs.forEach((t) => {
+          const act = t.dataset.t3Ptab === qTab;
+          t.classList.toggle('is-active', act);
+          t.setAttribute('aria-selected', String(act));
+        });
+        renderPatientTab(qTab);
+      }
+    } catch {
+      // ignore query param errors
+    }
+  })();
 })();
