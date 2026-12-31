@@ -5596,6 +5596,39 @@
       renderPatientTab('insurance');
     });
 
+    document.getElementById('t3OvDocsLink')?.addEventListener('click', () => {
+      pTabs.forEach((t) => {
+        const act = t.dataset.t3Ptab === 'documents';
+        t.classList.toggle('is-active', act);
+        t.setAttribute('aria-selected', String(act));
+      });
+      renderPatientTab('documents');
+    });
+
+    const ovTlBtns = viewT3.querySelectorAll('[data-ov-tl]');
+    const ovTlItems = viewT3.querySelectorAll('.t3-ov-tl-item');
+    ovTlBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.ovTl;
+        ovTlBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        ovTlItems.forEach((item) => {
+          item.hidden = cat !== 'all' && item.dataset.ovCat !== cat;
+        });
+      });
+    });
+
+    viewT3.querySelectorAll('[data-ov-note-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const note = btn.nextElementSibling;
+        if (!note || !note.classList.contains('t3-ov-tl-note')) return;
+        const open = note.hidden;
+        note.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+        const lbl = btn.dataset.label || 'View details';
+        btn.textContent = `${open ? '▾' : '▸'} ${lbl}`;
+      });
+    });
+
     try {
       const qTab = new URLSearchParams(window.location.search).get('tab');
       if (qTab && viewT3.querySelector(`[data-t3-ptab="${qTab}"]`)) {
